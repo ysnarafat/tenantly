@@ -289,7 +289,7 @@ body {
   --color-primary-dark: #1565c0;
 
   // Backgrounds
-  // bg-primary is the page canvas (body, .main-content) — kept a soft gray rather
+  // bg-primary is the page canvas (body, .main-content) - kept a soft gray rather
   // than pure white so it reads as a backdrop, not another surface; bg-surface/
   // card-bg stay white so cards pop against it instead of the whole app being flat.
   --bg-primary: #eef1f5;
@@ -333,7 +333,7 @@ body {
   --shadow-card: rgba(0, 0, 0, 0.08);
   --shadow-toolbar: rgba(0, 0, 0, 0.15);
 
-  // Table zebra stripe — shared by every list/table across the app (data-table,
+  // Table zebra stripe - shared by every list/table across the app (data-table,
   // due-list, lease-list, payment tables) so striping reads identically everywhere.
   --bg-table-stripe: rgba(0, 0, 0, 0.022);
 
@@ -343,7 +343,7 @@ body {
   --color-success: #4caf50;
   --color-primary-dark: #1565c0;
 
-  // Sidenav + toolbar — a soft tint close to bg-primary rather than a hard white or
+  // Sidenav + toolbar - a soft tint close to bg-primary rather than a hard white or
   // a dark frame, so the shell reads as part of the same canvas as the page.
   --sidenav-bg: #e6eaf0;
   --nav-item-color: rgba(0, 0, 0, 0.7);
@@ -413,7 +413,7 @@ body {
   --shadow-card: rgba(0, 0, 0, 0.4);
   --shadow-toolbar: rgba(0, 0, 0, 0.4);
 
-  // Sidenav + toolbar — a touch lighter than bg-primary so the shell still reads
+  // Sidenav + toolbar - a touch lighter than bg-primary so the shell still reads
   // as a distinct frame against the dark canvas, without a hard color jump.
   --sidenav-bg: #1a1f2b;
   --nav-item-color: rgba(255, 255, 255, 0.7);
@@ -426,6 +426,65 @@ body {
   --nav-border-color: rgba(255, 255, 255, 0.08);
 }
 
+[data-theme='light'] {
+  // M3 Tonal Palette - light
+  --md-primary: #0b57d0;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #d3e3fd;
+  --md-on-primary-container: #041e49;
+  --md-secondary: #006e1c;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #91f78e;
+  --md-on-secondary-container: #00731e;
+  --md-tertiary: #884f00;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #ffdcbe;
+  --md-on-tertiary-container: #2c1600;
+  --md-surface: #f8f9fa;
+  --md-background: #f8f9fa;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f3f4f5;
+  --md-surface-container: #edeeef;
+  --md-surface-container-high: #e7e8e9;
+  --md-surface-container-highest: #e1e3e4;
+  --md-on-surface: #191c1d;
+  --md-on-surface-variant: #44474f;
+  --md-outline: #74777f;
+  --md-outline-variant: #c4c7c5;
+  --md-error: #ba1a1a;
+  --md-error-container: #ffdad6;
+  --md-on-error-container: #93000a;
+}
+
+[data-theme='dark'] {
+  // M3 Tonal Palette - dark
+  --md-primary: #a8c7fa;
+  --md-on-primary: #002e69;
+  --md-primary-container: #0842a0;
+  --md-on-primary-container: #d3e3fd;
+  --md-secondary: #7fd67f;
+  --md-on-secondary: #005313;
+  --md-secondary-container: #005f1a;
+  --md-on-secondary-container: #91f78e;
+  --md-tertiary: #ffb95c;
+  --md-on-tertiary: #211500;
+  --md-tertiary-container: #633f00;
+  --md-on-tertiary-container: #ffdcbe;
+  --md-surface: #131313;
+  --md-background: #121212;
+  --md-surface-container-lowest: #0e0e0e;
+  --md-surface-container-low: #1b1b1b;
+  --md-surface-container: #1f1f1f;
+  --md-surface-container-high: #2a2a2a;
+  --md-surface-container-highest: #353535;
+  --md-on-surface: #e2e2e2;
+  --md-on-surface-variant: #c4c7c5;
+  --md-outline: #8e9190;
+  --md-outline-variant: #44474f;
+  --md-error: #ffb4ab;
+  --md-error-container: #93000a;
+  --md-on-error-container: #ffdad6;
+}
 // ── Angular Material Dark Mode Token Overrides ────────────────────────────────
 
 [data-theme='dark'] {
@@ -435,7 +494,7 @@ body {
   --mat-sidenav-container-background-color: var(--sidenav-bg);
   --mat-sidenav-content-background-color: var(--bg-primary);
 
-  // Toolbar already uses color="primary" — keeps its blue color
+  // Toolbar already uses color="primary" - keeps its blue color
   // but we override the icon colors for the user menu etc. via text color
 
   // Cards
@@ -531,8 +590,8 @@ body {
 
 // ── Mobile: dialogs go full-screen ────────────────────────────────────────────
 // Targets only overlay panes that host a dialog (`:has()`), so menus, selects,
-// autocomplete panels and tooltips — which also render through `.cdk-overlay-pane`
-// — are left untouched.
+// autocomplete panels and tooltips - which also render through `.cdk-overlay-pane`
+// - are left untouched.
 @media (max-width: 600px) {
   .cdk-global-overlay-wrapper:has(.mat-mdc-dialog-container) {
     height: 100vh;
@@ -586,7 +645,7 @@ body {
 
 // ── Toast notifications ───────────────────────────────────────────────────────
 // Baseline look for every snackBar.open(...) call (applied app-wide via
-// MAT_SNACK_BAR_DEFAULT_OPTIONS in app.config.ts — top-right, rounded,
+// MAT_SNACK_BAR_DEFAULT_OPTIONS in app.config.ts - top-right, rounded,
 // shadowed, rather than Material's plain bottom-center bar). Call sites can
 // additionally pass 'toast-success'/'toast-error'/'toast-info' alongside
 // 'app-toast' for a color-coded surface; uncolored toasts keep the neutral
@@ -628,7 +687,7 @@ body {
 
 @media (max-width: 600px) {
   .app-toast {
-    // Full-width at the top on mobile instead of a narrow top-right pill —
+    // Full-width at the top on mobile instead of a narrow top-right pill -
     // top keeps it clear of the bottom nav/keyboard, unlike the desktop
     // corner position.
     margin: 8px !important;
@@ -678,7 +737,7 @@ body {
 
 // ── Material color-variant bindings ───────────────────────────────────────────
 // This app has no per-component Material Sass theme (no `@include mat.button-theme()`
-// etc.) — only the raw M3 system-token CSS (prebuilt-themes/azure-blue.css). MDC
+// etc.) - only the raw M3 system-token CSS (prebuilt-themes/azure-blue.css). MDC
 // component CSS reads component-level tokens (e.g. --mat-button-filled-container-color)
 // that fall back to --mat-sys-primary by default; the `.mat-warn` host class alone
 // does nothing without a theme mixin binding it to --mat-sys-error. Without this,
@@ -785,7 +844,7 @@ mat-dialog-content {
   height: 100%;
 }
 
-/* Filter-bar "Reset" button — shared so every filters bar (tenant/property/
+/* Filter-bar "Reset" button - shared so every filters bar (tenant/property/
    lease/payment lists, etc.) looks and behaves the same. Pair with
    `mat-stroked-button`, the `filter_alt_off` icon, and `COMMON.BUTTONS.RESET`,
    and gate visibility on a `hasActiveFilters` getter/signal. */

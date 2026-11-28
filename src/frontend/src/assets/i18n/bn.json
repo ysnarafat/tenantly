@@ -552,7 +552,8 @@
       "SEARCH_PLACEHOLDER": "সম্পত্তি, ভবন বা ইউনিট…",
       "TYPE_LABEL": "সম্পত্তির ধরন",
       "STATUS_LABEL": "অবস্থা",
-      "CITY_LABEL": "শহর"
+      "CITY_LABEL": "শহর",
+      "TUNE": "সাজান"
     },
     "LOADING": "সম্পত্তি লোড হচ্ছে...",
     "EMPTY_STATE": {
@@ -564,6 +565,15 @@
       "DELETE_PROPERTY": "আপনি কি এটি মুছতে চান",
       "DELETE_BUILDING": "আপনি কি এটি মুছতে চান",
       "DELETE_UNIT": "আপনি কি ইউনিট মুছতে চান"
+    },
+    "INSIGHTS": {
+      "TITLE": "পোর্টফোলিও ইনসাইটস",
+      "DESCRIPTION": "ঢাকা অঞ্চলের সমস্ত ভবন জুড়ে দখল মেট্রিক এবং ভাড়া মূল্যের বিশ্লেষণ।",
+      "VIEW_REPORT": "বিস্তারিত রিপোর্ট দেখুন",
+      "PRIORITY": "উচ্চ অগ্রাধিকার",
+      "MAINTENANCE_TITLE": "রক্ষণাবেক্ষণের অনুরোধ",
+      "PENDING_COUNT": "৪টি বাকি",
+      "REVIEW_TICKETS": "রিভিউ টিকেট"
     }
   },
   "PROPERTY_DETAIL": {
@@ -1089,10 +1099,35 @@
       "SUBTITLE": "Tenantly বাংলাদেশের জন্য তৈরি সম্পত্তি ও ভাড়া ব্যবস্থাপনা সিস্টেম — প্রতিটি ইউনিট, ভাড়াটে এবং ক্যাশ, ব্যাংক ট্রান্সফার, বিকাশ বা নগদে করা প্রতিটি পেমেন্টের হিসাব রাখুন, ইংরেজি অথবা বাংলায়, যেকোনো ডিভাইস থেকে।",
       "CTA_LOGIN": "লগ ইন করুন",
       "CTA_CONTACT": "আমাদের সাথে কথা বলুন",
-      "LEDGER_SCRIBBLE": "ফ্ল্যাট ৪বি — ৳১২,০০০ — বিকাশ ✓",
+      "TOGGLE_LABEL": "কাগজের ভাড়ার খাতার সাথে Tenantly তুলনা করুন",
+      "TOGGLE_PAPER": "কাগজের খাতা",
+      "TOGGLE_TENANTLY": "Tenantly",
+      "LEDGER_SCRIBBLE": "৪বি — রহিম — ৳১২,০০০ — বিকাশ ✓",
+      "LEDGER_SCRIBBLE_2": "৫এ — করিম — ৳১৫,০০০ — ক্যাশ ✓",
+      "LEDGER_SCRIBBLE_3": "৬সি — রুমানা — ৳৯,৫০০ — বাকি",
+      "LEDGER_TITLE": "ভাড়ার খাতা",
       "LEDGER_ROW_LABEL": "ফ্ল্যাট ৪বি",
+      "LEDGER_ROW_TENANT": "রহিম",
+      "LEDGER_ROW_AMOUNT": "৳১২,০০০",
       "LEDGER_ROW_METHOD": "বিকাশ",
-      "LEDGER_ROW_STATUS": "পরিশোধিত"
+      "LEDGER_ROW_STATUS": "পরিশোধিত",
+      "LEDGER_ROW2_LABEL": "ফ্ল্যাট ৫এ",
+      "LEDGER_ROW2_TENANT": "করিম",
+      "LEDGER_ROW2_AMOUNT": "৳১৫,০০০",
+      "LEDGER_ROW2_METHOD": "ক্যাশ",
+      "LEDGER_ROW2_STATUS": "পরিশোধিত",
+      "LEDGER_ROW3_LABEL": "ফ্ল্যাট ৬সি",
+      "LEDGER_ROW3_TENANT": "রুমানা",
+      "LEDGER_ROW3_AMOUNT": "৳৯,৫০০",
+      "LEDGER_ROW3_STATUS": "বাকি",
+      "LEDGER_SUMMARY_COLLECTED": "আদায়",
+      "LEDGER_SUMMARY_COLLECTED_VALUE": "৳২৭,০০০",
+      "LEDGER_SUMMARY_DUE": "বাকি",
+      "LEDGER_SUMMARY_DUE_VALUE": "৳৯,৫০০",
+      "REMINDER_LABEL": "ফ্ল্যাট ৬সি-তে রুমানার বাকি ৳৯,৫০০ ভাড়ার জন্য রিমাইন্ডার পাঠান",
+      "REMINDER_LABEL_SENT": "ফ্ল্যাট ৬সি-তে রুমানাকে রিমাইন্ডার পাঠানো হয়েছে — বাতিল করতে ট্যাপ করুন",
+      "REMINDER_STATUS_SENT": "রিমাইন্ড",
+      "REMINDER_SENT": "এসএমএস ও ইমেইলে রিমাইন্ডার পাঠানো হয়েছে"
     },
     "FEATURES": {
       "EYEBROW": "কেন Tenantly",
@@ -1109,6 +1144,15 @@
       "REPORTS_BODY": "কালেকশন সামারি, বাকি ভাড়া এবং খাতা সরাসরি আপনার হিসাবরক্ষকের হাতে দিন — স্প্রেডশিটে ঘোরাঘুরির দরকার নেই।",
       "PORTFOLIO_TITLE": "প্রতিটি ভবন, প্রতিটি ইউনিট, চোখের সামনে",
       "PORTFOLIO_BODY": "একটা বাড়ি হোক বা পুরো একটা অ্যাপার্টমেন্ট ভবন — প্রপার্টি, ভবন ও ইউনিট সাজান ঠিক যেভাবে আপনি ভাবেন।"
+    },
+    "TESTIMONIALS": {
+      "TITLE": "প্রাথমিক ব্যবহারকারীরা যা বলছেন",
+      "T1_QUOTE": "Tenantly আমাদের খাতার জায়গা নিয়েছে — ক্যাশ, বিকাশ ও নগদের পেমেন্ট সব এক খাতায় জমা হয়।",
+      "T1_NAME": "প্রপার্টি ম্যানেজার",
+      "T1_PROPERTY": "প্রাথমিক ব্যবহারকারী",
+      "T2_QUOTE": "আমার পুরো টিম নতুন করে শেখা ছাড়াই বাংলা বা ইংরেজিতে কাজ করতে পারে, আর রিপোর্ট সরাসরি হিসাবরক্ষকের কাছে যায়।",
+      "T2_NAME": "হিসাবরক্ষক",
+      "T2_PROPERTY": "প্রাথমিক ব্যবহারকারী"
     },
     "PRICING": {
       "EYEBROW": "প্রতিটি পোর্টফোলিওর জন্য পরিকল্পনা",

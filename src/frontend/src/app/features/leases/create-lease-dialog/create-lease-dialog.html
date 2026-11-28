@@ -12,12 +12,13 @@
   </button>
 </h2>
 <mat-dialog-content class="dialog-content">
-  <div *ngIf="loading" class="loading-container">
+  @if (loading) {
+  <div class="loading-container">
     <mat-spinner diameter="40"></mat-spinner>
     <p>{{ 'CREATE_LEASE_DIALOG.LOADING' | translate }}</p>
   </div>
-
-  <form [formGroup]="leaseForm" class="lease-form" *ngIf="!loading">
+  } @if (!loading) {
+  <form [formGroup]="leaseForm" class="lease-form">
     <!-- Tenant Selection -->
     <mat-form-field appearance="outline">
       <mat-label>{{ 'CREATE_LEASE_DIALOG.FIELDS.TENANT' | translate }}</mat-label>
@@ -33,20 +34,22 @@
         [displayWith]="displayTenantWith"
         (optionSelected)="onTenantSelected($event)"
       >
-        <mat-option *ngFor="let tenant of filteredTenants" [value]="tenant">
+        @for (tenant of filteredTenants; track tenant.id) {
+        <mat-option [value]="tenant">
           {{ tenant.name }} ({{ tenant.phone_number || ('CREATE_LEASE_DIALOG.ERRORS.NO_PHONE' |
           translate) }})
         </mat-option>
-        <mat-option *ngIf="filteredTenants.length === 0" disabled>
+        } @if (filteredTenants.length === 0) {
+        <mat-option disabled>
           {{ 'CREATE_LEASE_DIALOG.ERRORS.NO_TENANTS_FOUND' | translate }}
         </mat-option>
+        }
       </mat-autocomplete>
-      <mat-hint *ngIf="tenantsLoadFailed"
-        >{{ 'CREATE_LEASE_DIALOG.ERRORS.LOAD_TENANTS' | translate }}</mat-hint
-      >
-      <mat-error *ngIf="leaseForm.get('tenant_id')?.touched && leaseForm.get('tenant_id')?.invalid">
-        {{ getErrorMessage('tenant_id') }}
-      </mat-error>
+      @if (tenantsLoadFailed) {
+      <mat-hint>{{ 'CREATE_LEASE_DIALOG.ERRORS.LOAD_TENANTS' | translate }}</mat-hint>
+      } @if (leaseForm.get('tenant_id')?.touched && leaseForm.get('tenant_id')?.invalid) {
+      <mat-error>{{ getErrorMessage('tenant_id') }}</mat-error>
+      }
     </mat-form-field>
 
     <!-- Property Selection -->
@@ -57,21 +60,19 @@
         [compareWith]="compareById"
         (selectionChange)="onPropertyChange($event.value)"
       >
-        <mat-option *ngFor="let property of properties" [value]="property.id">
+        @for (property of properties; track property.id) {
+        <mat-option [value]="property.id">
           {{ property.property_name }} - {{ property.address }}
         </mat-option>
+        }
       </mat-select>
-      <mat-hint *ngIf="propertiesLoadFailed"
-        >{{ 'CREATE_LEASE_DIALOG.ERRORS.LOAD_PROPERTIES' | translate }}</mat-hint
-      >
-      <mat-hint *ngIf="!propertiesLoadFailed && properties.length === 0">
-        {{ 'CREATE_LEASE_DIALOG.ERRORS.NO_PROPERTIES' | translate }}
-      </mat-hint>
-      <mat-error
-        *ngIf="leaseForm.get('property_id')?.touched && leaseForm.get('property_id')?.invalid"
-      >
-        {{ getErrorMessage('property_id') }}
-      </mat-error>
+      @if (propertiesLoadFailed) {
+      <mat-hint>{{ 'CREATE_LEASE_DIALOG.ERRORS.LOAD_PROPERTIES' | translate }}</mat-hint>
+      } @if (!propertiesLoadFailed && properties.length === 0) {
+      <mat-hint>{{ 'CREATE_LEASE_DIALOG.ERRORS.NO_PROPERTIES' | translate }}</mat-hint>
+      } @if (leaseForm.get('property_id')?.touched && leaseForm.get('property_id')?.invalid) {
+      <mat-error>{{ getErrorMessage('property_id') }}</mat-error>
+      }
     </mat-form-field>
 
     <!-- Building Selection -->
@@ -82,51 +83,45 @@
         [compareWith]="compareById"
         (selectionChange)="onBuildingChange($event.value)"
       >
-        <mat-option *ngFor="let building of buildings" [value]="building.id">
+        @for (building of buildings; track building.id) {
+        <mat-option [value]="building.id">
           {{ building.building_name }} ({{ building.building_code }})
         </mat-option>
+        }
       </mat-select>
-      <mat-spinner *ngIf="buildingsLoading" matSuffix diameter="18"></mat-spinner>
-      <mat-hint *ngIf="buildingsLoading"
-        >{{ 'CREATE_LEASE_DIALOG.INFO.LOADING_BUILDINGS' | translate }}</mat-hint
-      >
-      <mat-hint
-        *ngIf="!buildingsLoading && leaseForm.get('property_id')?.value && buildings.length === 0"
-      >
-        {{ 'CREATE_LEASE_DIALOG.ERRORS.NO_BUILDINGS' | translate }}
-      </mat-hint>
-      <mat-error
-        *ngIf="leaseForm.get('building_id')?.touched && leaseForm.get('building_id')?.invalid"
-      >
-        {{ getErrorMessage('building_id') }}
-      </mat-error>
+      @if (buildingsLoading) {
+      <mat-spinner matSuffix diameter="18"></mat-spinner>
+      <mat-hint>{{ 'CREATE_LEASE_DIALOG.INFO.LOADING_BUILDINGS' | translate }}</mat-hint>
+      } @if (!buildingsLoading && leaseForm.get('property_id')?.value && buildings.length === 0) {
+      <mat-hint>{{ 'CREATE_LEASE_DIALOG.ERRORS.NO_BUILDINGS' | translate }}</mat-hint>
+      } @if (leaseForm.get('building_id')?.touched && leaseForm.get('building_id')?.invalid) {
+      <mat-error>{{ getErrorMessage('building_id') }}</mat-error>
+      }
     </mat-form-field>
 
     <!-- Unit Selection -->
     <mat-form-field appearance="outline">
       <mat-label>{{ 'CREATE_LEASE_DIALOG.FIELDS.UNIT' | translate }}</mat-label>
       <mat-select formControlName="unit_id" [compareWith]="compareById">
-        <mat-option *ngFor="let unit of units" [value]="unit.id" [disabled]="unit.lease_active">
-          Unit {{ unit.unit_number }} - {{ unit.unit_type }}{{ unit.lease_active ? ' (Leased)' : ''
+        @for (unit of units; track unit.id) {
+        <mat-option [value]="unit.id" [disabled]="unit.lease_active">
+          Unit {{ unit.unit_number }} - {{ unit.unit_type }} {{ unit.lease_active ? '(Leased)' : ''
           }}
         </mat-option>
+        }
       </mat-select>
-      <mat-spinner *ngIf="unitsLoading" matSuffix diameter="18"></mat-spinner>
-      <mat-hint *ngIf="unitsLoading"
-        >{{ 'CREATE_LEASE_DIALOG.INFO.LOADING_UNITS' | translate }}</mat-hint
-      >
-      <mat-hint *ngIf="!unitsLoading && leaseForm.get('building_id')?.value && units.length === 0">
-        {{ 'CREATE_LEASE_DIALOG.ERRORS.NO_UNITS' | translate }}
-      </mat-hint>
-      <mat-hint
-        *ngIf="!unitsLoading && units.length > 0 && allUnitsInBuildingLeased"
-        class="all-leased-hint"
-      >
+      @if (unitsLoading) {
+      <mat-spinner matSuffix diameter="18"></mat-spinner>
+      <mat-hint>{{ 'CREATE_LEASE_DIALOG.INFO.LOADING_UNITS' | translate }}</mat-hint>
+      } @if (!unitsLoading && leaseForm.get('building_id')?.value && units.length === 0) {
+      <mat-hint>{{ 'CREATE_LEASE_DIALOG.ERRORS.NO_UNITS' | translate }}</mat-hint>
+      } @if (!unitsLoading && units.length > 0 && allUnitsInBuildingLeased) {
+      <mat-hint class="all-leased-hint">
         Every unit in this building already has an active lease
       </mat-hint>
-      <mat-error *ngIf="leaseForm.get('unit_id')?.touched && leaseForm.get('unit_id')?.invalid">
-        {{ getErrorMessage('unit_id') }}
-      </mat-error>
+      } @if (leaseForm.get('unit_id')?.touched && leaseForm.get('unit_id')?.invalid) {
+      <mat-error>{{ getErrorMessage('unit_id') }}</mat-error>
+      }
     </mat-form-field>
 
     <!-- Lease Type -->
@@ -140,11 +135,9 @@
           >{{ 'CREATE_LEASE_DIALOG.LEASE_TYPES.COMMERCIAL' | translate }}</mat-option
         >
       </mat-select>
-      <mat-error
-        *ngIf="leaseForm.get('lease_type')?.touched && leaseForm.get('lease_type')?.invalid"
-      >
-        {{ getErrorMessage('lease_type') }}
-      </mat-error>
+      @if (leaseForm.get('lease_type')?.touched && leaseForm.get('lease_type')?.invalid) {
+      <mat-error>{{ getErrorMessage('lease_type') }}</mat-error>
+      }
     </mat-form-field>
 
     <!-- Start Date -->
@@ -153,51 +146,46 @@
       <input matInput [matDatepicker]="startDate" formControlName="start_date" [min]="minDate" />
       <mat-datepicker-toggle matSuffix [for]="startDate"></mat-datepicker-toggle>
       <mat-datepicker #startDate></mat-datepicker>
-      <mat-error
-        *ngIf="leaseForm.get('start_date')?.touched && leaseForm.get('start_date')?.invalid"
-      >
-        {{ getErrorMessage('start_date') }}
-      </mat-error>
+      @if (leaseForm.get('start_date')?.touched && leaseForm.get('start_date')?.invalid) {
+      <mat-error>{{ getErrorMessage('start_date') }}</mat-error>
+      }
     </mat-form-field>
 
     <!-- Duration -->
     <mat-form-field appearance="outline">
       <mat-label>{{ 'CREATE_LEASE_DIALOG.FIELDS.DURATION_MONTHS' | translate }}</mat-label>
       <input matInput type="number" step="1" formControlName="duration_months" min="1" max="60" />
-      <mat-error
-        *ngIf="leaseForm.get('duration_months')?.touched && leaseForm.get('duration_months')?.invalid"
-      >
-        {{ getErrorMessage('duration_months') }}
-      </mat-error>
+      @if (leaseForm.get('duration_months')?.touched && leaseForm.get('duration_months')?.invalid) {
+      <mat-error>{{ getErrorMessage('duration_months') }}</mat-error>
+      }
     </mat-form-field>
 
     <!-- Monthly Rent -->
     <mat-form-field appearance="outline">
       <mat-label>{{ 'CREATE_LEASE_DIALOG.FIELDS.MONTHLY_RENT' | translate }}</mat-label>
       <input matInput type="number" formControlName="monthly_rent" min="0" />
-      <mat-error
-        *ngIf="leaseForm.get('monthly_rent')?.touched && leaseForm.get('monthly_rent')?.invalid"
-      >
-        {{ getErrorMessage('monthly_rent') }}
-      </mat-error>
+      @if (leaseForm.get('monthly_rent')?.touched && leaseForm.get('monthly_rent')?.invalid) {
+      <mat-error>{{ getErrorMessage('monthly_rent') }}</mat-error>
+      }
     </mat-form-field>
 
     <!-- Security Deposit (Optional) -->
     <mat-form-field appearance="outline">
       <mat-label>{{ 'CREATE_LEASE_DIALOG.FIELDS.SECURITY_DEPOSIT' | translate }}</mat-label>
       <input matInput type="number" formControlName="security_deposit" min="0" />
-      <mat-error
-        *ngIf="leaseForm.get('security_deposit')?.touched && leaseForm.get('security_deposit')?.invalid"
-      >
-        {{ getErrorMessage('security_deposit') }}
-      </mat-error>
+      @if (leaseForm.get('security_deposit')?.touched && leaseForm.get('security_deposit')?.invalid)
+      {
+      <mat-error>{{ getErrorMessage('security_deposit') }}</mat-error>
+      }
     </mat-form-field>
 
     <!-- Calculated End Date -->
-    <div class="end-date-info" *ngIf="calculateEndDate()">
+    @if (calculateEndDate()) {
+    <div class="end-date-info">
       <strong>{{ 'CREATE_LEASE_DIALOG.INFO.END_DATE' | translate }}</strong> {{ calculateEndDate() |
       date:'mediumDate' }}
     </div>
+    }
 
     <!-- Recurring Charges (utility, service charge, etc. on top of rent) -->
     <div class="section-divider full-width"></div>
@@ -225,6 +213,7 @@
       [isUploading]="isUploading"
     ></document-attachments>
   </form>
+  }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button type="button" (click)="onCancel()" [disabled]="submitLoading">
@@ -237,10 +226,13 @@
     (click)="onSubmit()"
     [disabled]="submitLoading || leaseForm.invalid"
   >
-    <span *ngIf="!submitLoading">{{ 'CREATE_LEASE_DIALOG.BUTTONS.CREATE' | translate }}</span>
-    <span *ngIf="submitLoading">
+    @if (!submitLoading) {
+    <span>{{ 'CREATE_LEASE_DIALOG.BUTTONS.CREATE' | translate }}</span>
+    } @if (submitLoading) {
+    <span>
       <mat-spinner diameter="20"></mat-spinner>
       {{ 'CREATE_LEASE_DIALOG.BUTTONS.CREATING' | translate }}
     </span>
+    }
   </button>
 </mat-dialog-actions>

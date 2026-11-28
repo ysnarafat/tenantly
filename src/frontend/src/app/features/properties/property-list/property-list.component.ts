@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,6 +14,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDividerModule } from '@angular/material/divider';
 import { TranslateModule } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { PropertyActions } from '../store/property.actions';
@@ -73,6 +75,8 @@ interface BuildingWithUnits extends Building {
     MatInputModule,
     MatSelectModule,
     MatTooltipModule,
+    MatMenuModule,
+    MatDividerModule,
     PropertyCardComponent,
     TranslateModule,
     LoadingSpinner,
@@ -104,6 +108,9 @@ export class PropertyListComponent implements OnInit {
   cityFilter = signal<string | null>(null);
 
   propertyTypes: PropertyType[] = ['Residential', 'Commercial', 'Mixed'];
+
+  // Filter menu state
+  filterMenuOpen = signal(false);
 
   constructor() {
     // matchesSearch() can only match a building/unit once its data has been
@@ -206,6 +213,10 @@ export class PropertyListComponent implements OnInit {
 
   onCityFilterChange(city: string | null) {
     this.cityFilter.set(city);
+  }
+
+  onFilterToggle() {
+    this.filterMenuOpen.set(!this.filterMenuOpen());
   }
 
   resetFilters() {

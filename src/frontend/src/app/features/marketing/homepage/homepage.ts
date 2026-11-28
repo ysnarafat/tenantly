@@ -26,6 +26,25 @@ const FEATURES: Feature[] = [
 
 const FAQ_KEYS = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8'];
 
+interface Testimonial {
+  quoteKey: string;
+  nameKey: string;
+  propertyKey: string;
+}
+
+const TESTIMONIALS: Testimonial[] = [
+  {
+    quoteKey: 'HOMEPAGE.TESTIMONIALS.T1_QUOTE',
+    nameKey: 'HOMEPAGE.TESTIMONIALS.T1_NAME',
+    propertyKey: 'HOMEPAGE.TESTIMONIALS.T1_PROPERTY',
+  },
+  {
+    quoteKey: 'HOMEPAGE.TESTIMONIALS.T2_QUOTE',
+    nameKey: 'HOMEPAGE.TESTIMONIALS.T2_NAME',
+    propertyKey: 'HOMEPAGE.TESTIMONIALS.T2_PROPERTY',
+  },
+];
+
 @Component({
   selector: 'app-homepage',
   standalone: true,
@@ -46,8 +65,11 @@ export class Homepage implements OnDestroy {
   readonly currentYear = new Date().getFullYear();
   readonly features = FEATURES;
   readonly faqKeys = FAQ_KEYS;
+  readonly testimonials = TESTIMONIALS;
 
-  openFaq = signal<string | null>(FAQ_KEYS[0]);
+  openFaq = signal<string | null>(null);
+  heroView = signal<'paper' | 'tenantly'>('tenantly');
+  reminderSent = signal(false);
   plans = signal<PublicPlan[]>([]);
   pricingLoading = signal(true);
   pricingError = signal(false);
@@ -106,6 +128,15 @@ export class Homepage implements OnDestroy {
 
   toggleFaq(key: string): void {
     this.openFaq.update((current) => (current === key ? null : key));
+  }
+
+  selectHeroView(view: 'paper' | 'tenantly'): void {
+    this.heroView.set(view);
+    this.reminderSent.set(false);
+  }
+
+  toggleReminder(): void {
+    this.reminderSent.update((sent) => !sent);
   }
 
   entryNumber(index: number): string {

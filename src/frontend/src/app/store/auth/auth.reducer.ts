@@ -96,15 +96,12 @@ export const authReducer = createReducer(
   })),
 
   // Logout
-  on(AuthActions.logout, () => ({
-    user: null,
-    token: null,
-    expiresAt: null,
-    isAuthenticated: false,
+  // Keep token/auth state until the /auth/logout API call runs so authInterceptor
+  // can attach the Bearer token; clear state on logoutSuccess or logoutFailure.
+  on(AuthActions.logout, (state) => ({
+    ...state,
     loading: true,
     error: null,
-    userOrganizations: [],
-    currentOrganizationId: null,
   })),
 
   on(AuthActions.logoutSuccess, () => ({
@@ -118,10 +115,15 @@ export const authReducer = createReducer(
     currentOrganizationId: null,
   })),
 
-  on(AuthActions.logoutFailure, (state, { error }) => ({
-    ...state,
+  on(AuthActions.logoutFailure, (_state, { error }) => ({
+    user: null,
+    token: null,
+    expiresAt: null,
+    isAuthenticated: false,
     loading: false,
     error,
+    userOrganizations: [],
+    currentOrganizationId: null,
   })),
 
   // Token Refresh

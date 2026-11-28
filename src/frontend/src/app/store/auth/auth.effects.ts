@@ -148,7 +148,7 @@ export class AuthEffects {
   logoutSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AuthActions.logoutSuccess),
+        ofType(AuthActions.logoutSuccess, AuthActions.logoutFailure),
         tap(() => {
           // Clear auth data from localStorage (the backend clears the
           // httpOnly refresh cookie itself as part of the logout response)

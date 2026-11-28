@@ -58,32 +58,170 @@
         </div>
       </div>
 
-      <div class="hp-hero-visual" aria-hidden="true">
-        <div class="hp-ledger-page">
-          <div class="hp-ledger-holes">
-            <span></span><span></span><span></span><span></span><span></span>
+      <div class="hp-hero-demo">
+        <div
+          class="hp-visual-toggle"
+          role="group"
+          [attr.aria-label]="'HOMEPAGE.HERO.TOGGLE_LABEL' | translate"
+        >
+          <button
+            type="button"
+            [class.active]="heroView() === 'paper'"
+            [attr.aria-pressed]="heroView() === 'paper'"
+            (click)="selectHeroView('paper')"
+          >
+            {{ 'HOMEPAGE.HERO.TOGGLE_PAPER' | translate }}
+          </button>
+          <mat-icon class="hp-toggle-arrow" aria-hidden="true">arrow_forward</mat-icon>
+          <button
+            type="button"
+            [class.active]="heroView() === 'tenantly'"
+            [attr.aria-pressed]="heroView() === 'tenantly'"
+            (click)="selectHeroView('tenantly')"
+          >
+            {{ 'HOMEPAGE.HERO.TOGGLE_TENANTLY' | translate }}
+          </button>
+        </div>
+
+        <div class="hp-hero-visual">
+          <div class="hp-hero-view" [class.is-active]="heroView() === 'paper'" aria-hidden="true">
+            <div class="hp-ledger-page">
+              <div class="hp-ledger-holes">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="hp-ledger-lines"></div>
+              <div class="hp-ledger-entries">
+                <p class="hp-ledger-scribble">{{ 'HOMEPAGE.HERO.LEDGER_SCRIBBLE' | translate }}</p>
+                <p class="hp-ledger-scribble">
+                  {{ 'HOMEPAGE.HERO.LEDGER_SCRIBBLE_2' | translate }}
+                </p>
+                <p class="hp-ledger-scribble">
+                  {{ 'HOMEPAGE.HERO.LEDGER_SCRIBBLE_3' | translate }}
+                </p>
+              </div>
+            </div>
           </div>
-          <div class="hp-ledger-lines"></div>
-          <p class="hp-ledger-scribble">{{ 'HOMEPAGE.HERO.LEDGER_SCRIBBLE' | translate }}</p>
-        </div>
 
-        <div class="hp-flow-arrow">
-          <svg viewBox="0 0 24 40" fill="none">
-            <path
-              d="M12 2v28M4 22l8 10 8-10"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </div>
+          <div class="hp-hero-view" [class.is-active]="heroView() === 'tenantly'">
+            <div class="hp-ledger-card">
+              <div class="hp-ledger-head" aria-hidden="true">
+                <span class="hp-ledger-title">{{ 'HOMEPAGE.HERO.LEDGER_TITLE' | translate }}</span>
+              </div>
 
-        <div class="hp-ledger-row">
-          <mat-icon class="hp-row-icon">home_work</mat-icon>
-          <span class="hp-row-label">{{ 'HOMEPAGE.HERO.LEDGER_ROW_LABEL' | translate }}</span>
-          <span class="hp-row-method">{{ 'HOMEPAGE.HERO.LEDGER_ROW_METHOD' | translate }}</span>
-          <span class="hp-row-status">{{ 'HOMEPAGE.HERO.LEDGER_ROW_STATUS' | translate }}</span>
+              <div class="hp-ledger-row" aria-hidden="true">
+                <mat-icon class="hp-row-icon">home_work</mat-icon>
+                <div class="hp-row-main">
+                  <span class="hp-row-label"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW_LABEL' | translate }}</span
+                  >
+                  <span class="hp-row-sub">
+                    <span class="hp-row-tenant"
+                      >{{ 'HOMEPAGE.HERO.LEDGER_ROW_TENANT' | translate }}</span
+                    >
+                    <span class="hp-row-method"
+                      >{{ 'HOMEPAGE.HERO.LEDGER_ROW_METHOD' | translate }}</span
+                    >
+                  </span>
+                </div>
+                <div class="hp-row-end">
+                  <span class="hp-row-amount"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW_AMOUNT' | translate }}</span
+                  >
+                  <span class="hp-row-status is-paid"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW_STATUS' | translate }}</span
+                  >
+                </div>
+              </div>
+
+              <div class="hp-ledger-row" aria-hidden="true">
+                <mat-icon class="hp-row-icon">home_work</mat-icon>
+                <div class="hp-row-main">
+                  <span class="hp-row-label"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW2_LABEL' | translate }}</span
+                  >
+                  <span class="hp-row-sub">
+                    <span class="hp-row-tenant"
+                      >{{ 'HOMEPAGE.HERO.LEDGER_ROW2_TENANT' | translate }}</span
+                    >
+                    <span class="hp-row-method"
+                      >{{ 'HOMEPAGE.HERO.LEDGER_ROW2_METHOD' | translate }}</span
+                    >
+                  </span>
+                </div>
+                <div class="hp-row-end">
+                  <span class="hp-row-amount"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW2_AMOUNT' | translate }}</span
+                  >
+                  <span class="hp-row-status is-paid"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW2_STATUS' | translate }}</span
+                  >
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="hp-ledger-row hp-row-action"
+                [attr.aria-label]="
+                  (reminderSent()
+                    ? 'HOMEPAGE.HERO.REMINDER_LABEL_SENT'
+                    : 'HOMEPAGE.HERO.REMINDER_LABEL'
+                  ) | translate
+                "
+                (click)="toggleReminder()"
+              >
+                <mat-icon class="hp-row-icon">home_work</mat-icon>
+                <span class="hp-row-main">
+                  <span class="hp-row-label"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW3_LABEL' | translate }}</span
+                  >
+                  <span class="hp-row-sub">
+                    <span class="hp-row-tenant"
+                      >{{ 'HOMEPAGE.HERO.LEDGER_ROW3_TENANT' | translate }}</span
+                    >
+                  </span>
+                </span>
+                <mat-icon class="hp-remind-icon" aria-hidden="true">notifications_active</mat-icon>
+                <span class="hp-row-end">
+                  <span class="hp-row-amount"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW3_AMOUNT' | translate }}</span
+                  >
+                  <span
+                    class="hp-row-status"
+                    [class.is-due]="!reminderSent()"
+                    [class.is-sent]="reminderSent()"
+                    >{{ (reminderSent() ? 'HOMEPAGE.HERO.REMINDER_STATUS_SENT' :
+                    'HOMEPAGE.HERO.LEDGER_ROW3_STATUS' ) | translate }}</span
+                  >
+                </span>
+              </button>
+
+              @if (reminderSent()) {
+              <p class="hp-reminder-note" role="status">
+                <mat-icon aria-hidden="true">check_circle</mat-icon>
+                {{ 'HOMEPAGE.HERO.REMINDER_SENT' | translate }}
+              </p>
+              }
+
+              <div class="hp-ledger-summary" aria-hidden="true">
+                <div class="hp-summary-item">
+                  <span class="hp-summary-label"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_SUMMARY_COLLECTED' | translate }}</span
+                  >
+                  <strong class="hp-summary-value"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_SUMMARY_COLLECTED_VALUE' | translate }}</strong
+                  >
+                </div>
+                <div class="hp-summary-item hp-summary-due">
+                  <span class="hp-summary-label"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_SUMMARY_DUE' | translate }}</span
+                  >
+                  <strong class="hp-summary-value"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_SUMMARY_DUE_VALUE' | translate }}</strong
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -176,9 +314,32 @@
       </div>
     </section>
 
+    <div class="hp-testimonials">
+      <h3>{{ 'HOMEPAGE.TESTIMONIALS.TITLE' | translate }}</h3>
+      <div class="hp-testimonials-grid">
+        @for (t of testimonials; track t.quoteKey) {
+        <div class="hp-testimonial-card">
+          <mat-icon aria-hidden="true">star</mat-icon>
+          <p class="hp-testimonial-text">"{{ t.quoteKey | translate }}"</p>
+          <div class="hp-testimonial-author">
+            <span class="hp-testimonial-name">{{ t.nameKey | translate }}</span>
+            <span class="hp-testimonial-property">{{ t.propertyKey | translate }}</span>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+
     <section class="hp-final-cta">
       <h2>{{ 'HOMEPAGE.CTA.TITLE' | translate }}</h2>
       <p>{{ 'HOMEPAGE.CTA.SUBTITLE' | translate }}</p>
+
+      <div class="hp-demo-creds">
+        <span>{{ 'LOGIN.DEMO.LABEL' | translate }}</span>
+        <span>{{ 'LOGIN.DEMO.USERNAME_TEXT' | translate }}</span>
+        <span>{{ 'LOGIN.DEMO.PASSWORD_TEXT' | translate }}</span>
+      </div>
+
       <div class="hp-final-cta-actions">
         <a mat-flat-button class="hp-cta-primary" routerLink="/login">
           {{ 'HOMEPAGE.CTA.LOGIN' | translate }}

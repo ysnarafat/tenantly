@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Store } from '@ngrx/store';
@@ -15,7 +15,7 @@ import { UserOrganization } from '../../../core/models/organization.model';
 @Component({
   selector: 'app-organization-picker',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   template: `
     <div class="picker-page">
       <!-- Ambient background elements -->

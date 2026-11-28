@@ -13,22 +13,19 @@
     </div>
   </div>
 
-  <!-- Loading State -->
+  @if (loading()) {
   <app-loading-spinner
-    *ngIf="loading()"
     [message]="'DUE_LIST.LOADING' | translate"
     [diameter]="50"
   ></app-loading-spinner>
-
-  <!-- Empty State -->
-  <div *ngIf="isEmpty()" class="empty-state">
+  } @if (isEmpty()) {
+  <div class="empty-state">
     <mat-icon class="empty-icon">check_circle</mat-icon>
     <h2 class="empty-title">{{ 'DUE_LIST.EMPTY_TITLE' | translate }}</h2>
     <p class="empty-description">{{ 'DUE_LIST.EMPTY_DESCRIPTION' | translate }}</p>
   </div>
-
-  <!-- Content Section -->
-  <div *ngIf="!loading() && !isEmpty()" class="content-section">
+  } @if (!loading() && !isEmpty()) {
+  <div class="content-section">
     <!-- Summary Cards -->
     <div class="summary-section">
       <div class="summary-card total-due">
@@ -156,4 +153,5 @@
       </mat-card>
     </div>
   </div>
+  }
 </div>

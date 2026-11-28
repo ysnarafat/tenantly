@@ -19,7 +19,9 @@
       <div>
         <div class="context-label">Tenant</div>
         <div class="context-value">
-          {{ lease.tenant_name }}<span *ngIf="lease.tenant_phone"> · {{ lease.tenant_phone }}</span>
+          {{ lease.tenant_name }}@if (lease.tenant_phone) {
+          <span> · {{ lease.tenant_phone }}</span>
+          }
         </div>
       </div>
     </div>
@@ -55,9 +57,9 @@
       />
       <mat-datepicker-toggle matSuffix [for]="moveOutPicker"></mat-datepicker-toggle>
       <mat-datepicker #moveOutPicker></mat-datepicker>
-      <mat-error *ngIf="moveOutDate.touched && moveOutDate.invalid"
-        >Move-out date is required</mat-error
-      >
+      @if (moveOutDate.touched && moveOutDate.invalid) {
+      <mat-error>Move-out date is required</mat-error>
+      }
     </mat-form-field>
   </div>
   } @else {
@@ -80,7 +82,9 @@
         <input matInput [matDatepicker]="editStartDate" formControlName="start_date" />
         <mat-datepicker-toggle matSuffix [for]="editStartDate"></mat-datepicker-toggle>
         <mat-datepicker #editStartDate></mat-datepicker>
-        <mat-error *ngIf="editForm.get('start_date')?.hasError('required')">Required</mat-error>
+        @if (editForm.get('start_date')?.hasError('required')) {
+        <mat-error>Required</mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
@@ -88,7 +92,9 @@
         <input matInput [matDatepicker]="editEndDate" formControlName="end_date" />
         <mat-datepicker-toggle matSuffix [for]="editEndDate"></mat-datepicker-toggle>
         <mat-datepicker #editEndDate></mat-datepicker>
-        <mat-error *ngIf="editForm.get('end_date')?.hasError('required')">Required</mat-error>
+        @if (editForm.get('end_date')?.hasError('required')) {
+        <mat-error>Required</mat-error>
+        }
       </mat-form-field>
     </div>
     @if (editForm.hasError('endBeforeStart') && editForm.get('end_date')?.touched) {
@@ -100,10 +106,11 @@
         <mat-label>{{ 'EDIT_LEASE_DIALOG.FIELDS.MONTHLY_RENT' | translate }}</mat-label>
         <mat-icon matPrefix>payments</mat-icon>
         <input matInput type="number" formControlName="monthly_rent" min="1" />
-        <mat-error *ngIf="editForm.get('monthly_rent')?.hasError('required')">Required</mat-error>
-        <mat-error *ngIf="editForm.get('monthly_rent')?.hasError('min')"
-          >Must be greater than 0</mat-error
-        >
+        @if (editForm.get('monthly_rent')?.hasError('required')) {
+        <mat-error>Required</mat-error>
+        } @if (editForm.get('monthly_rent')?.hasError('min')) {
+        <mat-error>Must be greater than 0</mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
@@ -152,12 +159,9 @@
     (click)="confirmEndTenancy()"
     [disabled]="submitLoading"
   >
-    <mat-spinner
-      *ngIf="submitLoading"
-      diameter="18"
-      style="display: inline-block; margin-right: 8px"
-    ></mat-spinner>
-    {{ submitLoading ? 'Ending…' : 'End Tenancy' }}
+    @if (submitLoading) {
+    <mat-spinner diameter="18" style="display: inline-block; margin-right: 8px"></mat-spinner>
+    } {{ submitLoading ? 'Ending…' : 'End Tenancy' }}
   </button>
   } @else {
   <button mat-button type="button" (click)="onCancel()" [disabled]="submitLoading">
@@ -170,12 +174,9 @@
     (click)="onSubmit()"
     [disabled]="submitLoading || editForm.invalid"
   >
-    <mat-spinner
-      *ngIf="submitLoading"
-      diameter="18"
-      style="display: inline-block; margin-right: 8px"
-    ></mat-spinner>
-    {{ submitLoading ? ('EDIT_LEASE_DIALOG.BUTTONS.SAVING' | translate) :
+    @if (submitLoading) {
+    <mat-spinner diameter="18" style="display: inline-block; margin-right: 8px"></mat-spinner>
+    } {{ submitLoading ? ('EDIT_LEASE_DIALOG.BUTTONS.SAVING' | translate) :
     ('EDIT_LEASE_DIALOG.BUTTONS.SAVE' | translate) }}
   </button>
   }

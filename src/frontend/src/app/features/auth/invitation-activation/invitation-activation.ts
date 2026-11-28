@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import {
@@ -28,7 +27,7 @@ const matchingPasswords: ValidatorFn = (control: AbstractControl): ValidationErr
 @Component({
   selector: 'app-invitation-activation',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslateModule],
+  imports: [ReactiveFormsModule, RouterLink, TranslateModule],
   templateUrl: './invitation-activation.html',
   styleUrl: './invitation-activation.scss',
 })
