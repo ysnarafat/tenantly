@@ -61,14 +61,17 @@ func (r *TenantRepository) Create(req *models.CreateTenantRequest) (*models.Tena
 		return nil, fmt.Errorf("failed to create tenant: %w", err)
 	}
 
+	keyVersion := r.nid.CurrentVersion()
 	_, err = tx.Exec(`
 		INSERT INTO tenant_pii (
 			tenant_id, phone_number, phone_encrypted, phone_hash,
 			email, email_encrypted, email_hash,
-			nid_number, nid_encrypted, nid_last_four, nid_hash
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+			nid_number, nid_encrypted, nid_last_four, nid_hash,
+			key_version
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
 		tenantID, req.PhoneNumber, encryptedPhone, phoneHash, req.Email, encryptedEmail, emailHash,
 		req.NIDNumber, encrypted, lastFour, nidHash,
+		keyVersion,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create tenant pii: %w", err)
@@ -89,6 +92,7 @@ func (r *TenantRepository) Create(req *models.CreateTenantRequest) (*models.Tena
 		Address:        req.Address,
 		Active:         true,
 		OrganizationID: req.OrganizationID,
+		KeyVersion:     int(keyVersion),
 	}
 	return tenant, nil
 }
@@ -149,7 +153,7 @@ func (r *TenantRepository) GetByID(id int) (*models.Tenant, error) {
 	query := fmt.Sprintf(`
 		SELECT t.id, t.name, t.tenant_type, t.address, t.active, t.organization_id, t.created_at, t.updated_at,
 		       p.phone_number, p.phone_encrypted, p.phone_hash, p.email, p.email_encrypted, p.email_hash,
-		       p.nid_number, p.nid_encrypted, p.nid_last_four, p.nid_hash
+		       p.nid_number, p.nid_encrypted, p.nid_last_four, p.nid_hash, p.key_version
 		FROM %s t
 		LEFT JOIN %s p ON p.tenant_id = t.id
 		WHERE t.id = $1 AND t.active = true`,
@@ -161,7 +165,7 @@ func (r *TenantRepository) GetByID(id int) (*models.Tenant, error) {
 		&tenant.OrganizationID, &tenant.CreatedAt, &tenant.UpdatedAt,
 		&tenant.PhoneNumber, &tenant.PhoneEncrypted, &tenant.PhoneHash, &tenant.Email,
 		&tenant.EmailEncrypted, &tenant.EmailHash, &tenant.NIDNumber, &tenant.NIDEncrypted,
-		&tenant.NIDLastFour, &tenant.NIDHash,
+		&tenant.NIDLastFour, &tenant.NIDHash, &tenant.KeyVersion,
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {

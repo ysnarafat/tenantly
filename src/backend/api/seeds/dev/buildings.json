@@ -18,8 +18,6 @@
       "rent_per_unit": 200,
       "area_base_sqft": 800,
       "area_per_unit": 20,
-      "lease_start": "2024-01-01",
-      "lease_end": "2025-12-31",
       "lease_months": 24,
       "lease_type": "Residential"
     }
@@ -43,8 +41,6 @@
       "rent_per_unit": 200,
       "area_base_sqft": 800,
       "area_per_unit": 20,
-      "lease_start": "2024-01-01",
-      "lease_end": "2025-12-31",
       "lease_months": 24,
       "lease_type": "Residential"
     }
@@ -68,8 +64,6 @@
       "rent_per_unit": 200,
       "area_base_sqft": 800,
       "area_per_unit": 20,
-      "lease_start": "2024-01-01",
-      "lease_end": "2025-12-31",
       "lease_months": 24,
       "lease_type": "Residential"
     }
@@ -93,8 +87,6 @@
       "rent_per_unit": 200,
       "area_base_sqft": 800,
       "area_per_unit": 20,
-      "lease_start": "2024-01-01",
-      "lease_end": "2025-12-31",
       "lease_months": 24,
       "lease_type": "Residential"
     }
@@ -118,8 +110,6 @@
       "rent_per_unit": 200,
       "area_base_sqft": 800,
       "area_per_unit": 20,
-      "lease_start": "2024-01-01",
-      "lease_end": "2025-12-31",
       "lease_months": 24,
       "lease_type": "Residential"
     }
@@ -143,8 +133,6 @@
       "rent_per_unit": 500,
       "area_base_sqft": 600,
       "area_per_unit": 50,
-      "lease_start": "2024-03-01",
-      "lease_end": "2026-02-28",
       "lease_months": 24,
       "lease_type": "Commercial"
     }
@@ -168,8 +156,6 @@
       "rent_per_unit": 1000,
       "area_base_sqft": 1000,
       "area_per_unit": 100,
-      "lease_start": "2024-06-01",
-      "lease_end": "2026-05-31",
       "lease_months": 24,
       "lease_type": "Commercial"
     }
@@ -193,8 +179,6 @@
       "rent_per_unit": 500,
       "area_base_sqft": 1100,
       "area_per_unit": 50,
-      "lease_start": "2024-02-01",
-      "lease_end": "2026-01-31",
       "lease_months": 24,
       "lease_type": "Residential"
     }
@@ -218,8 +202,6 @@
       "rent_per_unit": 300,
       "area_base_sqft": 900,
       "area_per_unit": 30,
-      "lease_start": "2024-01-01",
-      "lease_end": "2025-12-31",
       "lease_months": 24,
       "lease_type": "Residential"
     }

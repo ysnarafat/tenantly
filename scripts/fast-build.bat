@@ -23,7 +23,7 @@ if "%CI%"=="true" (
     
     REM Try to pull previous builds for cache
     docker pull tenantly-api:latest 2>nul || echo "No previous api image found"
-    docker pull tenantly-frontend:latest 2>nul || echo "No previous frontend image found"
+    docker pull tenantly-customer-portal:latest 2>nul || echo "No previous customer portal image found"
     docker pull tenantly-notification-service:latest 2>nul || echo "No previous notification service image found"
 )
 
@@ -78,7 +78,7 @@ REM Tag images for caching in next build
 if "%CI%"=="true" (
     echo 🏷️ Tagging images for cache...
     docker tag tenantly-api:latest tenantly-api:cache 2>nul || echo "Could not tag api image"
-    docker tag tenantly-frontend:latest tenantly-frontend:cache 2>nul || echo "Could not tag frontend image"
+    docker tag tenantly-customer-portal:latest tenantly-customer-portal:cache 2>nul || echo "Could not tag customer portal image"
     docker tag tenantly-notification-service:latest tenantly-notification-service:cache 2>nul || echo "Could not tag notification service image"
 )
 

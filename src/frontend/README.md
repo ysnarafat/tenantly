@@ -20,12 +20,24 @@ npm run start:local       # http://localhost:4200
 npm run start:network     # http://0.0.0.0:4200 (LAN access)
 ```
 
-**Prerequisites**: Node.js 25+, npm 10+
+**Prerequisites**: Node.js 24, npm 10+
+
+For Docker Compose, start the stack from the repository root:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d
+```
+
+The customer portal is available at `http://localhost:8081` and the operations
+portal at `http://localhost:8082`. Set `OPERATIONS_PORT` to change the operations
+portal's host port. The production Compose override uses the same operations port
+and serves the customer portal on port 8080.
+Rebuild the operations portal container after changing its source files.
 
 ## Project Structure
 
 ```
-src/app/
+projects/customer-portal/src/app/
 ├── core/
 │   ├── guards/        # AuthGuard (class), orgAdminGuard, superAdminGuard (functional)
 │   ├── interceptors/  # HTTP auth interceptor — attaches token, handles 401 with refresh

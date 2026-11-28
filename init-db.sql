@@ -1,7 +1,9 @@
--- Initialize database with proper settings
-CREATE DATABASE tenantly;
+-- PostgreSQL has no CREATE DATABASE IF NOT EXISTS; psql executes the CREATE
+-- only when the database is absent. CREATE DATABASE must run outside a transaction.
+SELECT 'CREATE DATABASE tenantly'
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'tenantly')\gexec
 
--- Connect to tenantly database
+-- Connect to the application database
 \c tenantly;
 
 -- Create extensions if needed

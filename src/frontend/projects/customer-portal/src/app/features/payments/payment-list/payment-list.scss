@@ -1,0 +1,1433 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// Payment List Component - Material UI 3 Optimized
+// Minimal CSS: Leverage Material Design System, CSS Grid, Flexbox
+// ═══════════════════════════════════════════════════════════════════════════════
+
+:root,
+[data-theme='light'] {
+  --color-due: #90a4ae;
+  --color-paid: #4caf50;
+  --color-pending: #ff9800;
+  --color-overdue: #f44336;
+  --border-subtle: #e0e0e0;
+}
+
+[data-theme='dark'] {
+  --color-due: #90a4ae;
+  --color-paid: #81c784;
+  --color-pending: #ffb74d;
+  --color-overdue: #ef9a9a;
+  --border-subtle: #333;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Container & Layout
+// ──────────────────────────────────────────────────────────────────────────────
+
+.payment-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: var(--bg-secondary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Page Header
+// ──────────────────────────────────────────────────────────────────────────────
+
+.header-card {
+  mat-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+}
+
+.page-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.header-text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.page-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+  letter-spacing: -0.5px;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  font-weight: 500;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.generate-btn {
+  white-space: nowrap;
+
+  .btn-text {
+    @media (max-width: 480px) {
+      display: none;
+    }
+  }
+}
+
+// Payment dashboard layout
+.payment-container {
+  max-width: 1440px;
+  container: payment-page / inline-size;
+  gap: 24px;
+  padding: 28px clamp(16px, 3vw, 36px) 40px;
+  background: var(--bg-secondary, #f8f9fa);
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0;
+  border: 0;
+}
+
+.header-text {
+  min-width: 0;
+}
+
+.page-title {
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: -0.7px;
+}
+
+.page-subtitle {
+  margin-top: 6px;
+  font-weight: 400;
+}
+
+.header-actions {
+  justify-content: flex-end;
+}
+
+.header-actions button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+
+.export-btn {
+  border-color: var(--border-subtle);
+  background: var(--card-bg, #fff);
+}
+
+.generate-btn {
+  background: var(--card-bg, #fff);
+  color: var(--text-primary, #191c1d);
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.5cqi, 16px);
+}
+
+@container payment-page (min-width: 760px) {
+  .summary-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 8px;
+  padding: clamp(12px, 1.8cqi, 20px);
+  border: 1px solid var(--border-color, #dce1e8);
+  border-radius: 14px;
+  background: var(--card-bg, #fff);
+
+  .stat-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 36px;
+    color: var(--text-secondary, #424242);
+    font-size: 0.825rem;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .stat-icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--stat-icon-bg);
+    color: var(--stat-icon-color);
+  }
+
+  .stat-icon mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  .stat-value {
+    display: block;
+    color: var(--text-primary, #191c1d);
+    font-size: clamp(1.15rem, 2.8cqi, 1.8rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .stat-caption {
+    display: block;
+    margin-top: auto;
+    color: var(--text-secondary, #424242);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+}
+
+.stat-card-due {
+  --stat-icon-bg: var(--bg-chip-blue);
+  --stat-icon-color: var(--text-chip-blue);
+}
+
+.stat-card-paid {
+  --stat-icon-bg: var(--bg-chip-green);
+  --stat-icon-color: var(--text-chip-green);
+}
+
+.stat-card-pending {
+  --stat-icon-bg: var(--bg-chip-orange);
+  --stat-icon-color: var(--text-chip-orange);
+}
+
+.stat-card-overdue {
+  --stat-icon-bg: var(--bg-chip-red);
+  --stat-icon-color: var(--text-chip-red);
+}
+
+.stat-card-overdue.has-overdue .stat-value {
+  color: var(--text-chip-red);
+}
+
+.collection-rate {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.collection-rate-label,
+.goal-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text-muted, #667085);
+  font-size: 0.7rem;
+}
+
+.collection-rate-label strong {
+  color: var(--text-chip-green);
+}
+
+.collection-rate-label {
+  gap: 4px;
+  flex-wrap: wrap;
+  color: var(--text-secondary, #424242);
+}
+
+.collection-rate mat-progress-bar,
+.goal-block mat-progress-bar {
+  height: 6px;
+  border-radius: 999px;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 20px;
+  padding-bottom: 12px;
+}
+
+.insight-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px;
+  border: 1px solid var(--border-light, #e1e3e4);
+  border-radius: 12px;
+  background: var(--card-bg, #fff);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 3%);
+}
+
+.insight-card h2 {
+  margin: 0;
+  color: var(--text-primary, #191c1d);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.insight-card p {
+  margin: 6px 0 0;
+  color: var(--text-muted, #667085);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.insight-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.insight-period {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--bg-primary, #f3f4f5);
+  color: var(--text-muted, #667085);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.trend-chart {
+  display: grid;
+  height: 170px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border-subtle, #e1e3e4);
+}
+
+.trend-month {
+  display: grid;
+  height: 100%;
+  min-width: 0;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: 8px;
+  color: var(--text-muted, #667085);
+  font-size: 0.68rem;
+}
+
+.trend-bars {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.trend-bar {
+  width: min(100%, 76px);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: #c1c6d4;
+  transition:
+    height 180ms ease,
+    opacity 180ms ease;
+}
+
+.current-month-bar {
+  background: #005dac;
+}
+
+.trend-bar:hover {
+  opacity: 0.75;
+}
+
+.health-card {
+  gap: 24px;
+}
+
+.goal-block {
+  display: grid;
+  gap: 8px;
+  margin: 22px 0 16px;
+}
+
+.goal-label strong {
+  color: #005dac;
+}
+
+.goal-caption {
+  color: var(--text-muted, #667085);
+  font-size: 0.68rem;
+}
+
+.portfolio-facts {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle, #e1e3e4);
+}
+
+.portfolio-facts > span:last-child {
+  display: grid;
+  gap: 3px;
+}
+
+.portfolio-facts strong {
+  color: var(--text-primary, #191c1d);
+  font-size: 0.78rem;
+}
+
+.portfolio-facts small {
+  color: var(--text-muted, #667085);
+  font-size: 0.68rem;
+}
+
+.fact-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 9px;
+  background: rgb(0 110 28 / 10%);
+  color: #006e1c;
+}
+
+.insight-empty {
+  display: grid;
+  min-height: 160px;
+  place-items: center;
+  text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .insights-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .payment-container {
+    padding: 20px 16px 32px;
+  }
+
+  .page-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .header-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .payment-container {
+    padding: 16px 12px 24px;
+    gap: 18px;
+  }
+
+  .header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .header-actions button {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 0.72rem;
+  }
+
+  .header-actions .collect-btn {
+    grid-column: 1 / -1;
+  }
+
+  .stat-card {
+    .stat-icon {
+      width: 30px;
+      height: 30px;
+    }
+  }
+
+  .insight-card {
+    padding: 16px;
+  }
+
+  .trend-chart {
+    gap: 4px;
+    padding-inline: 0;
+  }
+
+  .trend-month {
+    font-size: 0.62rem;
+  }
+}
+.create-btn {
+  white-space: nowrap;
+
+  .btn-text {
+    @media (max-width: 480px) {
+      display: none;
+    }
+  }
+}
+
+.form-field {
+  width: 100%;
+  min-width: 0;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Payments Section
+// ──────────────────────────────────────────────────────────────────────────────
+
+.payments-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loading-card,
+.empty-card {
+  mat-card-content {
+    padding: 48px 24px;
+  }
+}
+
+.loading-content,
+.empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+
+  p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+}
+
+.empty-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  color: var(--border-color);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Desktop Table (cell styles projected into <app-data-table>'s columns)
+// ──────────────────────────────────────────────────────────────────────────────
+
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tenant-cell,
+.card-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tenant-avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(0 93 172 / 10%);
+  color: #005dac;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cell-main {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.cell-sub {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.amount-cell {
+  text-align: right;
+  font-family: 'IBM Plex Mono', 'Roboto Mono', monospace;
+  font-weight: 500;
+}
+
+.amount-paid-cell {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.col-tenant {
+  min-width: 200px;
+}
+
+.col-property {
+  min-width: 160px;
+}
+
+.col-period {
+  min-width: 120px;
+}
+
+.col-amount {
+  min-width: 100px;
+  text-align: right;
+}
+
+.col-status {
+  min-width: 100px;
+}
+
+.col-actions {
+  width: 48px;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Mobile Cards View
+// ──────────────────────────────────────────────────────────────────────────────
+
+// app-data-table renders its own stacked-card fallback below 768px too — the
+// two would otherwise both show the same list at once. This custom card view
+// is the richer, currency-aware one (৳ amounts, receipt download), so it
+// wins below 768px and the generic one is hidden instead of deleting this.
+app-data-table {
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.mobile-cards-list {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+
+  @media (max-width: 768px) {
+    display: flex;
+  }
+}
+
+.payment-card {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  mat-card-header {
+    padding: 12px 16px;
+    margin: 0;
+  }
+
+  .card-header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .card-left {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-tenant {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-location {
+    font-size: 12px;
+    color: var(--text-secondary, #666);
+    margin-top: 2px;
+  }
+
+  mat-card-content {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &.card-amounts {
+      padding: 8px 16px;
+    }
+  }
+
+  mat-card-actions {
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 0;
+    border-top: 1px solid var(--border-subtle);
+
+    button {
+      flex: 1;
+      border-radius: 0;
+      margin: 0;
+      min-height: 44px;
+    }
+  }
+}
+
+.amount-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.period-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary, #666);
+  flex: 1;
+}
+
+.amount-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-end;
+}
+
+.amount-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.6;
+}
+
+.amount-value {
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'IBM Plex Mono', 'Roboto Mono', monospace;
+}
+
+.edit-btn {
+  .edit-text {
+    @media (max-width: 480px) {
+      display: none;
+    }
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Status Chips
+// ──────────────────────────────────────────────────────────────────────────────
+
+.mat-mdc-chip {
+  &.status-paid {
+    --mdc-chip-elevated-container-color: rgba(76, 175, 80, 0.12);
+    --mdc-chip-label-text-color: var(--color-paid);
+  }
+
+  &.status-due {
+    --mdc-chip-elevated-container-color: rgba(144, 164, 174, 0.12);
+    --mdc-chip-label-text-color: var(--color-due);
+  }
+
+  &.status-partial {
+    --mdc-chip-elevated-container-color: rgba(255, 152, 0, 0.12);
+    --mdc-chip-label-text-color: var(--color-pending);
+  }
+
+  &.status-overdue {
+    --mdc-chip-elevated-container-color: rgba(244, 67, 54, 0.12);
+    --mdc-chip-label-text-color: var(--color-overdue);
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Responsive Design
+// ──────────────────────────────────────────────────────────────────────────────
+
+@media (max-width: 768px) {
+  .payment-container {
+    padding: 16px;
+    gap: 24px;
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .payment-container {
+    padding: 12px;
+    gap: 20px;
+  }
+
+  .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .create-btn {
+    width: 100%;
+  }
+
+  .page-title {
+    font-size: 20px;
+  }
+
+  .page-subtitle {
+    font-size: 12px;
+  }
+
+  .payment-card {
+    border-radius: 8px;
+
+    mat-card-header {
+      padding: 10px 12px;
+    }
+
+    mat-card-content {
+      padding: 8px 12px !important;
+    }
+
+    mat-card-actions {
+      button {
+        min-height: 40px;
+      }
+    }
+
+    .card-tenant {
+      font-size: 14px;
+    }
+
+    .card-location {
+      font-size: 11px;
+    }
+
+    .amount-value {
+      font-size: 14px;
+    }
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Tree Filters
+// ──────────────────────────────────────────────────────────────────────────────
+
+.payments-section .tree-filters-section {
+  margin-bottom: 24px;
+}
+
+.tree-filters-section {
+  .filters-card mat-card-content {
+    padding: 16px 24px;
+  }
+}
+
+.tree-filters-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.tree-field {
+  flex: 1 1 150px;
+  width: auto;
+  min-width: 140px;
+}
+
+.reset-btn {
+  color: var(--mat-sys-on-surface-variant, #44474e);
+  font-weight: 600;
+}
+
+.tree-load-btn {
+  margin-bottom: 20px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Tree Loading / Empty
+// ──────────────────────────────────────────────────────────────────────────────
+
+.tree-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 64px 24px;
+
+  p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Tree View Container
+// ──────────────────────────────────────────────────────────────────────────────
+
+.tree-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.property-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Property Card (full-width horizontal stretch)
+// ──────────────────────────────────────────────────────────────────────────────
+
+.property-card {
+  width: 100%;
+  border: 1px solid var(--border-light, #e1e3e4);
+  border-radius: 12px;
+  background: var(--card-bg, #fff);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 3%);
+
+  mat-card-content {
+    padding: 18px 20px;
+  }
+}
+
+.property-card-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.property-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: min(100%, 280px);
+  flex: 1 1 340px;
+}
+
+.prop-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: rgb(0 93 172 / 10%);
+  color: #005dac;
+}
+
+.property-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary, #191c1d);
+}
+
+.property-description {
+  min-width: 0;
+}
+
+.property-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 7px;
+}
+
+.property-meta {
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--bg-primary, #f3f4f5);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.property-type-tag {
+  padding: 3px 8px;
+  border: 1px solid rgb(0 110 28 / 20%);
+  border-radius: 999px;
+  background: rgb(0 110 28 / 10%);
+  color: #006e1c;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.property-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 7px 0 0;
+  color: var(--text-muted, #667085);
+  font-size: 12px;
+}
+
+.property-address mat-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  font-size: 15px;
+}
+
+.property-financials {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  flex: 1 1 360px;
+  flex-wrap: wrap;
+}
+
+.property-collection {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 160px;
+  text-align: right;
+}
+
+.prop-fin-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.55;
+}
+
+.prop-fin-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary, #191c1d);
+
+  &.collected {
+    color: #006e1c;
+  }
+}
+
+.property-collection-amounts {
+  white-space: nowrap;
+  color: var(--text-muted, #667085);
+}
+
+.property-collection-rate {
+  color: var(--text-muted, #667085);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.prop-rate-bar {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.property-actions {
+  padding-left: 16px;
+  border-left: 1px solid var(--border-subtle, #e1e3e4);
+}
+
+.property-view-button {
+  white-space: nowrap;
+}
+
+.property-view-button mat-icon {
+  margin-right: 4px;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Buildings Stack (indented under property card)
+// ──────────────────────────────────────────────────────────────────────────────
+
+.buildings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-light, #e1e3e4);
+  border-radius: 12px;
+  background: var(--card-bg, #fff);
+}
+
+.building-card {
+  width: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+
+  & + .building-card {
+    border-top: 1px solid var(--border-subtle, #e1e3e4);
+  }
+}
+
+.building-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--bg-primary, #f8f9fa);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.building-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bldg-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary);
+  opacity: 0.75;
+}
+
+.building-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.building-code-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  background: var(--bg-chip-blue);
+  color: var(--text-chip-blue);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.building-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--text-muted, #667085);
+  font-size: 12px;
+}
+
+.bldg-count {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.bldg-paid {
+  color: #006e1c;
+  font-weight: 600;
+}
+.bldg-due {
+  color: var(--text-primary, #191c1d);
+}
+.bldg-rate {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(0 110 28 / 10%);
+  font-weight: 700;
+  font-size: 10px;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Building Payments Table
+// ──────────────────────────────────────────────────────────────────────────────
+
+.portfolio-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--border-light, #e1e3e4);
+  border-radius: 0 0 10px 10px;
+  background: var(--bg-primary, #f3f4f5);
+}
+
+.portfolio-summary-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--text-muted, #667085);
+  font-size: 12px;
+}
+
+.portfolio-summary-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.portfolio-summary-facts strong {
+  color: var(--text-primary, #191c1d);
+}
+
+.summary-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.summary-dot-primary {
+  background: #005dac;
+}
+
+.summary-dot-success {
+  background: #006e1c;
+}
+
+.summary-dot-warning {
+  background: #884f00;
+}
+
+@media (max-width: 768px) {
+  .property-card-layout {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .property-financials {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  .property-collection {
+    text-align: left;
+  }
+
+  .property-actions {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .building-summary-row {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .tree-field {
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .tree-load-btn {
+    margin-bottom: 0;
+    margin-left: 0;
+    width: 100%;
+  }
+  .tree-filters-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .portfolio-summary {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .portfolio-summary button {
+    width: 100%;
+  }
+
+  .building-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.payments-workspace {
+  overflow: hidden;
+  border: 1px solid var(--border-light, #e1e3e4);
+  border-radius: 12px;
+  background: var(--card-bg, #fff);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 3%);
+}
+
+.payments-toolbar {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-subtle, #e1e3e4);
+}
+
+.payment-tabs {
+  display: flex;
+  height: 64px;
+  align-items: stretch;
+  gap: 28px;
+}
+
+.payment-tabs button {
+  position: relative;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted, #667085);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.payment-tabs button.active {
+  color: #005dac;
+}
+
+.payment-tabs button.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  background: #005dac;
+  content: '';
+}
+
+.payment-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.compact-filter {
+  display: flex;
+  min-width: 126px;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--text-muted, #667085);
+  font-size: 0.64rem;
+}
+
+.compact-filter select {
+  padding: 6px 26px 6px 9px;
+  border: 1px solid var(--border-light, #c1c6d4);
+  border-radius: 6px;
+  background: var(--card-bg, #fff);
+  color: var(--text-primary, #191c1d);
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.period-filter select {
+  min-width: 160px;
+}
+
+.filter-options-button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--border-light, #c1c6d4);
+  border-radius: 7px;
+  background: var(--card-bg, #fff);
+  color: var(--text-muted, #667085);
+  cursor: pointer;
+}
+
+.property-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px;
+}
+
+@media (max-width: 768px) {
+  .payments-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 14px 12px;
+  }
+
+  .payment-tabs {
+    height: 52px;
+    gap: 24px;
+  }
+
+  .payment-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 38px;
+    gap: 8px;
+  }
+
+  .compact-filter {
+    min-width: 0;
+  }
+
+  .compact-filter select,
+  .period-filter select {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .property-view {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .building-summary-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+}

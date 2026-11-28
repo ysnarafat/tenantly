@@ -178,8 +178,10 @@ go run cmd/migrate/main.go seed staging  # loads from seeds/staging/
   "generate_units": {
     "floors": 5, "units_per_floor": 10, "unit_type": "Apartment",
     "base_rent": 10000, "rent_per_floor": 2000, "rent_per_unit": 200,
-    "lease_start": "2024-01-01", "lease_end": "2025-12-31", "lease_months": 24,
+    "lease_months": 24,
     "lease_type": "Residential"
   }
 }
 ```
+
+Generated lease dates are relative to the seed run date: each cycle includes expired, expiring within 30 days, and active leases. Existing buildings and their leases are skipped on subsequent runs; use a fresh development database to see the new dates.

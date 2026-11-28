@@ -1,0 +1,1458 @@
+{
+  "UNAUTHORIZED": {
+    "PAGE": {
+      "EYEBROW": "ত্রুটি 403",
+      "TITLE": "এই দরজার চাবি লাগবে",
+      "DESCRIPTION": "এই পৃষ্ঠায় প্রবেশের অনুমতি আপনার নেই। ভুল মনে হলে আপনার প্রতিষ্ঠানের অ্যাডমিনের সঙ্গে যোগাযোগ করুন।",
+      "LOGIN": "লগইনে যান"
+    }
+  },
+  "NOT_FOUND": {
+    "PAGE": {
+      "EYEBROW": "ত্রুটি 404",
+      "CARD_CAPTION": "শেষবার এই তলাতেই দেখা গিয়েছিল।",
+      "CARD_STATUS": "বর্তমানে খালি",
+      "TITLE": "এই পৃষ্ঠাটি বাসা বদলেছে",
+      "DESCRIPTION": "প্রতিটি তলা খুঁজেও এই ঠিকানায় কাউকে পাওয়া গেল না। হয়তো পৃষ্ঠাটি সরে গেছে, অথবা লিঙ্কে ছোট্ট ভুল আছে।",
+      "HOME": "হোমপেজে যান",
+      "DASHBOARD": "ড্যাশবোর্ডে যান",
+      "BACK": "ফিরে যান"
+    }
+  },
+  "COMMON": {
+    "BUTTONS": {
+      "CANCEL": "বাতিল",
+      "SAVE": "সংরক্ষণ করুন",
+      "CREATE": "তৈরি করুন",
+      "UPDATE": "আপডেট করুন",
+      "DELETE": "মুছুন",
+      "EDIT": "সম্পাদনা",
+      "CLOSE": "বন্ধ করুন",
+      "RETRY": "পুনরায় চেষ্টা করুন",
+      "ADD": "যোগ করুন",
+      "GENERATE": "তৈরি করুন",
+      "RESET": "রিসেট করুন"
+    },
+    "START_DATE": "শুরুর তারিখ",
+    "END_DATE": "শেষের তারিখ",
+    "ALL": "সব",
+    "ERRORS": {
+      "REQUIRED": "প্রয়োজনীয়",
+      "MIN_VALUE": "ন্যূনতম মান",
+      "MAX_VALUE": "সর্বাধিক মান",
+      "MAX_LENGTH": "সর্বাধিক দৈর্ঘ্য",
+      "MIN_LENGTH": "ন্যূনতম দৈর্ঘ্য",
+      "PATTERN": "অবৈধ বিন্যাস"
+    },
+    "STATUS": {
+      "ACTIVE": "সক্রিয়",
+      "INACTIVE": "নিষ্ক্রিয়",
+      "LOADING": "লোড হচ্ছে..."
+    },
+    "ACTIONS": {
+      "VIEW_DETAILS": "বিস্তারিত দেখুন",
+      "MORE": "আরও বিকল্প",
+      "CLEAR": "সাফ করুন"
+    },
+    "PAGINATION": {
+      "RESULT": "ফলাফল",
+      "RESULTS": "ফলাফল"
+    },
+    "EMPTY_STATE": {
+      "TRY_ADJUST": "আপনার অনুসন্ধান বা ফিল্টার সামঞ্জস্য করার চেষ্টা করুন।",
+      "NO_ITEMS": "কোনো আইটেম পাওয়া যায়নি"
+    },
+    "HINTS": {
+      "OPTIONAL": "ঐচ্ছিক"
+    },
+    "CONFIRM_DELETE_DIALOG": {
+      "TITLE": "{{entityLabel}} মুছুন",
+      "WARNING": "এটি {{entityLabel}} \"{{entityName}}\" স্থায়ীভাবে মুছে ফেলবে। এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।",
+      "LABEL": "নিশ্চিত করতে \"{{entityName}}\" টাইপ করুন",
+      "PLACEHOLDER": "{{entityName}}",
+      "CONFIRM_BUTTON": "{{entityLabel}} মুছুন"
+    }
+  },
+  "INVITATION_ACTIVATION": {
+    "TITLE": "আপনার Tenantly অ্যাকাউন্ট সক্রিয় করুন",
+    "VALIDATING": "আমন্ত্রণ যাচাই করা হচ্ছে…",
+    "ERROR_INVALID": "এই আমন্ত্রণের লিংকটি অবৈধ, মেয়াদোত্তীর্ণ বা ইতিমধ্যে ব্যবহৃত হয়েছে।",
+    "GO_TO_LOGIN": "সাইন ইন করুন",
+    "INVITED_TO": "আপনাকে এই প্রতিষ্ঠান পরিচালনার জন্য আমন্ত্রণ জানানো হয়েছে:",
+    "FIRST_NAME": "নামের প্রথম অংশ",
+    "LAST_NAME": "নামের শেষ অংশ",
+    "REQUIRED": "এই তথ্যটি আবশ্যক।",
+    "PASSWORD": "পাসওয়ার্ড তৈরি করুন",
+    "PASSWORD_HELP": "বড় হাতের, ছোট হাতের অক্ষর, সংখ্যা ও চিহ্নসহ ৮–৭২ অক্ষর ব্যবহার করুন।",
+    "PASSWORD_ERROR": "পাসওয়ার্ডটি নির্ধারিত শর্ত পূরণ করেনি।",
+    "CONFIRM_PASSWORD": "পাসওয়ার্ড নিশ্চিত করুন",
+    "PASSWORD_MISMATCH": "পাসওয়ার্ড দুটি মেলেনি।",
+    "SUBMITTING": "অ্যাকাউন্ট সক্রিয় করা হচ্ছে…",
+    "SUBMIT": "অ্যাকাউন্ট তৈরি করুন",
+    "ERROR_SUBMIT": "অ্যাকাউন্ট সক্রিয় করা যায়নি। আবার চেষ্টা করুন।"
+  },
+  "DUE_LIST": {
+    "PAGE_TITLE": "ভাড়া বাকি তালিকা",
+    "REFRESH": "রিফ্রেশ",
+    "LOADING": "লোড হচ্ছে...",
+    "EMPTY_TITLE": "বকেয়া ভাড়ার কোনো তথ্য নেই",
+    "EMPTY_DESCRIPTION": "এই তালিকায় চলতি মাসের বকেয়া ভাড়া দেখানো হয়।",
+    "TOTAL_DUE": "মোট বাকি টাকা",
+    "TENANTS_DUE": "বাকি ভাড়াদার",
+    "COLUMNS": {
+      "TENANT_NAME": "ভাড়াদারের নাম",
+      "PROPERTY": "সম্পত্তি",
+      "BUILDING": "ভবন",
+      "UNIT": "ইউনিট",
+      "MONTHLY_RENT": "মাসিক ভাড়া",
+      "DAYS_OVERDUE": "দিন বাকি"
+    },
+    "DAYS": "দিন",
+    "ERROR_LOADING": "ভাড়া তালিকা লোড করতে সমস্যা হয়েছে",
+    "RETRY": "আবার চেষ্টা করুন",
+    "TABLE_EMPTY": "কোনো বাকি ভাড়া নেই"
+  },
+  "LEASE_LIST": {
+    "PAGE_TITLE": "লীজ ব্যবস্থাপনা",
+    "SUBTITLE": "আপনার পোর্টফোলিওর সক্রিয় চুক্তি, নবায়ন, ভাড়া ও দখলদারিত্ব এক নজরে দেখুন।",
+    "STATS": {
+      "TOTAL": "মোট",
+      "ACTIVE": "সক্রিয়",
+      "EXPIRING": "শেষ হতে চলেছে",
+      "EXPIRED": "শেষ হয়েছে",
+      "INACTIVE": "নিষ্ক্রিয়"
+    },
+    "BUTTONS": {
+      "NEW_LEASE": "নতুন লীজ",
+      "EDIT_LEASE": "লীজ সম্পাদনা",
+      "RENEW": "নবায়ন"
+    },
+    "FILTERS": {
+      "SEARCH_LABEL": "লীজ খুঁজুন",
+      "SEARCH_PLACEHOLDER": "ভাড়াটে, ইউনিট, ভবন বা সম্পত্তি…",
+      "STATUS_LABEL": "অবস্থা",
+      "TYPE_LABEL": "ধরন",
+      "RESIDENTIAL": "আবাসিক",
+      "COMMERCIAL": "বাণিজ্যিক",
+      "ALL": "সব"
+    },
+    "LOADING": "লীজ লোড হচ্ছে…",
+    "TABLE": {
+      "UNIT": "ইউনিট",
+      "TENANT": "ভাড়াটে",
+      "TYPE": "ধরন",
+      "MONTHLY_RENT": "মাসিক ভাড়া",
+      "DURATION": "মেয়াদ",
+      "DURATION_MONTHS": "মাস",
+      "STATUS": "অবস্থা",
+      "ACTIONS": "অ্যাকশন"
+    },
+    "DETAIL": {
+      "PROPERTY": "সম্পত্তি",
+      "BUILDING": "ভবন",
+      "UNIT_TYPE": "ইউনিট ধরন",
+      "SECURITY_DEPOSIT": "নিরাপত্তা জমা",
+      "LEASE_ID": "লীজ আইডি",
+      "DAYS_REMAINING": "বাকি দিন",
+      "DAYS": "দিন",
+      "EXPIRED": "শেষ হয়েছে"
+    },
+    "TOOLTIPS": {
+      "COLLAPSE": "সংকোচন"
+    },
+    "EMPTY_STATE": {
+      "NO_MATCHING": "কোনো মেলে এমন লীজ নেই",
+      "NO_LEASES": "এখনও কোনো লীজ নেই",
+      "CREATE_FIRST": "শুরু করতে আপনার প্রথম লীজ চুক্তি তৈরি করুন।"
+    }
+  },
+  "TENANT_LIST": {
+    "PAGE_TITLE": "ভাড়াটেরা",
+    "PAGE_SUBTITLE": "আবাসিক ও বাণিজ্যিক ভাড়ার রেকর্ড পরিচালনা করুন",
+    "STATS": {
+      "TOTAL": "মোট",
+      "ACTIVE": "সক্রিয়",
+      "INACTIVE": "নিষ্ক্রিয়",
+      "NEW_THIS_MONTH": "এই মাসে নতুন",
+      "TENANTS": "জন ভাড়াটে"
+    },
+    "BUTTONS": {
+      "ADD_TENANT": "নতুন ভাড়াটে যোগ করুন",
+      "EXPORT": "তালিকা রপ্তানি",
+      "APPLY_FILTERS": "ফিল্টার প্রয়োগ"
+    },
+    "EXPORT": {
+      "EMAIL": "ইমেইল",
+      "PHONE": "ফোন"
+    },
+    "FILTERS": {
+      "SEARCH_LABEL": "ভাড়াটে খুঁজুন",
+      "SEARCH_PLACEHOLDER": "নাম, ফোন, ইমেল বা নাগরিকত্ব নম্বর…",
+      "STATUS_LABEL": "অবস্থা",
+      "TYPE_LABEL": "ধরন",
+      "ALL_TYPES": "সব ধরন",
+      "ALL_STATUS": "সব অবস্থা",
+      "INDIVIDUAL": "ব্যক্তিগত",
+      "BUSINESS": "ব্যবসা",
+      "ALL": "সব"
+    },
+    "LOADING": "ভাড়াটে লোড হচ্ছে…",
+    "TABLE": {
+      "TENANT": "ভাড়াটে",
+      "TYPE": "ধরন",
+      "CONTACT": "যোগাযোগ",
+      "NID": "নাগরিকত্ব / রেজ. নম্বর",
+      "JOINED": "যোগদান করা হয়েছে",
+      "EMPTY_VALUE": "—",
+      "STATUS": "অবস্থা",
+      "ACTIVE": "সক্রিয়",
+      "INACTIVE": "নিষ্ক্রিয়",
+      "ACTIONS": "অ্যাকশন"
+    },
+    "EMPTY_STATE": {
+      "NO_MATCHING": "কোনো মেলে এমন ভাড়াটে নেই",
+      "NO_TENANTS": "এখনও কোনো ভাড়াটে নেই",
+      "ADD_FIRST": "শুরু করতে আপনার প্রথম ভাড়াটে যোগ করুন।"
+    },
+    "MASKING": {
+      "REVEAL": "দেখুন",
+      "HIDE": "লুকান",
+      "SHOW_ALL_NID": "সব জাতীয় পরিচয়পত্র নম্বর দেখুন",
+      "HIDE_ALL_NID": "সব জাতীয় পরিচয়পত্র নম্বর লুকান",
+      "SHOW_ALL_PHONE": "সব ফোন নম্বর দেখুন",
+      "HIDE_ALL_PHONE": "সব ফোন নম্বর লুকান",
+      "RESTRICTED_TOOLTIP": "এই তথ্য দেখার অনুমতি আপনার নেই"
+    }
+  },
+  "DASHBOARD": {
+    "PAGE_TITLE": "ড্যাশবোর্ড",
+    "STATS": {
+      "TOTAL_RENT_DUE": "মোট বাকি ভাড়া",
+      "COLLECTED_THIS_MONTH": "এই মাসে সংগৃহীত",
+      "PENDING_PAYMENTS": "অপেক্ষমাণ পেমেন্ট",
+      "OVERDUE_SHOPS": "বাকি দোকান",
+      "ACTIVE_LEASES": "সক্রিয় লীজ",
+      "EXPIRING_SOON": "শীঘ্রই শেষ হবে",
+      "TOTAL_ATTACHMENTS": "মোট সংযুক্তি",
+      "RECENT_FILES": "সাম্প্রতিক ফাইল",
+      "EXPIRING_WITHIN_30_DAYS": "৩০ দিনের মধ্যে শেষ হবে",
+      "TOTAL_DUE": "মোট বকেয়া ভাড়া",
+      "TOTAL_DUE_DESCRIPTION": "নথিভুক্ত পেমেন্টের মোট",
+      "TOTAL_COLLECTED": "এই মাসে সংগৃহীত",
+      "TOTAL_COLLECTED_DESCRIPTION": "নথিভুক্ত পেমেন্টের বিপরীতে পরিশোধিত",
+      "TOTAL_PENDING": "অপেক্ষমাণ পেমেন্ট",
+      "OVERDUE": "চলতি মাসের মেয়াদোত্তীর্ণ বকেয়া",
+      "COLLECTION_EFFICIENCY": "আদায়ের হার",
+      "OCCUPANCY_RATE": "দখলের হার",
+      "UNITS_OCCUPIED": "টি ইউনিট দখলকৃত",
+      "OCCUPIED": "দখলকৃত",
+      "CURRENT_MONTH": "চলতি মাসের জন্য",
+      "PENDING_COUNT": "অপেক্ষমাণ",
+      "OVERDUE_UNITS": "টি ইউনিটের বকেয়া",
+      "LEASES": "টি লীজ",
+      "ACTIVE": "সক্রিয়",
+      "NEEDS_RENEWAL": "নবায়ন প্রয়োজন",
+      "VACANT": "খালি"
+    },
+    "SECTIONS": {
+      "NEEDS_ATTENTION": "নজর দেওয়া দরকার",
+      "EXPIRING_LEASES": "শীঘ্রই শেষ হওয়া লীজ",
+      "RECENT_LEASES": "সাম্প্রতিক লীজ",
+      "RECENT_ATTACHMENTS": "সাম্প্রতিক নথি",
+      "PORTFOLIO_OVERVIEW": "পোর্টফোলিও সারসংক্ষেপ",
+      "ACTIVE_LEASES_BY_PROPERTY": "সম্পত্তি অনুযায়ী সক্রিয় লীজ ও মাসিক ভাড়া",
+      "ACTIVE_LEASE": "সক্রিয় লীজ",
+      "ACTIVE_LEASES": "সক্রিয় লীজ",
+      "OF_TOTAL_RENT": "মোট ভাড়ার",
+      "ACTIVE": "সক্রিয়",
+      "EXPIRING_SOON": "শীঘ্রই শেষ হবে",
+      "EXPIRING_DESCRIPTION": "আগামী ৩০ দিনের মধ্যে শেষ হবে",
+      "RECENT_LEASES_DESCRIPTION": "আপনার সম্পত্তির সাম্প্রতিক কার্যকলাপ",
+      "EXPIRED": "মেয়াদ শেষ",
+      "COLLECTION_TRENDS": "মাসিক ভাড়া আদায়ের প্রবণতা",
+      "COLLECTION_TRENDS_DESCRIPTION": "বিল করা ভাড়া ও প্রাপ্ত পেমেন্টের তুলনা",
+      "RECENT_COLLECTIONS": "সাম্প্রতিক আদায় ও লেনদেন",
+      "RECENT_COLLECTIONS_DESCRIPTION": "সাম্প্রতিক নথিভুক্ত পেমেন্ট লেনদেন",
+      "ACTIVE_PROPERTIES": "সক্রিয় সম্পত্তি",
+      "BUILDINGS": "টি ভবন"
+    },
+    "BUTTONS": {
+      "VIEW_ALL": "সব দেখুন",
+      "VIEW_ALL_LEASES": "সব লীজ দেখুন",
+      "VIEW_OVERDUE_PAYMENTS": "মেয়াদ পেরোনো বকেয়া দেখুন",
+      "ALL_PAYMENTS": "সব পেমেন্ট",
+      "UPLOAD_DOCUMENT": "নতুন নথি আপলোড করুন",
+      "DOWNLOAD_DOCUMENT": "{{name}} ডাউনলোড করুন"
+    },
+    "TABLE": {
+      "TENANT_UNIT": "ভাড়াটে ও ইউনিট",
+      "PROPERTY": "সম্পত্তি",
+      "MONTHLY_RENT": "মাসিক ভাড়া",
+      "STATUS": "অবস্থা"
+    },
+    "TRANSACTIONS": {
+      "PAID_IN_FULL": "সম্পূর্ণ পরিশোধিত",
+      "PARTIAL": "আংশিক"
+    },
+    "SUFFIXES": {
+      "DAYS_LEFT": "দিন বাকি",
+      "PER_MONTH": "/মাস"
+    },
+    "EMPTY_STATE": {
+      "NO_RECENT_LEASES": "কোনো সাম্প্রতিক লীজ পাওয়া যায়নি।",
+      "NO_RECENT_ATTACHMENTS": "কোনো সাম্প্রতিক সংযুক্তি পাওয়া যায়নি।",
+      "NO_PROPERTY_DATA": "কোনো সক্রিয় সম্পত্তি পাওয়া যায়নি।",
+      "NO_COLLECTION_DATA": "এই সময়ের জন্য কোনো পেমেন্ট তথ্য নেই।",
+      "NO_RECENT_COLLECTIONS": "কোনো সাম্প্রতিক পেমেন্ট লেনদেন পাওয়া যায়নি।"
+    },
+    "CHART": {
+      "LAST_SIX_MONTHS": "গত ৬ মাস",
+      "YEAR_TO_DATE": "চলতি বছর",
+      "PERIOD_COLLECTED": "সময়ে মোট আদায়",
+      "AVERAGE_EFFICIENCY": "গড় আদায়ের হার",
+      "TOTAL_DUE": "মোট বকেয়া",
+      "COLLECTED": "আদায়",
+      "PEAK_COLLECTION": "সর্বোচ্চ আদায়",
+      "TARGET_NOTE": "আদায়ের লক্ষ্য: ৯০%",
+      "MONTH_OVER_MONTH": "মাসিক পরিবর্তন",
+      "LOWEST_COLLECTION": "সর্বনিম্ন মাস",
+      "OUTSTANDING_RECEIVABLES": "অনাদায়ী পাওনা",
+      "FULL_BREAKDOWN": "আদায়ের বিস্তারিত দেখুন",
+      "CURRENCY_NOTE": "সব পরিমাণ বাংলাদেশি টাকা (৳ BDT)"
+    },
+    "LOADING": "ড্যাশবোর্ড ডেটা লোড হচ্ছে...",
+    "INTRO": "স্বাগতম, {{user}}। আপনার সম্পত্তি, ভাড়া এবং আদায়ের সারসংক্ষেপ।",
+    "LIVE_PORTFOLIO": "লাইভ পোর্টফোলিও",
+    "RECORD_PAYMENT": "পেমেন্ট নথিভুক্ত করুন",
+    "A11Y": {
+      "PORTFOLIO_SUMMARY": "পোর্টফোলিও সারসংক্ষেপ",
+      "VIEW_DOCUMENTS": "সব নথি দেখুন",
+      "CHART_PERIOD": "আদায় চার্টের সময়সীমা",
+      "COLLECTION_CHART": "মাসিক বিল ও আদায়কৃত ভাড়া"
+    }
+  },
+  "CREATE_LEASE_DIALOG": {
+    "TITLE": "নতুন লীজ তৈরি করুন",
+    "LOADING": "ডেটা লোড হচ্ছে...",
+    "FIELDS": {
+      "TENANT": "ভাড়াটে",
+      "PROPERTY": "সম্পত্তি",
+      "BUILDING": "ভবন",
+      "UNIT": "ইউনিট",
+      "LEASE_TYPE": "লীজ ধরন",
+      "START_DATE": "শুরু তারিখ",
+      "DURATION_MONTHS": "মেয়াদ (মাস)",
+      "MONTHLY_RENT": "মাসিক ভাড়া (টাকা)",
+      "SECURITY_DEPOSIT": "নিরাপত্তা জমা (টাকা) - ঐচ্ছিক",
+      "TENANT_SEARCH_PLACEHOLDER": "নাম, ফোন বা ইমেইল দিয়ে খুঁজুন"
+    },
+    "ERRORS": {
+      "NO_PHONE": "ফোন নেই",
+      "REQUIRED": "এই ফিল্ডটি আবশ্যক",
+      "MIN_VALUE": "মান অবশ্যই ধনাত্মক হতে হবে",
+      "MAX_VALUE": "মান অনেক বেশি",
+      "NOT_INTEGER": "একটি পূর্ণ সংখ্যা হতে হবে",
+      "FORM_INVALID": "অনুগ্রহ করে সব আবশ্যক ফিল্ড পূরণ করুন",
+      "LOAD_PROPERTIES": "সম্পত্তি লোড করতে সমস্যা হয়েছে",
+      "LOAD_TENANTS": "ভাড়াটে লোড করতে সমস্যা হয়েছে",
+      "LOAD_BUILDINGS": "ভবন লোড করতে সমস্যা হয়েছে",
+      "LOAD_UNITS": "ইউনিট লোড করতে সমস্যা হয়েছে",
+      "CREATE_FAILED": "লীজ তৈরি করা যায়নি",
+      "NO_TENANTS_FOUND": "কোনো মিলিত ভাড়াটে পাওয়া যায়নি",
+      "NO_PROPERTIES": "কোনো সক্রিয় সম্পত্তি পাওয়া যায়নি",
+      "NO_BUILDINGS": "এই সম্পত্তিতে কোনো ভবন পাওয়া যায়নি",
+      "NO_UNITS": "এই ভবনে কোনো খালি ইউনিট পাওয়া যায়নি"
+    },
+    "INFO": {
+      "END_DATE": "শেষ তারিখ:",
+      "LOADING_BUILDINGS": "ভবন লোড হচ্ছে...",
+      "LOADING_UNITS": "ইউনিট লোড হচ্ছে..."
+    },
+    "BUTTONS": {
+      "CREATE": "লীজ তৈরি করুন",
+      "CREATING": "তৈরি হচ্ছে..."
+    },
+    "LEASE_TYPES": {
+      "RESIDENTIAL": "আবাসিক",
+      "COMMERCIAL": "বাণিজ্যিক"
+    },
+    "SUCCESS": {
+      "CREATED": "লীজ সফলভাবে তৈরি হয়েছে"
+    }
+  },
+  "EDIT_LEASE_DIALOG": {
+    "TITLE": "লীজ সম্পাদনা করুন",
+    "CONTEXT": {
+      "UNIT": "ইউনিট",
+      "TENANT": "ভাড়াটে",
+      "DURATION": "মেয়াদ"
+    },
+    "FIELDS": {
+      "LEASE_TYPE": "লীজ ধরন",
+      "MONTHLY_RENT": "মাসিক ভাড়া (টাকা)",
+      "SECURITY_DEPOSIT": "নিরাপত্তা জমা (টাকা)"
+    },
+    "TOGGLE": {
+      "ACTIVE": "লীজ সক্রিয়",
+      "HINT": "নিষ্ক্রিয় করলে এই লীজ নিষ্ক্রিয় হিসাবে চিহ্নিত হবে"
+    },
+    "BUTTONS": {
+      "SAVE": "পরিবর্তন সংরক্ষণ করুন",
+      "SAVING": "সংরক্ষণ হচ্ছে…"
+    }
+  },
+  "PROPERTY_FORM_DIALOG": {
+    "TITLE_CREATE": "সম্পত্তি তৈরি করুন",
+    "TITLE_EDIT": "সম্পত্তি আপডেট করুন",
+    "FIELDS": {
+      "PROPERTY_NAME": "সম্পত্তির নাম",
+      "PROPERTY_CODE": "সম্পত্তি কোড",
+      "PROPERTY_TYPE": "সম্পত্তির ধরন",
+      "ADDRESS": "ঠিকানা",
+      "CITY": "শহর",
+      "POSTAL_CODE": "পোস্টাল কোড"
+    },
+    "PLACEHOLDERS": {
+      "PROPERTY_NAME": "যেমন, সানসেট অ্যাপার্টমেন্ট",
+      "PROPERTY_CODE": "যেমন, PROP-001",
+      "ADDRESS": "যেমন, ১২৩ মেইন স্ট্রিট",
+      "CITY": "যেমন, ঢাকা",
+      "POSTAL_CODE": "যেমন, 1212"
+    },
+    "HINTS": {
+      "PROPERTY_CODE": "এই সম্পত্তির জন্য অনন্য সনাক্তকারী",
+      "POSTAL_CODE": "4-অঙ্কের কোড"
+    },
+    "BUTTONS": {
+      "CREATE": "সম্পত্তি তৈরি করুন",
+      "UPDATE": "সম্পত্তি আপডেট করুন"
+    }
+  },
+  "TENANT_FORM_DIALOG": {
+    "TITLE_ADD": "ভাড়াটে যোগ করুন",
+    "TITLE_EDIT": "ভাড়াটে সম্পাদনা করুন",
+    "TITLE_VIEW": "ভাড়াটে দেখুন",
+    "FIELDS": {
+      "NAME": "সম্পূর্ণ নাম",
+      "TENANT_TYPE": "ভাড়াটে ধরন",
+      "NID": "নাগরিকত্ব / রেজ. নম্বর",
+      "PHONE": "ফোন নম্বর",
+      "EMAIL": "ইমেল ঠিকানা",
+      "ADDRESS": "ঠিকানা"
+    },
+    "PLACEHOLDERS": {
+      "NAME": "ভাড়াটে নাম লিখুন",
+      "NID": "নাগরিকত্ব লিখুন",
+      "PHONE": "ফোন লিখুন",
+      "EMAIL": "উদাহরণ@mail.com",
+      "ADDRESS": "সম্পূর্ণ ঠিকানা লিখুন"
+    },
+    "BUTTONS": {
+      "ADD": "ভাড়াটে যোগ করুন",
+      "UPDATE": "ভাড়াটে আপডেট করুন"
+    }
+  },
+  "LOGIN": {
+    "TITLE": "ট্যানেন্টলি লগইন",
+    "EYEBROW": "আপনার অ্যাকাউন্ট",
+    "WELCOME": "স্বাগতম",
+    "SUBTITLE": "Tenantly-তে প্রবেশ করতে সাইন ইন করুন",
+    "USERNAME_REQUIRED": "আপনার ব্যবহারকারীর নাম লিখুন।",
+    "PASSWORD_REQUIRED": "আপনার পাসওয়ার্ড লিখুন।",
+    "SHOW_PASSWORD": "পাসওয়ার্ড দেখান",
+    "HIDE_PASSWORD": "পাসওয়ার্ড লুকান",
+    "SIGNING_IN": "সাইন ইন হচ্ছে…",
+    "ERROR_CREDENTIALS": "ব্যবহারকারীর নাম বা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।",
+    "ERROR_RATE_LIMIT": "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    "ERROR_UNAVAILABLE": "এই মুহূর্তে সাইন ইন করা যাচ্ছে না। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "BACK_HOME": "হোম পেজে ফিরে যান",
+    "NEED_HELP": "অ্যাকাউন্টে প্রবেশ করতে সাহায্য প্রয়োজন?",
+    "CONTACT_US": "যোগাযোগ করুন",
+    "FORGOT_PASSWORD": "পাসওয়ার্ড ভুলে গেছেন?",
+    "FIELDS": {
+      "USERNAME": "ব্যবহারকারীর নাম",
+      "PASSWORD": "পাসওয়ার্ড"
+    },
+    "REMEMBER_ME": "আমাকে মনে রাখুন",
+    "BUTTONS": {
+      "LOGIN": "লগইন"
+    },
+    "M3": {
+      "NAV": "প্রধান নেভিগেশন",
+      "PORTAL": "মালিক ও টিম পোর্টাল",
+      "HEADLINE": "আপনার খতিয়ানে আবার স্বাগতম।",
+      "INTRO": "নগদ, ব্যাংক, বিকাশ বা নগদে ভাড়া জমা লিখুন এবং পিডিএফ রসিদ পাঠান।",
+      "SIGN_IN": "টেন্যান্টলিতে সাইন ইন করুন",
+      "INSTRUCTIONS": "আপনার নিবন্ধিত ইউজারনেম ব্যবহার করে সাইন ইন করুন।",
+      "FORGOT": "পাসওয়ার্ড নিয়ে সাহায্য চান?",
+      "NEW": "টেন্যান্টলিতে নতুন?",
+      "GUIDED": "গাইডেড ডেমোর অনুরোধ করুন",
+      "TAGLINE": "টেন্যান্টলি · বাংলাদেশের সম্পত্তি ও ভাড়া ব্যবস্থাপনা"
+    }
+  },
+  "BUILDING_FORM_DIALOG": {
+    "TITLE_CREATE": "নতুন ভবন যোগ করুন",
+    "TITLE_EDIT": "ভবন সম্পাদনা করুন",
+    "FIELDS": {
+      "BUILDING_NAME": "ভবনের নাম",
+      "BUILDING_CODE": "ভবন কোড",
+      "BUILDING_TYPE": "ভবনের ধরন",
+      "TOTAL_FLOORS": "মোট তল",
+      "CONSTRUCTION_YEAR": "নির্মাণ বছর",
+      "HAS_ELEVATOR": "লিফট আছে"
+    },
+    "PLACEHOLDERS": {
+      "BUILDING_NAME": "যেমন, টাওয়ার A",
+      "BUILDING_CODE": "যেমন, BLD-001"
+    },
+    "HINTS": {
+      "BUILDING_CODE": "এই ভবনের জন্য অনন্য সনাক্তকারী",
+      "TOTAL_FLOORS": "ঐচ্ছিক",
+      "CONSTRUCTION_YEAR": "ঐচ্ছিক"
+    },
+    "ERRORS": {
+      "MIN_LENGTH": "ন্যূনতম দৈর্ঘ্য",
+      "MAX_LENGTH": "সর্বাধিক দৈর্ঘ্য",
+      "PATTERN": "শুধুমাত্র বড় অক্ষর, সংখ্যা এবং হাইফেন অনুমতিযুক্ত",
+      "MIN_VALUE": "ন্যূনতম মান",
+      "MAX_VALUE": "সর্বাধিক মান"
+    },
+    "BUTTONS": {
+      "CREATE": "ভবন তৈরি করুন",
+      "UPDATE": "ভবন আপডেট করুন"
+    }
+  },
+  "UNIT_FORM_DIALOG": {
+    "TITLE_CREATE": "নতুন ইউনিট যোগ করুন",
+    "TITLE_EDIT": "ইউনিট সম্পাদনা করুন",
+    "FIELDS": {
+      "UNIT_NUMBER": "ইউনিট নম্বর",
+      "UNIT_NAME": "ইউনিটের নাম (ঐচ্ছিক)",
+      "UNIT_TYPE": "ইউনিটের ধরন",
+      "FLOOR": "তল",
+      "SECTION": "বিভাগ",
+      "MONTHLY_RENT": "মাসিক ভাড়া"
+    },
+    "PLACEHOLDERS": {
+      "UNIT_NUMBER": "যেমন, 101, A-1, দোকান-5",
+      "UNIT_NAME": "যেমন, কর্নার অফিস, মাস্টার স্যুট",
+      "FLOOR": "যেমন, 3",
+      "SECTION": "যেমন, A, উত্তর উইং",
+      "MONTHLY_RENT": "যেমন, 15000"
+    },
+    "HINTS": {
+      "UNIT_NUMBER": "এই ইউনিটের জন্য অনন্য সনাক্তকারী",
+      "FLOOR": "ঐচ্ছিক",
+      "SECTION": "ঐচ্ছিক"
+    },
+    "ERRORS": {
+      "MAX_LENGTH": "সর্বাধিক দৈর্ঘ্য",
+      "MIN_VALUE": "ন্যূনতম মান",
+      "MAX_VALUE": "সর্বাধিক মান"
+    },
+    "BUTTONS": {
+      "CREATE": "ইউনিট তৈরি করুন",
+      "UPDATE": "ইউনিট আপডেট করুন"
+    }
+  },
+  "BULK_UNIT_FORM_DIALOG": {
+    "TITLE": "একাধিক ইউনিট যোগ করুন",
+    "COMMON_FIELDS_LABEL": "সব ইউনিটের জন্য সাধারণ",
+    "FIELDS": {
+      "UNIT_TYPE": "ইউনিটের ধরন",
+      "FLOOR": "তল",
+      "SECTION": "বিভাগ",
+      "ROW_COUNT": "ইউনিটের সংখ্যা"
+    },
+    "TABLE": {
+      "ROW_NUMBER": "#",
+      "UNIT_NUMBER": "ইউনিট নম্বর",
+      "UNIT_NAME": "ইউনিটের নাম (ঐচ্ছিক)"
+    },
+    "BUTTONS": {
+      "ADD_ROW": "সারি যোগ করুন",
+      "REMOVE_ROW": "সরান",
+      "CREATE": "{{count}}টি ইউনিট তৈরি করুন",
+      "CANCEL": "বাতিল"
+    },
+    "ERRORS": {
+      "DUPLICATE_UNIT_NUMBER": "এই ব্যাচে ইউনিট নম্বরের পুনরাবৃত্তি",
+      "REQUIRED_UNIT_NUMBER": "ইউনিট নম্বর আবশ্যক"
+    },
+    "SUMMARY": "{{count}}টি ইউনিট তৈরি হবে"
+  },
+  "PROPERTY_LIST": {
+    "PAGE_TITLE": "সম্পত্তি",
+    "STATS": {
+      "TOTAL": "মোট",
+      "ACTIVE": "সক্রিয়"
+    },
+    "BUTTONS": {
+      "ADD_PROPERTY": "সম্পত্তি যোগ করুন"
+    },
+    "FILTERS": {
+      "SEARCH_LABEL": "সম্পত্তি খুঁজুন",
+      "SEARCH_PLACEHOLDER": "সম্পত্তি, ভবন বা ইউনিট…",
+      "TYPE_LABEL": "সম্পত্তির ধরন",
+      "STATUS_LABEL": "অবস্থা",
+      "CITY_LABEL": "শহর",
+      "TUNE": "সাজান"
+    },
+    "LOADING": "সম্পত্তি লোড হচ্ছে...",
+    "EMPTY_STATE": {
+      "TITLE": "এখনও কোনো সম্পত্তি নেই",
+      "DESCRIPTION": "আপনার প্রথম সম্পত্তি যোগ করে শুরু করুন",
+      "NO_MATCHING": "কোনো মিলযুক্ত সম্পত্তি নেই"
+    },
+    "DIALOGS": {
+      "DELETE_PROPERTY": "আপনি কি এটি মুছতে চান",
+      "DELETE_BUILDING": "আপনি কি এটি মুছতে চান",
+      "DELETE_UNIT": "আপনি কি ইউনিট মুছতে চান"
+    },
+    "INSIGHTS": {
+      "TITLE": "পোর্টফোলিও ইনসাইটস",
+      "DESCRIPTION": "ঢাকা অঞ্চলের সমস্ত ভবন জুড়ে দখল মেট্রিক এবং ভাড়া মূল্যের বিশ্লেষণ।",
+      "VIEW_REPORT": "বিস্তারিত রিপোর্ট দেখুন",
+      "PRIORITY": "উচ্চ অগ্রাধিকার",
+      "MAINTENANCE_TITLE": "রক্ষণাবেক্ষণের অনুরোধ",
+      "PENDING_COUNT": "৪টি বাকি",
+      "REVIEW_TICKETS": "রিভিউ টিকেট"
+    }
+  },
+  "PROPERTY_DETAIL": {
+    "BACK_TO_LIST": "সম্পত্তির তালিকায় ফিরে যান",
+    "LOADING": "সম্পত্তি লোড হচ্ছে...",
+    "LOADING_BUILDINGS": "ভবন লোড হচ্ছে...",
+    "LOADING_UNITS": "ইউনিট লোড হচ্ছে...",
+    "NO_BUILDINGS": "এখনও কোনো ভবন নেই",
+    "NO_UNITS": "এখনও কোনো ইউনিট নেই",
+    "VIEW_FULL_REPORT": "সম্পূর্ণ আর্থিক প্রতিবেদন দেখুন",
+    "VIEW_FULL_DETAILS": "সম্পূর্ণ বিবরণ দেখুন",
+    "ADD_BUILDING": "ভবন যোগ করুন",
+    "SEARCH_LABEL": "ভবন খুঁজুন",
+    "SEARCH_PLACEHOLDER": "ভবনের নাম, কোড বা ধরন…",
+    "NO_MATCHING_BUILDINGS": "কোনো মিল খুঁজে পাওয়া যায়নি",
+    "NOT_FOUND": {
+      "TITLE": "সম্পত্তি পাওয়া যায়নি",
+      "DESCRIPTION": "এই সম্পত্তিটি মুছে ফেলা হতে পারে, অথবা আপনার এতে প্রবেশাধিকার নেই।"
+    },
+    "STATS": {
+      "BUILDINGS": "ভবন",
+      "UNITS": "ইউনিট",
+      "OCCUPANCY": "দখলের হার",
+      "REVENUE": "মোট আয়"
+    },
+    "TABS": {
+      "BUILDINGS": "ভবন"
+    }
+  },
+  "BUILDING_DETAIL": {
+    "BACK_TO_PROPERTY": "সম্পত্তিতে ফিরে যান",
+    "LOADING": "ভবন লোড হচ্ছে...",
+    "LOADING_UNITS": "ইউনিট লোড হচ্ছে...",
+    "NO_UNITS": "এখনও কোনো ইউনিট নেই",
+    "VIEW_FULL_REPORT": "সম্পূর্ণ আর্থিক প্রতিবেদন দেখুন",
+    "ADD_UNIT": "ইউনিট যোগ করুন",
+    "BULK_ADD_UNITS": "একাধিক ইউনিট যোগ করুন",
+    "SEARCH_LABEL": "ইউনিট খুঁজুন",
+    "SEARCH_PLACEHOLDER": "ইউনিট নম্বর, নাম বা ধরন…",
+    "NO_MATCHING_UNITS": "কোনো মিল খুঁজে পাওয়া যায়নি",
+    "NOT_FOUND": {
+      "TITLE": "ভবন পাওয়া যায়নি",
+      "DESCRIPTION": "এই ভবনটি মুছে ফেলা হতে পারে, অথবা আপনার এতে প্রবেশাধিকার নেই।"
+    },
+    "STATS": {
+      "UNITS": "ইউনিট",
+      "OCCUPANCY": "দখলের হার",
+      "REVENUE": "মোট আয়",
+      "COLLECTION_RATE": "সংগ্রহের হার"
+    },
+    "TABS": {
+      "UNITS": "ইউনিট"
+    },
+    "UNIT_STATUS": {
+      "OCCUPIED": "ভাড়াটে আছে",
+      "VACANT": "খালি"
+    }
+  },
+  "PAYMENT_LIST": {
+    "PAGE_TITLE": "পেমেন্ট",
+    "PAGE_SUBTITLE": "আপনার সম্পত্তি পোর্টফোলিওর সব আয় পরিচালনা ও ট্র্যাক করুন।",
+    "A11Y": {
+      "FINANCIAL_SUMMARY": "আর্থিক সারসংক্ষেপ",
+      "PAYMENT_TRENDS": "গত ছয় মাসের বিল ও আদায়কৃত পেমেন্ট"
+    },
+    "SUMMARY": {
+      "TOTAL_DUE": "মোট বকেয়া",
+      "TOTAL_COLLECTED": "মোট সংগৃহীত",
+      "PENDING": "অপেক্ষমাণ",
+      "OVERDUE": "নির্ধারিত সময় অতিক্রম করেছে",
+      "COLLECTION_RATE": "সংগ্রহের হার",
+      "ALL_PERIODS": "সব পেমেন্ট সময়কাল মিলিয়ে",
+      "REMAINING_BALANCE": "বকেয়া ব্যালেন্স",
+      "PAST_DUE_BALANCE": "মেয়াদোত্তীর্ণ বকেয়া"
+    },
+    "TABS": {
+      "ALL_PAYMENTS": "সকল পেমেন্ট",
+      "BY_PROPERTY": "সম্পত্তি অনুযায়ী",
+      "VIEW_SELECTOR": "পেমেন্টের ধরন"
+    },
+    "BUTTONS": {
+      "NEW_PAYMENT": "নতুন পেমেন্ট",
+      "APPLY": "প্রয়োগ করুন",
+      "CLEAR": "সাফ করুন",
+      "UPDATE": "আপডেট করুন",
+      "LOAD": "লোড করুন",
+      "GENERATE_MONTHLY": "মাসিক তৈরি করুন",
+      "COLLECT_PAYMENTS": "পেমেন্ট রেকর্ড করুন",
+      "EXPORT_REPORT": "রিপোর্ট এক্সপোর্ট করুন",
+      "GENERATE_TOOLTIP": "সক্রিয় লীজের জন্য বকেয়া রেকর্ড তৈরি করুন",
+      "RECEIPT": "রসিদ"
+    },
+    "FILTERS": {
+      "STATUS": "স্থিতি",
+      "MONTH": "মাস",
+      "YEAR": "বছর",
+      "PERIOD": "সময়কাল",
+      "ALL": "সব",
+      "ALL_MONTHS": "সব মাস",
+      "OPTIONS": "ফিল্টার অপশন"
+    },
+    "TABLE": {
+      "TENANT_UNIT": "ভাড়াটে / ইউনিট",
+      "PROPERTY": "সম্পত্তি",
+      "UNIT": "ইউনিট",
+      "PERIOD": "সময়কাল",
+      "AMOUNT_DUE": "বকেয়ার পরিমাণ",
+      "AMOUNT_PAID": "পরিশোধিত পরিমাণ",
+      "STATUS": "স্থিতি",
+      "ACTIONS": "কার্যক্রম"
+    },
+    "PAGINATION": {
+      "SHOWING": "{{total}}টি পেমেন্টের মধ্যে {{start}} থেকে {{end}} দেখানো হচ্ছে",
+      "NAVIGATION": "পেমেন্ট পৃষ্ঠা",
+      "PREVIOUS": "আগের পৃষ্ঠা",
+      "NEXT": "পরের পৃষ্ঠা"
+    },
+    "STATUS": {
+      "PAID": "পরিশোধিত",
+      "DUE": "বকেয়া",
+      "PARTIAL": "আংশিক",
+      "OVERDUE": "নির্ধারিত সময় অতিক্রম করেছে"
+    },
+    "MONTHS": {
+      "JANUARY": "জানুয়ারি",
+      "FEBRUARY": "ফেব্রুয়ারি",
+      "MARCH": "মার্চ",
+      "APRIL": "এপ্রিল",
+      "MAY": "মে",
+      "JUNE": "জুন",
+      "JULY": "জুলাই",
+      "AUGUST": "অগাস্ট",
+      "SEPTEMBER": "সেপ্টেম্বর",
+      "OCTOBER": "অক্টোবর",
+      "NOVEMBER": "নভেম্বর",
+      "DECEMBER": "ডিসেম্বর"
+    },
+    "TREE": {
+      "EMPTY_TITLE": "কোনো পেমেন্ট নেই",
+      "EMPTY_HINT": "ফিল্টার পরিবর্তন করুন, অথবা প্রথমে মাসিক পেমেন্ট তৈরি করুন",
+      "LOADING": "ট্রি তৈরি হচ্ছে...",
+      "PAYMENTS_SUFFIX": "পেমেন্ট",
+      "PROPERTY_TYPE": "ধরন",
+      "ALL_PROPERTIES": "সব সম্পত্তি",
+      "RESIDENTIAL": "আবাসিক",
+      "COMMERCIAL": "বাণিজ্যিক",
+      "MIXED": "মিশ্র",
+      "SORT_BY": "সাজান",
+      "SORT_HIGHEST_DUE": "সর্বোচ্চ বকেয়া",
+      "SORT_COLLECTION_RATE": "আদায়ের হার",
+      "SORT_ALPHABETICAL": "বর্ণানুক্রমে",
+      "BUILDINGS": "ভবন",
+      "UNITS_WITH_PAYMENTS": "পেমেন্টসহ ইউনিট",
+      "COLLECTION": "আদায়",
+      "VIEW_PROPERTY": "সম্পত্তি দেখুন",
+      "MANAGED_PROPERTIES": "পরিচালিত সম্পত্তি",
+      "FULLY_COLLECTED": "সম্পূর্ণ আদায়",
+      "ACTION_REQUIRED": "পদক্ষেপ প্রয়োজন",
+      "EXPORT_SUMMARY": "পোর্টফোলিও সারাংশ রপ্তানি"
+    },
+    "INSIGHTS": {
+      "TRENDS_TITLE": "পেমেন্টের প্রবণতা",
+      "TRENDS_DESCRIPTION": "গত ছয় মাসে আদায়কৃত পেমেন্ট",
+      "LAST_SIX_MONTHS": "গত ৬ মাস",
+      "TOTAL_DUE": "মোট বকেয়া",
+      "TOTAL_COLLECTED": "আদায়",
+      "LOADING_TRENDS": "পেমেন্টের প্রবণতা লোড হচ্ছে...",
+      "NO_TREND_DATA": "এই সময়ের জন্য কোনো পেমেন্ট তথ্য নেই।",
+      "PORTFOLIO_HEALTH": "পোর্টফোলিওর অবস্থা",
+      "HEALTH_DESCRIPTION": "আদায়ের অগ্রগতি ও পোর্টফোলিওর পরিধি দেখুন।",
+      "COLLECTION_GOAL": "আদায়ের লক্ষ্য",
+      "VIEW_DETAILS": "বিস্তারিত দেখুন",
+      "PROPERTIES": "টি সম্পত্তি",
+      "BUILDINGS": "টি ভবন"
+    },
+    "EMPTY_STATE": "কোনো পেমেন্ট পাওয়া যায়নি",
+    "LOADING": "পেমেন্ট লোড হচ্ছে..."
+  },
+  "PAYMENT_COLLECT": {
+    "PAGE_TITLE": "পেমেন্ট সংগ্রহ করুন",
+    "SUBTITLE": "একবারে সব বকেয়া ভাড়াটের পেমেন্ট রেকর্ড করুন",
+    "MONTH_LABEL": "মাস",
+    "YEAR_LABEL": "বছর",
+    "GENERATE_BUTTON": "মাসিক পেমেন্ট তৈরি করুন",
+    "SAVE_ALL_BUTTON": "পেমেন্ট রেকর্ড করুন",
+    "LOADING": "বকেয়া পেমেন্ট লোড হচ্ছে...",
+    "METHOD_NONE": "— কোনোটি না —",
+    "STATS": {
+      "PENDING": "বাকি",
+      "SAVED": "সংরক্ষিত",
+      "FAILED": "ব্যর্থ",
+      "OUTSTANDING": "বকেয়া"
+    },
+    "EMPTY_STATE": {
+      "TITLE": "কোনো বকেয়া পেমেন্ট নেই",
+      "DESCRIPTION": "এই সময়ের পেমেন্টগুলো পরিশোধ হয়ে থাকতে পারে, অথবা এখনও তৈরি করা হয়নি।"
+    },
+    "LOAD_ERROR": {
+      "MESSAGE": "এই সময়ের বকেয়া পেমেন্ট লোড করা যায়নি।",
+      "RETRY": "আবার চেষ্টা করুন"
+    },
+    "TABLE": {
+      "TENANT": "ভাড়াটে",
+      "UNIT": "ইউনিট",
+      "BALANCE": "অবশিষ্ট বকেয়া",
+      "PAYMENT_AMOUNT": "যে পরিমাণ রেকর্ড হবে",
+      "METHOD": "পদ্ধতি",
+      "DATE": "তারিখ",
+      "STATUS": "অবস্থা",
+      "SKIP": "এড়িয়ে যান"
+    },
+    "STATUS": {
+      "SAVING": "সংরক্ষণ হচ্ছে…",
+      "SAVED": "রেকর্ড হয়েছে",
+      "FAILED": "সংরক্ষণ ব্যর্থ"
+    },
+    "TOOLTIPS": {
+      "SKIP": "এই ভাড়াটেকে এখন এড়িয়ে যান"
+    },
+    "MONTHS": {
+      "JAN": "জানুয়ারি",
+      "FEB": "ফেব্রুয়ারি",
+      "MAR": "মার্চ",
+      "APR": "এপ্রিল",
+      "MAY": "মে",
+      "JUN": "জুন",
+      "JUL": "জুলাই",
+      "AUG": "আগস্ট",
+      "SEP": "সেপ্টেম্বর",
+      "OCT": "অক্টোবর",
+      "NOV": "নভেম্বর",
+      "DEC": "ডিসেম্বর"
+    }
+  },
+  "CREATE_PAYMENT_DIALOG": {
+    "TITLE": "নতুন পেমেন্ট তৈরি করুন",
+    "FIELDS": {
+      "TENANT": "ভাড়াটে",
+      "UNIT": "ইউনিট",
+      "BUILDING": "বিল্ডিং",
+      "PROPERTY": "সম্পত্তি",
+      "MONTH": "মাস",
+      "YEAR": "বছর",
+      "AMOUNT_DUE": "বকেয়া পরিমাণ (৳)",
+      "DUE_DATE": "পরিশোধের তারিখ"
+    },
+    "ERRORS": {
+      "REQUIRED": "এই ক্ষেত্র প্রয়োজন",
+      "INVALID_AMOUNT": "দয়া করে একটি বৈধ পরিমাণ প্রবেশ করুন",
+      "INVALID_DATE": "দয়া করে একটি বৈধ তারিখ প্রবেশ করুন"
+    },
+    "BUTTONS": {
+      "CREATE": "তৈরি করুন",
+      "CANCEL": "বাতিল করুন"
+    }
+  },
+  "UPDATE_PAYMENT_DIALOG": {
+    "TITLE": "পেমেন্ট আপডেট করুন",
+    "FIELDS": {
+      "AMOUNT_PAID": "পরিশোধিত পরিমাণ (৳)",
+      "STATUS": "স্থিতি",
+      "PAYMENT_METHOD": "পেমেন্ট পদ্ধতি",
+      "PAYMENT_DATE": "পেমেন্টের তারিখ",
+      "NOTES": "নোট"
+    },
+    "ERRORS": {
+      "REQUIRED": "এই ক্ষেত্র প্রয়োজন",
+      "INVALID_AMOUNT": "দয়া করে একটি বৈধ পরিমাণ প্রবেশ করুন"
+    },
+    "BUTTONS": {
+      "UPDATE": "আপডেট করুন",
+      "CANCEL": "বাতিল করুন"
+    }
+  },
+  "REPORTS": {
+    "OPEN_SETTINGS": "রিপোর্ট সেট করুন",
+    "ACCESS_REQUIRED": "অনুমতি প্রয়োজন",
+    "METRIC_REVENUE": "মোট আয়",
+    "METRIC_RATE": "আদায়ের হার",
+    "METRIC_DUE": "মোট বকেয়া",
+    "METRIC_PAYMENTS": "মোট পেমেন্ট",
+    "PAGE_TITLE": "রিপোর্ট এবং বিশ্লেষণ",
+    "SUBTITLE": "ব্যাপক রিপোর্ট তৈরি করুন এবং সম্পত্তির কর্মক্ষমতা বিশ্লেষণ করুন",
+    "CATALOG": "রিপোর্ট ক্যাটালগ",
+    "GENERATE": "রিপোর্ট তৈরি করুন",
+    "ANALYTICS": "বিশ্লেষণ",
+    "CATEGORY_FINANCIAL": "আর্থিক রিপোর্ট",
+    "CATEGORY_OPERATIONAL": "অপারেশনাল রিপোর্ট",
+    "CATEGORY_COLLECTIONS": "সংগ্রহ রিপোর্ট",
+    "CATEGORY_TENANT": "ভাড়াটিয়া রিপোর্ট",
+    "REPORT_TYPE": "রিপোর্টের ধরন নির্বাচন করুন",
+    "REPORT_SETTINGS": "রিপোর্ট সেটিংস",
+    "PROPERTY_FILTER": "সম্পত্তি অনুযায়ী ফিল্টার করুন",
+    "BUILDING_FILTER": "ভবন অনুযায়ী ফিল্টার করুন",
+    "EXPORT_FORMAT": "রপ্তানি ফরম্যাট",
+    "GENERATE_REPORT": "রিপোর্ট তৈরি করুন",
+    "GENERATING": "তৈরি হচ্ছে...",
+    "PREVIEW": "রিপোর্ট প্রিভিউ",
+    "REQUIREMENTS": "প্রয়োজনীয়তা",
+    "SELECT_REPORT_HINT": "শুরু করতে ক্যাটালগ থেকে একটি রিপোর্ট নির্বাচন করুন",
+    "COLLECTION_TREND": "সংগ্রহ ট্রেন্ড (৬ মাস)",
+    "REVENUE_BY_PROPERTY": "সম্পত্তি অনুযায়ী রাজস্ব",
+    "OCCUPANCY_RATE": "দখল হার",
+    "PAYMENT_METHODS": "পেমেন্ট পদ্ধতি বিতরণ"
+  },
+  "USER_LIST": {
+    "PAGE_TITLE": "ব্যবহারকারী ব্যবস্থাপনা",
+    "SUBTITLE": "আপনার টিমের সবার লগইন, ভূমিকা ও অ্যাক্সেস ব্যবস্থাপনা করুন।",
+    "STATS": {
+      "TOTAL": "মোট",
+      "ACTIVE": "সক্রিয়"
+    },
+    "BUTTONS": {
+      "CREATE_USER": "ব্যবহারকারী তৈরি করুন",
+      "INVITE_USER": "ব্যবহারকারী আমন্ত্রণ করুন"
+    },
+    "FILTERS": {
+      "SEARCH_LABEL": "ব্যবহারকারী খুঁজুন",
+      "SEARCH_PLACEHOLDER": "নাম বা ইমেইল দিয়ে খুঁজুন...",
+      "ROLE_LABEL": "ভূমিকা অনুযায়ী ফিল্টার করুন",
+      "ALL_ROLES": "সব ভূমিকা",
+      "STATUS_LABEL": "স্থিতি অনুযায়ী ফিল্টার করুন",
+      "ALL_STATUSES": "সব স্থিতি",
+      "RESET": "ফিল্টার রিসেট করুন",
+      "CLEAR": "সার্চ মুছুন"
+    },
+    "TABLE": {
+      "NAME": "ব্যবহারকারী",
+      "EMAIL": "ইমেইল",
+      "ROLE": "ভূমিকা",
+      "STATUS": "স্থিতি",
+      "CREATED": "তৈরির তারিখ",
+      "ACTIONS": "কার্যক্রম"
+    },
+    "LOADING": "ব্যবহারকারী লোড হচ্ছে...",
+    "EMPTY_STATE": "কোনো ব্যবহারকারী পাওয়া যায়নি",
+    "EMPTY_SUBTITLE": "আপনার সার্চ বা ফিল্টার সেটিংস পরিবর্তন করে দেখুন।",
+    "STATUS": {
+      "ACTIVE": "সক্রিয়",
+      "INACTIVE": "নিষ্ক্রিয়"
+    },
+    "TOOLTIPS": {
+      "PROMOTE": "পদোন্নতি/পদাবনতি",
+      "DEACTIVATE": "নিষ্ক্রিয় করুন",
+      "ACTIVATE": "সক্রিয় করুন",
+      "RESET_PASSWORD": "পাসওয়ার্ড রিসেট করুন",
+      "DELETE": "মুছুন"
+    }
+  },
+  "ORG_LIST": {
+    "PAGE_TITLE": "সংগঠনসমূহ",
+    "BUTTONS": {
+      "NEW": "নতুন সংগঠন"
+    },
+    "FILTERS": {
+      "SEARCH_LABEL": "সংগঠন খুঁজুন",
+      "SEARCH_PLACEHOLDER": "নাম বা স্লাগ দিয়ে খুঁজুন..."
+    },
+    "TABLE": {
+      "NAME": "নাম",
+      "SLUG": "স্লাগ",
+      "TIER": "স্তর",
+      "MAX_USERS": "সর্বোচ্চ ব্যবহারকারী",
+      "ACTIVE": "সক্রিয়",
+      "ACTIONS": "কার্যক্রম"
+    },
+    "LOADING": "সংগঠন লোড হচ্ছে...",
+    "EMPTY_STATE": "কোনো সংগঠন পাওয়া যায়নি",
+    "TOOLTIPS": {
+      "VIEW": "দেখুন",
+      "EDIT": "সম্পাদনা করুন",
+      "DELETE": "মুছুন"
+    }
+  },
+  "ORG_CREATE": {
+    "PAGE_TITLE": "নতুন সংগঠন তৈরি করুন",
+    "FIELDS": {
+      "NAME": "সংগঠনের নাম",
+      "SLUG": "স্লাগ",
+      "SLUG_HINT": "নাম থেকে স্বয়ংক্রিয়ভাবে তৈরি হবে",
+      "TIER": "সাবস্ক্রিপশন স্তর",
+      "MAX_USERS": "সর্বোচ্চ ব্যবহারকারী"
+    },
+    "TIERS": {
+      "BASIC": "বেসিক",
+      "PROFESSIONAL": "প্রফেশনাল",
+      "ENTERPRISE": "এন্টারপ্রাইজ"
+    },
+    "ERRORS": {
+      "NAME_REQUIRED": "নাম প্রয়োজন",
+      "NAME_MIN": "নাম কমপক্ষে ৩ অক্ষরের হতে হবে",
+      "SLUG_REQUIRED": "স্লাগ প্রয়োজন",
+      "MAX_USERS_REQUIRED": "সর্বোচ্চ ব্যবহারকারী সংখ্যা প্রয়োজন",
+      "MAX_USERS_MIN": "সর্বোচ্চ ব্যবহারকারী কমপক্ষে ১ হতে হবে"
+    },
+    "BUTTONS": {
+      "CREATING": "তৈরি হচ্ছে...",
+      "CREATE": "সংগঠন তৈরি করুন",
+      "CANCEL": "বাতিল করুন"
+    }
+  },
+  "ATTACHMENT_LIST": {
+    "PAGE_TITLE": "সংযুক্তিসমূহ",
+    "BUTTONS": {
+      "UPLOAD": "ফাইল আপলোড করুন"
+    },
+    "FILTERS": {
+      "TYPE_LABEL": "ধরন অনুযায়ী ফিল্টার করুন",
+      "ALL_TYPES": "সব ধরন",
+      "SEARCH_LABEL": "খুঁজুন",
+      "SEARCH_PLACEHOLDER": "ফাইলের নাম, বিবরণ বা ট্যাগ দিয়ে খুঁজুন"
+    },
+    "TABLE": {
+      "FILE": "ফাইল",
+      "TYPE": "ধরন",
+      "SIZE": "আকার",
+      "DESCRIPTION": "বিবরণ",
+      "UPLOADED": "আপলোড তারিখ",
+      "ACTIONS": "কার্যক্রম"
+    },
+    "MENU": {
+      "VIEW": "দেখুন",
+      "DOWNLOAD": "ডাউনলোড করুন",
+      "EDIT": "সম্পাদনা করুন",
+      "DELETE": "মুছুন"
+    },
+    "EMPTY": {
+      "TITLE": "কোনো সংযুক্তি পাওয়া যায়নি",
+      "TRY_ADJUST": "আপনার ফিল্টার বা অনুসন্ধান পরিবর্তন করে দেখুন।",
+      "START_UPLOAD": "প্রথম ফাইল আপলোড করে শুরু করুন।"
+    },
+    "LOADING": "সংযুক্তি লোড হচ্ছে...",
+    "NO_DESCRIPTION": "কোনো বিবরণ নেই"
+  },
+  "SUPPORT_CENTER": {
+    "BACK_TO_TICKETS": "আমার টিকিটে ফিরে যান",
+    "EYEBROW": "গ্রাহক সহায়তা",
+    "PAGE_TITLE": "সহায়তা কেন্দ্র",
+    "PAGE_SUBTITLE": "সাধারণ প্রশ্নের উত্তর খুঁজুন এবং Tenantly টিমের সাহায্য নিন।",
+    "GUIDES": {
+      "TITLE": "সাধারণ কাজ"
+    },
+    "CONTACT": {
+      "TITLE": "সহায়তার জন্য যোগাযোগ করুন",
+      "TICKETS": "নিচে একটি টিকিট খুলুন অথবা আগের টিকিটে উত্তর দিন। কোন পৃষ্ঠা বা রেকর্ডে সমস্যা হয়েছে এবং কী হওয়ার কথা ছিল তা লিখুন।",
+      "EMAIL": "Tenantly টিমকে ইমেইল করুন অথবা আপনার সংস্থার অ্যাডমিনকে আপনার হয়ে একটি টিকিট খুলতে বলুন।"
+    },
+    "PROPERTIES": {
+      "TITLE": "সম্পত্তি, ভবন ও ইউনিট যোগ করুন",
+      "ANSWER": "সম্পত্তি পৃষ্ঠায় গিয়ে সম্পত্তি যোগ করুন। নতুন সম্পত্তিটি খুলে ভবন যোগ করুন, তারপর ভবনটি খুলে ভাড়ার ইউনিট যোগ করুন। চুক্তি তৈরির আগে ইউনিটগুলো যোগ করুন।",
+      "OPEN": "সম্পত্তি খুলুন"
+    },
+    "TENANTS": {
+      "TITLE": "ভাড়াটে যোগ করুন বা চুক্তি পরিচালনা করুন",
+      "ANSWER": "ভাড়াটে পৃষ্ঠায় ভাড়াটে যোগ করুন এবং তথ্য সংরক্ষণ করুন। চুক্তি পৃষ্ঠায় নতুন চুক্তি বেছে নিয়ে ভাড়াটে ও ইউনিট নির্বাচন করুন এবং তারিখ ও ভাড়া লিখুন। পুরোনো চুক্তি নবায়ন করতে চুক্তির অ্যাকশন মেনু ব্যবহার করুন।",
+      "OPEN": "ভাড়াটে পৃষ্ঠা খুলুন"
+    },
+    "PAYMENTS": {
+      "TITLE": "ভাড়ার পেমেন্ট রেকর্ড করুন বা রসিদ খুঁজুন",
+      "ANSWER": "পেমেন্ট পৃষ্ঠা থেকে পেমেন্ট সংগ্রহ খুলে পরিমাণ, পদ্ধতি ও তারিখ লিখুন। আংশিক পেমেন্টের ক্ষেত্রে যত টাকা পেয়েছেন, শুধু ততটাই লিখুন। রসিদ দেখতে সংশ্লিষ্ট পেমেন্টের রসিদ অ্যাকশন ব্যবহার করুন।",
+      "OPEN": "পেমেন্ট খুলুন"
+    },
+    "REPORTS": {
+      "TITLE": "রিপোর্ট তৈরি করুন বা CSV ডাউনলোড করুন",
+      "ANSWER": "রিপোর্ট পৃষ্ঠার তালিকা থেকে একটি রিপোর্ট বেছে নিয়ে রিপোর্ট সেট করুন। প্রযোজ্য ফিল্টার দিয়ে রিপোর্ট তৈরি করুন। ডাউনলোডের সুবিধা থাকলে প্রিভিউতে CSV বেছে নিন।",
+      "OPEN": "রিপোর্ট খুলুন"
+    },
+    "ACCOUNT": {
+      "TITLE": "সংস্থা বদলান বা পাসওয়ার্ড পরিবর্তন করুন",
+      "ANSWER": "ওপরের বারে সংস্থা নির্বাচকের মাধ্যমে কর্মক্ষেত্র বদলান। পাসওয়ার্ড পরিবর্তন করতে নেভিগেশন মেনু থেকে সেটিংস খুলুন। কোনো সংস্থা দেখা না গেলে তার অ্যাডমিনকে আপনার অ্যাক্সেস যাচাই করতে বলুন।",
+      "OPEN": "সেটিংস খুলুন"
+    },
+    "NEW_TICKET": "সহায়তার টিকিট তৈরি করুন",
+    "SUBJECT": "বিষয়",
+    "SUBJECT_PLACEHOLDER": "কী বিষয়ে সহায়তা প্রয়োজন?",
+    "DESCRIPTION": "আমরা কীভাবে সহায়তা করতে পারি?",
+    "DESCRIPTION_PLACEHOLDER": "সমস্যা এবং ইতিমধ্যে চেষ্টা করা পদক্ষেপগুলো লিখুন।",
+    "SUBMIT": "টিকিট জমা দিন",
+    "SUBMITTING": "জমা হচ্ছে…",
+    "CASE_CREATED": "সহায়তার টিকিট তৈরি হয়েছে।",
+    "MY_TICKETS": "আপনার টিকিট",
+    "LOADING": "টিকিট লোড হচ্ছে…",
+    "EMPTY_TICKETS": "আপনি এখনো কোনো সহায়তার টিকিট তৈরি করেননি।",
+    "LOADING_CONVERSATION": "কথোপকথন লোড হচ্ছে…",
+    "YOU": "আপনি",
+    "NO_REPLIES": "এখনো কোনো উত্তর নেই। আমাদের দল এখানে উত্তর দেবে।",
+    "REPLY": "উত্তর",
+    "REPLY_PLACEHOLDER": "সহায়তা দলের জন্য বার্তা লিখুন…",
+    "SEND_REPLY": "উত্তর পাঠান",
+    "SELECT_TICKET": "একটি টিকিট নির্বাচন করুন",
+    "SELECT_TICKET_HINT": "অবস্থা ও কথোপকথন দেখতে একটি টিকিট বেছে নিন।",
+    "ERROR": "সহায়তার অনুরোধ সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।",
+    "STATUS": {
+      "OPEN": "খোলা",
+      "IN_PROGRESS": "চলমান",
+      "WAITING": "অপেক্ষমাণ",
+      "RESOLVED": "সমাধান হয়েছে",
+      "CLOSED": "বন্ধ"
+    }
+  },
+  "NAV": {
+    "MOBILE": {
+      "MENU": "নেভিগেশন মেনু",
+      "NOTIFICATIONS": "বিজ্ঞপ্তি",
+      "ACCOUNT": "অ্যাকাউন্ট মেনু",
+      "PROFILE": "প্রোফাইল",
+      "LIGHT_MODE": "আলো মোড",
+      "DARK_MODE": "অন্ধকার মোড"
+    },
+    "SUBTITLE": "সম্পত্তি ব্যবস্থাপনা",
+    "SECTIONS": {
+      "WORKSPACE": "কর্মক্ষেত্র",
+      "ADMIN": "প্রশাসন"
+    },
+    "ITEMS": {
+      "DASHBOARD": "ড্যাশবোর্ড",
+      "PROPERTIES": "সম্পত্তি",
+      "TENANTS": "ভাড়াটেরা",
+      "LEASES": "লীজ",
+      "RENT_DUE": "বকেয়া ভাড়া",
+      "PAYMENTS": "পেমেন্ট",
+      "REPORTS": "রিপোর্ট",
+      "DOCUMENTS": "ডকুমেন্ট",
+      "SUPPORT": "সহায়তা কেন্দ্র",
+      "SETTINGS": "সেটিংস",
+      "HELP_AND_SUPPORT": "সাহায্য ও সহায়তা",
+      "ORGANIZATIONS": "সংগঠনসমূহ",
+      "INVITATIONS": "আমন্ত্রণ",
+      "USERS": "ব্যবহারকারী"
+    },
+    "SUBMENU": {
+      "COLLECT_PAYMENTS": "পেমেন্ট রেকর্ড করুন",
+      "ELECTRICITY_BILLS": "বিদ্যুৎ বিল"
+    },
+    "USER_MENU": {
+      "LOGOUT": "লগআউট"
+    },
+    "TOOLTIPS": {
+      "LIGHT_MODE": "লাইট মোডে স্যুইচ করুন",
+      "DARK_MODE": "ডার্ক মোডে স্যুইচ করুন"
+    }
+  },
+  "CONTACT_PAGE": {
+    "ERRORS": {
+      "NAME": "আপনার পূর্ণ নাম লিখুন।",
+      "PHONE": "আপনার ফোন বা হোয়াটসঅ্যাপ নম্বর লিখুন।",
+      "EMAIL_REQUIRED": "আপনার ইমেইল ঠিকানা লিখুন।",
+      "EMAIL_INVALID": "একটি সঠিক ইমেইল ঠিকানা লিখুন।",
+      "UNITS_REQUIRED": "ভাড়ার ইউনিটের সংখ্যা লিখুন।",
+      "UNITS_INVALID": "১ থেকে ১০,০০,০০০ এর মধ্যে একটি পূর্ণসংখ্যা লিখুন।",
+      "TOPIC": "একটি বিষয় বাছাই করুন।",
+      "MESSAGE": "আপনার বার্তা লিখুন।"
+    },
+    "NEW": {
+      "EYEBROW": "আমাদের টিমের সঙ্গে কথা বলুন",
+      "TITLE": "Tenantly-তে যোগাযোগ করুন",
+      "SUBTITLE": "মূল্য, কাগজের খাতা থেকে ডিজিটালে আসা বা টিমের অ্যাক্সেস নিয়ে প্রশ্ন আছে? আমাদের বার্তা পাঠান।",
+      "EMAIL_TITLE": "ইমেইল সহায়তা",
+      "WALKTHROUGH": "সরাসরি ডেমো দেখতে চান?",
+      "WALKTHROUGH_BODY": "আমাদের দলের সঙ্গে একটি সেটআপ কলের অনুরোধ করুন।",
+      "FORM_TITLE": "আমাদের বার্তা পাঠান",
+      "FORM_BODY": "আপনার ইউনিট এবং কী বিষয়ে সাহায্য চান তা জানান।",
+      "NAME": "পুরো নাম",
+      "PHONE": "ফোন বা হোয়াটসঅ্যাপ",
+      "TOPIC": "বিষয়",
+      "TOPIC_PRICING": "মূল্য ও পরিকল্পনা",
+      "TOPIC_MIGRATION": "কাগজের খাতা থেকে ডিজিটালে আসা",
+      "TOPIC_TEAM": "হিসাবরক্ষক ও টিম অ্যাক্সেস",
+      "TOPIC_SUPPORT": "প্রযুক্তিগত সহায়তা",
+      "MESSAGE": "বার্তা",
+      "VALIDATION": "সব প্রয়োজনীয় ঘরে সঠিক তথ্য দিন।",
+      "SEND": "বার্তা পাঠান"
+    },
+    "SEO": {
+      "TITLE": "যোগাযোগ — Tenantly",
+      "DESCRIPTION": "সেটআপ সহায়তা, অ্যাকাউন্ট প্রশ্ন বা মূল্য নির্ধারণের জন্য Tenantly দলের সাথে যোগাযোগ করুন।"
+    },
+    "NAV": {
+      "HOME": "হোম",
+      "LOGIN": "লগ ইন"
+    },
+    "HERO": {
+      "EYEBROW": "যোগাযোগ করুন",
+      "TITLE": "ডেমোর অনুরোধ করুন",
+      "SUBTITLE": "আপনি কতটি ইউনিট পরিচালনা করেন তা জানান, আমরা ইমেইলে যোগাযোগ করব।"
+    },
+    "EMAIL": {
+      "LABEL": "ইমেইল করুন",
+      "COPY": "ইমেইল কপি করুন",
+      "COPIED": "কপি হয়েছে!",
+      "OPEN": "ইমেইল ক্লায়েন্ট খুলুন",
+      "RESPONSE": "আমরা সাধারণত এক কার্যদিবসের মধ্যে উত্তর দিই।"
+    },
+    "FOOTER": {
+      "TAGLINE": "বাংলাদেশের জন্য সম্পত্তি ও ভাড়া ব্যবস্থাপনা।",
+      "RIGHTS": "© {{ year }} Tenantly. সর্বস্বত্ব সংরক্ষিত।"
+    },
+    "FORM": {
+      "PRICING_TITLE": "আপনার সম্পত্তির জন্য মূল্য প্রস্তাব নিন",
+      "EMAIL": "আপনার ইমেইল",
+      "UNITS": "আপনি কতটি ভাড়ার ইউনিট পরিচালনা করেন?",
+      "PLAN": "পরিকল্পনা",
+      "PLAN_UNDECIDED": "বেছে নিতে সাহায্য করুন",
+      "PLAN_basic": "বেসিক",
+      "PLAN_professional": "প্রফেশনাল",
+      "PLAN_enterprise": "এন্টারপ্রাইজ",
+      "SUBMIT": "অনুরোধ পাঠান",
+      "SENDING": "পাঠানো হচ্ছে…",
+      "RECEIVED": "ধন্যবাদ। Tenantly টিম ইমেইলে উত্তর দেবে।",
+      "ERROR": "আপনার অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন অথবা নিচের ইমেইল ঠিকানায় লিখুন।",
+      "EMAIL_ERROR": "একটি সঠিক ইমেইল ঠিকানা লিখুন।",
+      "UNITS_ERROR": "১ থেকে ১০,০০,০০০ পর্যন্ত একটি পূর্ণসংখ্যা লিখুন।"
+    }
+  },
+  "HOMEPAGE": {
+    "SEO": {
+      "TITLE": "Tenantly - বাংলাদেশের জন্য সম্পত্তি ও ভাড়া ব্যবস্থাপনা",
+      "DESCRIPTION": "Tenantly বাংলাদেশের জন্য তৈরি সম্পত্তি ও ভাড়া ব্যবস্থাপনা সিস্টেম — প্রতিটি ইউনিট, ভাড়াটে এবং ক্যাশ, ব্যাংক ট্রান্সফার, বিকাশ বা নগদে করা প্রতিটি পেমেন্টের হিসাব রাখুন, ইংরেজি অথবা বাংলায়।"
+    },
+    "NAV": {
+      "PRICING": "মূল্য",
+      "FAQ": "প্রশ্নোত্তর",
+      "CONTACT": "যোগাযোগ",
+      "LOGIN": "লগ ইন",
+      "MENU": "নেভিগেশন মেনু খুলুন",
+      "THEME_LIGHT": "লাইট মোডে যান",
+      "THEME_DARK": "ডার্ক মোডে যান",
+      "VIEW_IN_BANGLA": "বাংলায় দেখুন",
+      "VIEW_IN_ENGLISH": "View in English"
+    },
+    "HERO": {
+      "EYEBROW": "বাংলাদেশের বাড়িওয়ালাদের জন্য",
+      "TITLE_LINE1": "আপনার ভাড়ার খাতা,",
+      "TITLE_LINE2": "ছেঁড়া পাতা ছাড়াই।",
+      "SUBTITLE": "প্রতিটি ইউনিট, ভাড়াটে আর পেমেন্টের হিসাব এক খাতায় — ভাড়া আসুক ক্যাশ, ব্যাংক ট্রান্সফার, বিকাশ বা নগদে।",
+      "CTA_CONTACT": "ডেমো চাই",
+      "TOGGLE_LABEL": "কাগজের ভাড়ার খাতার সাথে Tenantly তুলনা করুন",
+      "TOGGLE_PAPER": "কাগজের খাতা",
+      "TOGGLE_TENANTLY": "Tenantly",
+      "LEDGER_SCRIBBLE": "৪বি — রহিম — ৳১২,০০০ — বিকাশ ✓",
+      "LEDGER_SCRIBBLE_2": "৫এ — করিম — ৳১৫,০০০ — ক্যাশ ✓",
+      "LEDGER_SCRIBBLE_3": "৬সি — রুমানা — ৳৯,৫০০ — বাকি",
+      "LEDGER_TITLE": "ভাড়ার খাতা",
+      "LEDGER_ROW_LABEL": "ফ্ল্যাট ৪বি",
+      "LEDGER_ROW_TENANT": "রহিম",
+      "LEDGER_ROW_AMOUNT": "৳১২,০০০",
+      "LEDGER_ROW_METHOD": "বিকাশ",
+      "LEDGER_ROW_STATUS": "পরিশোধিত",
+      "LEDGER_ROW2_LABEL": "ফ্ল্যাট ৫এ",
+      "LEDGER_ROW2_TENANT": "করিম",
+      "LEDGER_ROW2_AMOUNT": "৳১৫,০০০",
+      "LEDGER_ROW2_METHOD": "ক্যাশ",
+      "LEDGER_ROW2_STATUS": "পরিশোধিত",
+      "LEDGER_ROW3_LABEL": "ফ্ল্যাট ৬সি",
+      "LEDGER_ROW3_TENANT": "রুমানা",
+      "LEDGER_ROW3_AMOUNT": "৳৯,৫০০",
+      "LEDGER_ROW3_STATUS": "বাকি",
+      "LEDGER_SUMMARY_COLLECTED": "আদায়",
+      "LEDGER_SUMMARY_COLLECTED_VALUE": "৳২৭,০০০",
+      "LEDGER_SUMMARY_DUE": "বাকি",
+      "LEDGER_SUMMARY_DUE_VALUE": "৳৯,৫০০",
+      "REMINDER_LABEL": "ফ্ল্যাট ৬সি-তে রুমানার বাকি ৳৯,৫০০ ভাড়ার জন্য রিমাইন্ডার পাঠান",
+      "REMINDER_LABEL_SENT": "ফ্ল্যাট ৬সি-তে রুমানাকে রিমাইন্ডার পাঠানো হয়েছে — বাতিল করতে ট্যাপ করুন",
+      "REMINDER_STATUS_SENT": "রিমাইন্ড",
+      "REMINDER_SENT": "নমুনা এসএমএস রিমাইন্ডার পাঠানো হয়েছে",
+      "DEMO_TITLE": "নমুনা ভাড়ার খতিয়ান"
+    },
+    "FEATURES": {
+      "EYEBROW": "কেন Tenantly",
+      "TITLE": "এখানে যেভাবে ভাড়া আদায় হয়, ঠিক তার জন্যই তৈরি",
+      "RECEIPTS_TITLE": "প্রতিটি টাকার রসিদ",
+      "RECEIPTS_BODY": "ক্যাশ, ব্যাংক ট্রান্সফার, বিকাশ বা নগদে পাওয়া ভাড়া রেকর্ড করুন, তারপর ভাড়াটিয়াকে এসএমএসে পিডিএফ রসিদের লিংক পাঠান — কোনো অ্যাপ বা লগইন লাগবে না।",
+      "PARTIAL_TITLE": "আংশিক পেমেন্ট, ঠিকঠাক হিসাব",
+      "PARTIAL_BODY": "ভাড়াটে এখন অর্ধেক দিয়ে বাকিটা পরে দিলেও দুটি কিস্তিই একই মাসের হিসেবে থাকে, তাই বাকি টাকা সবসময় স্পষ্ট থাকে।",
+      "DEPOSITS_TITLE": "অ্যাডভান্স, ডিপোজিট ও ইউটিলিটি",
+      "DEPOSITS_BODY": "সিকিউরিটি ডিপোজিট, সার্ভিস চার্জ এবং নিয়মিত ইউটিলিটি বিল ভাড়ার সাথে সাথেই ট্র্যাক করুন — বাসা ছাড়ার হিসাব আর অনুমানের বিষয় নয়।",
+      "REMINDERS_TITLE": "রিমাইন্ডার নিজেই চলে যায়",
+      "REMINDERS_BODY": "ভাড়া বাকি পড়লে Tenantly নিজে থেকেই ভাড়াটিয়াকে ভদ্র এসএমএস রিমাইন্ডার পাঠায় — প্রথম তাগাদাটা আপনাকে অস্বস্তিকর ফোন কলে দিতে হয় না।",
+      "BILINGUAL_TITLE": "দ্বিভাষিক, শুরু থেকেই",
+      "BILINGUAL_BODY": "পুরো অ্যাপ যখন খুশি ইংরেজি ও বাংলার মধ্যে বদলে ফেলুন — আপনার এবং আপনার পুরো টিমের জন্য, প্রত্যেকের নিজের মতো।",
+      "SECURITY_TITLE": "ভাড়াটিয়ার তথ্য সুরক্ষিত",
+      "SECURITY_BODY": "এনআইডি নম্বর এনক্রিপ্ট করে সংরক্ষণ করা হয়, আর তা দেখতে দ্বিতীয় ধাপের যাচাই লাগে — শুধু পাসওয়ার্ড অনুমান করে সেই তথ্যে পৌঁছানো যায় না।",
+      "ROLES_TITLE": "পুরো টিম, একটাই সিস্টেম",
+      "ROLES_BODY": "প্রত্যেকের নিজস্ব লগইন, কাজ অনুযায়ী সীমিত — আপনার হিসাবরক্ষক শুধু পড়তে পারেন, ম্যানেজার দৈনন্দিন কাজ সামলান, আর পাসওয়ার্ড কেউ ভাগ করেন না।",
+      "REPORTS_TITLE": "রিপোর্ট যা আসলেই উত্তর দেয়",
+      "REPORTS_BODY": "আদায়ের সারাংশ, বাকি ভাড়া এবং রসিদ সরাসরি আপনার হিসাবরক্ষকের হাতে দিন — স্প্রেডশিটে ঘোরাঘুরির দরকার নেই।",
+      "PORTFOLIO_TITLE": "প্রতিটি ভবন, প্রতিটি ইউনিট, চোখের সামনে",
+      "PORTFOLIO_BODY": "একটা বাড়ি হোক বা পুরো একটা অ্যাপার্টমেন্ট ভবন — প্রপার্টি, ভবন ও ইউনিট সাজান ঠিক যেভাবে আপনি ভাবেন।"
+    },
+    "TESTIMONIALS": {
+      "TITLE": "প্রাথমিক ব্যবহারকারীরা যা বলছেন",
+      "T1_QUOTE": "Tenantly আমাদের খাতার জায়গা নিয়েছে — ক্যাশ, বিকাশ ও নগদের পেমেন্ট সব এক খাতায় জমা হয়।",
+      "T1_NAME": "প্রপার্টি ম্যানেজার",
+      "T1_PROPERTY": "প্রাথমিক ব্যবহারকারী",
+      "T2_QUOTE": "আমার পুরো টিম নতুন করে শেখা ছাড়াই বাংলা বা ইংরেজিতে কাজ করতে পারে, আর রিপোর্ট সরাসরি হিসাবরক্ষকের কাছে যায়।",
+      "T2_NAME": "হিসাবরক্ষক",
+      "T2_PROPERTY": "প্রাথমিক ব্যবহারকারী"
+    },
+    "PRICING": {
+      "EYEBROW": "প্রতিটি পোর্টফোলিওর জন্য পরিকল্পনা",
+      "TITLE": "আপনার পোর্টফোলিওর সাথে মানানসই পরিকল্পনা",
+      "SUBTITLE": "আপনি কতগুলো সম্পত্তি ও কতজনের টিম সামলান, তার ওপর মূল্য নির্ভর করে। আপনার পরিস্থিতি জানান, আমরা পরিকল্পনা ও কোটেশন তৈরি করব।",
+      "LOADING": "পরিকল্পনা লোড হচ্ছে…",
+      "ERROR": "এই মুহূর্তে পরিকল্পনা দেখা যাচ্ছে না। বিস্তারিত জানতে আমাদের সাথে যোগাযোগ করুন।",
+      "EMPTY": "এই মুহূর্তে কোনো পরিকল্পনা প্রকাশিত নেই। আপনার পোর্টফোলিও নিয়ে কথা বলতে আমাদের সাথে যোগাযোগ করুন।",
+      "POPULAR": "প্রস্তাবিত",
+      "CONTACT_PRICE": "আলোচনা করুন",
+      "PER_PERIOD": {
+        "monthly": "প্রতি মাসে",
+        "yearly": "প্রতি বছরে"
+      },
+      "CONTACT_CTA": "মূল্য প্রস্তাব চান"
+    },
+    "FAQ": {
+      "EYEBROW": "সহজ ভাষায় উত্তর",
+      "TITLE": "এটা কি আসলেই সহজ?",
+      "Q1_Q": "এটা ব্যবহার করতে কি কম্পিউটারে ভালো দক্ষতা লাগে?",
+      "Q1_A": "না। আপনি যদি হোয়াটসঅ্যাপ চালাতে পারেন বা বিকাশে পেমেন্ট পাঠাতে পারেন, তাহলে যা যা লাগবে তা আপনার আছে — প্রপার্টি যুক্ত করা, ভাড়াটে যুক্ত করা, পেমেন্ট রেকর্ড করা। কিছু ইনস্টল করার দরকার নেই; এটা ব্রাউজারেই চলে।",
+      "Q2_Q": "প্রথম দিনেই কি পুরনো খাতা বাদ দিতে হবে?",
+      "Q2_A": "না। আপনার সুবিধামতো সময়ে পুরনো তথ্য যুক্ত করুন — যখন প্রস্তুত মনে করবেন তখন বিদ্যমান ভাড়াটে ও চুক্তি যুক্ত করুন। একদিনে সব স্থানান্তর করার কোনো বাধ্যবাধকতা নেই।",
+      "Q3_Q": "আমার প্রপার্টি ম্যানেজার বা হিসাবরক্ষকও যদি প্রযুক্তিতে দুর্বল হন?",
+      "Q3_A": "প্রত্যেকে তার কাজ অনুযায়ী সহজ, নিজের লগ ইন পান। হিসাবরক্ষক পেমেন্ট ও রিপোর্ট শুধু পড়তে পারেন; প্রপার্টি ম্যানেজার প্রতিষ্ঠানের সেটিংসে না গিয়ে দৈনন্দিন কাজ সামলাতে পারেন। স্ক্রিনে যত কম, শেখাও তত কম।",
+      "Q4_Q": "এটা কি সত্যিই বাংলায় কাজ করে?",
+      "Q4_A": "হ্যাঁ — অ্যাপের প্রতিটি স্ক্রিন ও লেবেল এক ট্যাপেই ইংরেজি ও বাংলার মধ্যে বদলে যায়, আপনার টিমের প্রত্যেকের জন্য আলাদাভাবে।",
+      "Q5_Q": "এটা কি নতুন কোনো পেমেন্ট পদ্ধতি, যা শিখতে হবে?",
+      "Q5_A": "না, নতুন কিছু শেখার নেই। আগের মতোই ভাড়া তুলুন — ক্যাশ, ব্যাংক ট্রান্সফার, বিকাশ বা নগদে — শুধু Tenantly-তে রেকর্ড করুন, যাতে আপনি ও আপনার হিসাবরক্ষক সবসময় জানেন কী পরিশোধিত আর কী বাকি।",
+      "Q6_Q": "ভাড়াটে দেরিতে পেমেন্ট করলে কী হয়?",
+      "Q6_A": "ভাড়া বাকি পড়লে Tenantly ভাড়াটিয়াকে স্বয়ংক্রিয়ভাবে এসএমএস রিমাইন্ডার পাঠায় — প্রথম তাগাদাটা আপনাকে দিতে হয় না।",
+      "Q7_Q": "আমার ভাড়াটেদের এনআইডি ও ব্যক্তিগত তথ্য কি সুরক্ষিত?",
+      "Q7_A": "হ্যাঁ। জাতীয় পরিচয়পত্র নম্বর এনক্রিপ্ট করে রাখা হয়, এবং স্পর্শকাতর কাজের জন্য দ্বিতীয় ধাপের যাচাই লাগে — তাই শুধু পাসওয়ার্ড অনুমান করে এই তথ্যে পৌঁছানো যায় না।",
+      "Q9_Q": "আমার ম্যানেজার ও হিসাবরক্ষক কী দেখতে পারবেন তা কি নিয়ন্ত্রণ করতে পারব?",
+      "Q9_A": "হ্যাঁ। ম্যানেজার দৈনন্দিন কাজ পরিচালনা করতে পারবেন এবং হিসাবরক্ষক পেমেন্ট ও রিপোর্ট শুধু দেখতে পারবেন।",
+      "Q8_Q": "এর খরচ কেমন?",
+      "Q8_A": "Tenantly-তে বেসিক, প্রফেশনাল ও এন্টারপ্রাইজ পরিকল্পনা রয়েছে। কী কী আছে দেখতে উপরের পরিকল্পনাগুলো দেখুন, আর আপনার পোর্টফোলিও অনুযায়ী কোটেশনের জন্য আমাদের সাথে যোগাযোগ করুন।"
+    },
+    "CTA": {
+      "TITLE": "আপনার সম্পত্তির জন্য Tenantly কেমন হবে দেখুন",
+      "SUBTITLE": "আপনার সম্পত্তি সম্পর্কে জানান, আমরা শুরু করতে সাহায্য করব।"
+    },
+    "FOOTER": {
+      "TAGLINE": "বাংলাদেশের জন্য সম্পত্তি ও ভাড়া ব্যবস্থাপনা।",
+      "NAV_LABEL": "ফুটার",
+      "RIGHTS": "© {{ year }} Tenantly. সর্বস্বত্ব সংরক্ষিত।"
+    },
+    "M3": {
+      "BACK_TO_TOP": "উপরে ফিরে যান",
+      "NAV_WORKFLOW": "যেভাবে কাজ করে",
+      "NAV_FEATURES": "ফিচার",
+      "TRUST_RECEIPTS": "তাৎক্ষণিক পিডিএফ রসিদ",
+      "TRUST_ROLES": "ভূমিকাভিত্তিক টিম অ্যাক্সেস",
+      "TRUST_HISTORY": "পেমেন্টের ইতিহাস",
+      "TRUST_LANGUAGE": "English ও বাংলা",
+      "WORKFLOW_EYEBROW": "শুরু করুন",
+      "WORKFLOW_TITLE": "ধাপে ধাপে কাগজের খাতা থেকে ডিজিটালে আসুন",
+      "STEP": "ধাপ",
+      "STEP1_TITLE": "বাড়ি ও ফ্ল্যাট যোগ করুন",
+      "STEP1_BODY": "সম্পত্তি, ইউনিট, ভাড়াটিয়া ও চুক্তির তথ্য এক জায়গায় রাখুন।",
+      "STEP2_TITLE": "ভাড়া পরিশোধ নথিভুক্ত করুন",
+      "STEP2_BODY": "নগদ, ব্যাংক ও মোবাইল পেমেন্ট এবং আংশিক পরিশোধের হিসাব রাখুন।",
+      "STEP3_TITLE": "রসিদ ও রিপোর্ট শেয়ার করুন",
+      "STEP3_BODY": "রসিদ ও আদায়ের রিপোর্ট দিয়ে ভাড়াটিয়া ও টিমকে অবহিত রাখুন।",
+      "RECEIPT_TITLE": "পিডিএফ রসিদ",
+      "RECEIPT_BODY": "রহিম (ফ্ল্যাট ৪বি): বিকাশে ১২,০০০ টাকা পেয়েছি। পিডিএফ রসিদ ডাউনলোড করুন।",
+      "REQUEST_DEMO": "ডেমো অনুরোধ করুন",
+      "CASH": "নগদ",
+      "BANK": "ব্যাংক ট্রান্সফার",
+      "SAMPLE": "পেমেন্টের উদাহরণ",
+      "TOTAL": "ভাড়া ও ইউটিলিটি",
+      "INSTALLMENT": "পরিশোধিত কিস্তি",
+      "BALANCE": "অবশিষ্ট বকেয়া",
+      "REMINDER_TITLE": "এসএমএস রিমাইন্ডারের উদাহরণ",
+      "REMINDER_SAMPLE": "রিমাইন্ডার ভাড়াটিয়াদের বকেয়া ভাড়ার হিসাব রাখতে সাহায্য করে।",
+      "CONTACT_SALES": "সেলস টিমে যোগাযোগ",
+      "PAYMENT_TITLE": "নগদ, ব্যাংক ও মোবাইল পেমেন্ট",
+      "PAYMENT_BODY": "পূর্ণ ও আংশিক পেমেন্ট প্রতিটি ইউনিট ও মাসের সঙ্গে যুক্ত থাকে।",
+      "COLLECTION": "নমুনা মাসিক আদায়",
+      "DELIVERED": "এসএমএসে পাঠানো হয়েছে",
+      "PARTIAL_KICKER": "আংশিক পেমেন্ট ও ইউটিলিটি",
+      "REMINDER_KICKER": "স্বয়ংক্রিয় রিমাইন্ডার ও রসিদ"
+    }
+  },
+  "LEASE_CHARGES": {
+    "SECTION_TITLE": "নিয়মিত চার্জ"
+  },
+  "LEASE_CUSTOM_FIELDS": {
+    "SECTION_TITLE": "কাস্টম ফিল্ড"
+  },
+  "BILLING_RUN": {
+    "PAGE_TITLE": "বিদ্যুৎ বিল",
+    "SUBTITLE": "একটি ভবনের মাসিক বিদ্যুৎ বিল লিখুন এবং তালিকা প্রিন্ট করুন।",
+    "PAYMENTS": "পেমেন্ট",
+    "PROPERTY": "সম্পত্তি",
+    "SELECT_PROPERTY": "সম্পত্তি নির্বাচন করুন",
+    "BUILDING": "ভবন",
+    "SELECT_BUILDING": "ভবন নির্বাচন করুন",
+    "MONTH": "মাস",
+    "YEAR": "বছর",
+    "CREATE": "বিদ্যুৎ বিলের তালিকা তৈরি করুন",
+    "PRINT_REGISTER": "তালিকা প্রিন্ট করুন",
+    "FINALIZE": "তালিকা চূড়ান্ত করুন",
+    "CONFIRM_FINALIZE": "এই ভবনের বিদ্যুৎ বিলের তালিকা চূড়ান্ত করবেন? এরপর এটি পরিবর্তন করা যাবে না।",
+    "DRAFT": "খসড়া",
+    "FINALIZED": "চূড়ান্ত",
+    "NO_UNITS": "এই ভবনে কোনো সক্রিয় ইউনিট নেই।",
+    "UNIT": "ইউনিট",
+    "METER_NUMBER": "মিটারের নম্বর",
+    "ELECTRICITY_AMOUNT": "বিদ্যুৎ বিল (৳)",
+    "UNIT_TYPE": "ইউনিটের ধরন",
+    "FLOOR": "তলা",
+    "SAVE": "সংরক্ষণ",
+    "SAVING": "সংরক্ষণ হচ্ছে...",
+    "BUILDING_TOTAL": "ভবনের মোট",
+    "PRINT_TITLE": "বিদ্যুৎ বিলের তালিকা",
+    "PREPARED_DATE": "তৈরির তারিখ",
+    "MONTHLY_BILLING_LINK": "বিদ্যুৎ বিল",
+    "CREATE_MONTHLY_BILL": "বিদ্যুৎ বিলের তালিকা তৈরি করুন",
+    "LOADING": "লোড হচ্ছে...",
+    "YEAR_HINT": "২০২০ থেকে ২০৩০ এর মধ্যে বছর লিখুন",
+    "ERRORS": {
+      "LOAD_PROPERTIES": "সম্পত্তির তালিকা লোড করা যায়নি।",
+      "LOAD_BUILDINGS": "ভবনের তালিকা লোড করা যায়নি।",
+      "LOAD_RUN": "বিলিং রান লোড করা যায়নি।",
+      "CREATE_RUN": "বিলিং রান তৈরি করা যায়নি।",
+      "SAVE_ELECTRICITY": "বিদ্যুতের পরিমাণ সংরক্ষণ করা যায়নি।",
+      "FINALIZE_RUN": "বিদ্যুৎ বিলের তালিকা চূড়ান্ত করা যায়নি।",
+      "INVALID_AMOUNT": "সঠিক শূন্য বা তার বেশি বিদ্যুৎ বিল লিখুন।",
+      "MISSING_AMOUNTS": "প্রিন্ট বা চূড়ান্ত করার আগে প্রতিটি ইউনিটের বিদ্যুৎ বিল লিখুন।"
+    },
+    "FILTERS_LABEL": "ফিল্টার",
+    "UNITS_TOTAL": "ইউনিট",
+    "TOTAL_AMOUNT_LABEL": "মোট পরিমাণ",
+    "COMPLETED_UNITS_LABEL": "সম্পন্ন",
+    "BATCH_SAVE": "খসড়া সংরক্ষণ করুন",
+    "DRAFT_SAVED": "খসড়া সংরক্ষিত হয়েছে",
+    "REVIEW_MISSING": "চূড়ান্ত করার আগে প্রতিটি ইউনিটের বিলের পরিমাণ দিন।",
+    "REVIEW_UNSAVED": "চূড়ান্ত করার আগে খসড়া সংরক্ষণ করুন।",
+    "UNITS_ENTERED": "টি ইউনিটের বিল লেখা হয়েছে"
+  }
+}

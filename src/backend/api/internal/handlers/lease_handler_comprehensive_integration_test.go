@@ -102,9 +102,10 @@ func (suite *LeaseIntegrationTestSuite) SetupSuite() {
 
 	// Initialize services
 	auditService := database.NewAuditService(suite.db)
+	attachmentRepo := repositories.NewAttachmentRepository(suite.db)
 	userService := services.NewUserService(suite.userRepo, auditService, suite.config.JWTSecret, suite.config.JWTExpiration)
-	tenantService := services.NewTenantService(suite.tenantRepo, suite.leaseRepo, auditService)
-	leaseService := services.NewLeaseService(suite.leaseRepo, suite.tenantRepo, suite.unitRepo, suite.leaseChargeRepo, auditService)
+	tenantService := services.NewTenantService(suite.tenantRepo, suite.leaseRepo, attachmentRepo, auditService)
+	leaseService := services.NewLeaseService(suite.leaseRepo, suite.tenantRepo, suite.unitRepo, suite.leaseChargeRepo, attachmentRepo, auditService)
 
 	// Initialize handlers
 	userHandler := NewUserHandler(userService, "", false)

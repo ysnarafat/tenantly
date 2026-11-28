@@ -280,11 +280,12 @@ func CreateTestTenant(t *testing.T, db *sqlx.DB, orgID int) int {
 	nidHash := "test_nid_hash"
 	phoneHash := "test_phone_hash"
 	emailHash := "test_email_hash"
+	keyVersion := 1
 	err = db.QueryRow(`
-		INSERT INTO tenant_pii (tenant_id, phone_number, phone_encrypted, phone_hash, email, email_encrypted, email_hash, nid_number, nid_encrypted, nid_last_four, nid_hash)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+		INSERT INTO tenant_pii (tenant_id, phone_number, phone_encrypted, phone_hash, email, email_encrypted, email_hash, nid_number, nid_encrypted, nid_last_four, nid_hash, key_version)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
 		tenantID, "+8801234567890", "encrypted_phone", phoneHash, "test@example.com", "encrypted_email", emailHash,
-		"7890", "encrypted_nid", "7890", nidHash).Scan(&tenantID)
+		"7890", "encrypted_nid", "7890", nidHash, keyVersion).Scan(&tenantID)
 	if err != nil {
 		t.Fatalf("Failed to create test tenant pii: %v", err)
 	}

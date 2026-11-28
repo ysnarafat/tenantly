@@ -16,7 +16,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '25'
+          node-version: '24'
           cache: 'npm'
           cache-dependency-path: src/frontend/package-lock.json
 
@@ -24,10 +24,30 @@ jobs:
         working-directory: src/frontend
         run: npm ci
 
-      # - name: Run lint
-      #   working-directory: src/frontend
-      #   run: npm run lint
+      - name: Lint customer app
+        working-directory: src/frontend
+        run: npm run lint
 
       - name: Run format check
         working-directory: src/frontend
         run: npm run format:check
+
+      - name: Build customer app
+        working-directory: src/frontend
+        run: npm run build
+
+      - name: Test customer app
+        working-directory: src/frontend
+        run: npm test -- --watch=false --browsers=ChromeHeadless
+
+      - name: Lint operations portal
+        working-directory: src/frontend
+        run: npm run lint:operations
+
+      - name: Build operations portal
+        working-directory: src/frontend
+        run: npm run build:operations
+
+      - name: Test operations portal
+        working-directory: src/frontend
+        run: npm run test:operations -- --watch=false --browsers=ChromeHeadless

@@ -1,0 +1,461 @@
+<div class="leases-page-container">
+  <header class="page-header">
+    <div class="header-titles">
+      <div class="title-row">
+        <h1 class="page-title">{{ 'LEASE_LIST.PAGE_TITLE' | translate }}</h1>
+        <span class="m3-count-badge">
+          {{ filteredLeases().length }} {{ 'LEASE_LIST.STATS.TOTAL' | translate }}
+        </span>
+        <span class="m3-count-badge m3-count-badge--success">
+          {{ activeCount() }} {{ 'LEASE_LIST.STATS.ACTIVE' | translate }}
+        </span>
+        @if (expiringCount() > 0) {
+        <span class="m3-count-badge m3-count-badge--warning">
+          {{ expiringCount() }} {{ 'LEASE_LIST.STATS.EXPIRING' | translate }}
+        </span>
+        } @if (expiredCount() > 0) {
+        <span class="m3-count-badge m3-count-badge--danger">
+          {{ expiredCount() }} {{ 'LEASE_LIST.STATS.EXPIRED' | translate }}
+        </span>
+        } @if (inactiveCount() > 0) {
+        <span class="m3-count-badge">
+          {{ inactiveCount() }} {{ 'LEASE_LIST.STATS.INACTIVE' | translate }}
+        </span>
+        }
+      </div>
+      <p class="page-subtitle">{{ 'LEASE_LIST.SUBTITLE' | translate }}</p>
+    </div>
+
+    @if (canEdit()) {
+    <div class="header-actions">
+      <button
+        mat-flat-button
+        color="primary"
+        class="m3-pill-button m3-pill-button--primary"
+        (click)="createLease()"
+      >
+        <mat-icon class="btn-icon">add</mat-icon>
+        {{ 'LEASE_LIST.BUTTONS.NEW_LEASE' | translate }}
+      </button>
+    </div>
+    }
+  </header>
+
+  @if (!isMobileView()) {
+  <mat-card class="tenantly-table-card">
+    <ng-container *ngTemplateOutlet="filterToolbar"></ng-container>
+
+    @if (loading()) {
+    <app-loading-spinner [message]="'LEASE_LIST.LOADING' | translate"></app-loading-spinner>
+    } @else {
+    <div class="table-container">
+      <table
+        mat-table
+        [dataSource]="pagedLeases()"
+        matSort
+        (matSortChange)="onSortChange($event)"
+        class="tenantly-m3-table"
+      >
+        <!-- Unit & property -->
+        <ng-container matColumnDef="unit_info">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'LEASE_LIST.TABLE.UNIT' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let lease">
+            <div class="unit-property-cell">
+              <span class="unit-badge">{{ lease.unit_number }}</span>
+              <span class="property-subtext">
+                {{ lease.building_name }} • {{ lease.property_name }}
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Tenant -->
+        <ng-container matColumnDef="tenant_name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'LEASE_LIST.TABLE.TENANT' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let lease">
+            <div class="tenant-cell">
+              <div class="tenant-avatar">{{ tenantInitials(lease.tenant_name) }}</div>
+              <div class="tenant-info">
+                <span class="tenant-name">{{ lease.tenant_name }}</span>
+                @if (lease.tenant_phone) {
+                <span class="tenant-phone">{{ lease.tenant_phone }}</span>
+                }
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Lease type -->
+        <ng-container matColumnDef="lease_type">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'LEASE_LIST.TABLE.TYPE' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let lease">
+            <span
+              class="type-pill"
+              [class.type-pill--commercial]="lease.lease_type === 'Commercial'"
+            >
+              {{ ('LEASE_LIST.FILTERS.' + (lease.lease_type | uppercase)) | translate }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Monthly rent -->
+        <ng-container matColumnDef="monthly_rent">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'LEASE_LIST.TABLE.MONTHLY_RENT' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let lease">
+            <span class="rent-value">{{ formatCurrency(lease.monthly_rent) }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Duration -->
+        <ng-container matColumnDef="duration">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'LEASE_LIST.TABLE.DURATION' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let lease">
+            <div class="duration-cell">
+              <span class="duration-dates">
+                {{ formatDate(lease.start_date) }} → {{ formatDate(lease.end_date) }}
+              </span>
+              <span class="duration-months">
+                {{ lease.duration_months }} {{ 'LEASE_LIST.TABLE.DURATION_MONTHS' | translate }}
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Status -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'LEASE_LIST.TABLE.STATUS' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let lease">
+            <span class="m3-chip" [ngClass]="'m3-chip--' + lease.status">
+              <span class="dot"></span>
+              {{ 'LEASE_LIST.STATS.' + getStatusText(lease.status) | translate }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="align-center">
+            {{ 'LEASE_LIST.TABLE.ACTIONS' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let lease" class="align-center">
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="menu"
+              [matTooltip]="'COMMON.ACTIONS.MORE' | translate"
+              (click)="$event.stopPropagation()"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu" xPosition="before">
+              <button mat-menu-item (click)="toggleExpand(lease, $event)">
+                <mat-icon>info_outline</mat-icon>
+                <span>{{ 'COMMON.ACTIONS.VIEW_DETAILS' | translate }}</span>
+              </button>
+              @if (canEdit()) {
+              <button mat-menu-item (click)="editLease(lease)">
+                <mat-icon>edit</mat-icon>
+                <span>{{ 'COMMON.BUTTONS.EDIT' | translate }}</span>
+              </button>
+              } @if (canEdit() && lease.active) {
+              <button mat-menu-item (click)="renewLease(lease)">
+                <mat-icon>event_repeat</mat-icon>
+                <span>{{ 'LEASE_LIST.BUTTONS.RENEW' | translate }}</span>
+              </button>
+              } @if (canDelete()) {
+              <button mat-menu-item (click)="deleteLease(lease)" class="delete-action">
+                <mat-icon>delete</mat-icon>
+                <span>{{ 'COMMON.BUTTONS.DELETE' | translate }}</span>
+              </button>
+              }
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <!-- Expanded detail -->
+        <ng-container matColumnDef="expandedDetail">
+          <td
+            mat-cell
+            *matCellDef="let lease"
+            [attr.colspan]="displayColumns.length"
+            class="detail-cell"
+          >
+            @if (expandedLease() === lease) {
+            <div class="lease-detail">
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="detail-label">{{ 'LEASE_LIST.DETAIL.PROPERTY' | translate }}</span>
+                  <span class="detail-value">{{ lease.property_name }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">{{ 'LEASE_LIST.DETAIL.BUILDING' | translate }}</span>
+                  <span class="detail-value">
+                    {{ lease.building_name }} ({{ lease.building_code }})
+                  </span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">{{ 'LEASE_LIST.DETAIL.UNIT_TYPE' | translate }}</span>
+                  <span class="detail-value">{{ lease.unit_type }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">
+                    {{ 'LEASE_LIST.DETAIL.SECURITY_DEPOSIT' | translate }}
+                  </span>
+                  <span class="detail-value">
+                    {{ formatCurrency(lease.security_deposit || 0) }}
+                  </span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">{{ 'LEASE_LIST.DETAIL.LEASE_ID' | translate }}</span>
+                  <span class="detail-value mono">{{ lease.id }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">
+                    {{ 'LEASE_LIST.DETAIL.DAYS_REMAINING' | translate }}
+                  </span>
+                  <span
+                    class="detail-value"
+                    [class.warn-text]="lease.days_remaining <= 30 && lease.active"
+                  >
+                    {{ lease.is_expired ? ('LEASE_LIST.DETAIL.EXPIRED' | translate) :
+                    (lease.days_remaining + ' ' + ('LEASE_LIST.DETAIL.DAYS' | translate)) }}
+                  </span>
+                </div>
+              </div>
+              <div class="detail-actions">
+                @if (canEdit()) {
+                <button mat-stroked-button (click)="editLease(lease)">
+                  <mat-icon>edit</mat-icon>
+                  {{ 'LEASE_LIST.BUTTONS.EDIT_LEASE' | translate }}
+                </button>
+                } @if (lease.active) {
+                <button mat-stroked-button (click)="renewLease(lease)">
+                  <mat-icon>event_repeat</mat-icon>
+                  {{ 'LEASE_LIST.BUTTONS.RENEW' | translate }}
+                </button>
+                }
+              </div>
+            </div>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayColumns; when: isMainRow"
+          class="m3-interactive-row lease-row"
+          [class.row-expanded]="expandedLease() === row"
+          [attr.aria-expanded]="expandedLease() === row"
+          (click)="toggleExpand(row, $event)"
+          (keydown.enter)="toggleExpand(row, $event)"
+        ></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: ['expandedDetail']; when: isDetailRow"
+          class="detail-row"
+        ></tr>
+
+        <tr class="mat-row empty-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayColumns.length">
+            <div class="empty-state">
+              <mat-icon class="empty-icon">
+                {{ hasActiveFilters() ? 'search_off' : 'assignment' }}
+              </mat-icon>
+              <p class="empty-title">
+                {{ hasActiveFilters() ? ('LEASE_LIST.EMPTY_STATE.NO_MATCHING' | translate) :
+                ('LEASE_LIST.EMPTY_STATE.NO_LEASES' | translate) }}
+              </p>
+              <p class="empty-subtitle">
+                {{ hasActiveFilters() ? ('COMMON.EMPTY_STATE.TRY_ADJUST' | translate) :
+                ('LEASE_LIST.EMPTY_STATE.CREATE_FIRST' | translate) }}
+              </p>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    @if (filteredLeases().length > 0) {
+    <mat-paginator
+      [length]="filteredLeases().length"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageIndex()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPageChange($event)"
+      showFirstLastButtons
+    >
+    </mat-paginator>
+    } }
+  </mat-card>
+  } @else {
+  <!-- Mobile: filters + touch-friendly cards -->
+  <div class="leases-mobile-filters">
+    <ng-container *ngTemplateOutlet="filterToolbar"></ng-container>
+  </div>
+
+  @if (loading()) {
+  <app-loading-spinner [message]="'LEASE_LIST.LOADING' | translate"></app-loading-spinner>
+  } @else if (filteredLeases().length === 0) {
+  <div class="empty-state empty-state--mobile">
+    <mat-icon class="empty-icon">{{ hasActiveFilters() ? 'search_off' : 'assignment' }}</mat-icon>
+    <p class="empty-title">
+      {{ hasActiveFilters() ? ('LEASE_LIST.EMPTY_STATE.NO_MATCHING' | translate) :
+      ('LEASE_LIST.EMPTY_STATE.NO_LEASES' | translate) }}
+    </p>
+    <p class="empty-subtitle">
+      {{ hasActiveFilters() ? ('COMMON.EMPTY_STATE.TRY_ADJUST' | translate) :
+      ('LEASE_LIST.EMPTY_STATE.CREATE_FIRST' | translate) }}
+    </p>
+  </div>
+  } @else {
+  <div class="leases-mobile-container">
+    @for (lease of filteredLeases(); track lease.id) {
+    <mat-card class="lease-mobile-card">
+      <header class="mobile-card-header">
+        <div class="unit-avatar">
+          <mat-icon>home_work</mat-icon>
+        </div>
+        <div class="lease-info">
+          <span class="lease-unit">
+            {{ 'LEASE_LIST.TABLE.UNIT' | translate }} {{ lease.unit_number }}
+          </span>
+          <span class="lease-subtext"> {{ lease.building_name }} • {{ lease.property_name }} </span>
+        </div>
+        <button
+          mat-icon-button
+          class="mobile-card-actions"
+          [matMenuTriggerFor]="mobileMenu"
+          [attr.aria-label]="'LEASE_LIST.TABLE.ACTIONS' | translate"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      </header>
+
+      <div class="mobile-meta-row">
+        <span class="type-pill" [class.type-pill--commercial]="lease.lease_type === 'Commercial'">
+          {{ ('LEASE_LIST.FILTERS.' + (lease.lease_type | uppercase)) | translate }}
+        </span>
+        <span class="m3-chip" [ngClass]="'m3-chip--' + lease.status">
+          <span class="dot"></span>
+          {{ 'LEASE_LIST.STATS.' + getStatusText(lease.status) | translate }}
+        </span>
+      </div>
+
+      <div class="mobile-details">
+        <div class="mobile-row">
+          <span class="mobile-label">{{ 'LEASE_LIST.TABLE.TENANT' | translate }}</span>
+          <span class="mobile-value">{{ lease.tenant_name }}</span>
+        </div>
+        @if (lease.tenant_phone) {
+        <div class="mobile-row">
+          <span class="mobile-label">{{ 'LEASE_LIST.TABLE.CONTACT' | translate }}</span>
+          <span class="mobile-value">{{ lease.tenant_phone }}</span>
+        </div>
+        }
+        <div class="mobile-row">
+          <span class="mobile-label">{{ 'LEASE_LIST.TABLE.MONTHLY_RENT' | translate }}</span>
+          <span class="mobile-value rent-value">{{ formatCurrency(lease.monthly_rent) }}</span>
+        </div>
+        <div class="mobile-row">
+          <span class="mobile-label">{{ 'LEASE_LIST.TABLE.DURATION' | translate }}</span>
+          <span class="mobile-value">
+            {{ formatDate(lease.start_date) }} → {{ formatDate(lease.end_date) }} · {{
+            lease.duration_months }} {{ 'LEASE_LIST.TABLE.DURATION_MONTHS' | translate }}
+          </span>
+        </div>
+      </div>
+
+      <mat-menu #mobileMenu="matMenu" xPosition="before">
+        <button mat-menu-item (click)="viewLease(lease.id)">
+          <mat-icon>visibility</mat-icon>
+          <span>{{ 'COMMON.ACTIONS.VIEW_DETAILS' | translate }}</span>
+        </button>
+        @if (canEdit()) {
+        <button mat-menu-item (click)="editLease(lease)">
+          <mat-icon>edit</mat-icon>
+          <span>{{ 'COMMON.BUTTONS.EDIT' | translate }}</span>
+        </button>
+        } @if (canEdit() && lease.active) {
+        <button mat-menu-item (click)="renewLease(lease)">
+          <mat-icon>event_repeat</mat-icon>
+          <span>{{ 'LEASE_LIST.BUTTONS.RENEW' | translate }}</span>
+        </button>
+        } @if (canDelete()) {
+        <button mat-menu-item (click)="deleteLease(lease)" class="delete-action">
+          <mat-icon>delete</mat-icon>
+          <span>{{ 'COMMON.BUTTONS.DELETE' | translate }}</span>
+        </button>
+        }
+      </mat-menu>
+    </mat-card>
+    }
+  </div>
+  } }
+</div>
+
+<!-- Shared filter toolbar for desktop + mobile -->
+<ng-template #filterToolbar>
+  <div class="filter-toolbar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>{{ 'LEASE_LIST.FILTERS.SEARCH_LABEL' | translate }}</mat-label>
+      <input
+        matInput
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event); applyFilters()"
+        [placeholder]="'LEASE_LIST.FILTERS.SEARCH_PLACEHOLDER' | translate"
+      />
+      @if (searchQuery()) {
+      <button
+        mat-icon-button
+        matSuffix
+        (click)="clearSearch()"
+        [attr.aria-label]="'COMMON.ACTIONS.CLEAR' | translate"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="select-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'LEASE_LIST.FILTERS.STATUS_LABEL' | translate }}</mat-label>
+      <mat-select [ngModel]="statusFilter()" (ngModelChange)="setStatusFilter($event)">
+        <mat-option value="all">{{ 'LEASE_LIST.FILTERS.ALL' | translate }}</mat-option>
+        <mat-option value="active">{{ 'LEASE_LIST.STATS.ACTIVE' | translate }}</mat-option>
+        <mat-option value="expiring">{{ 'LEASE_LIST.STATS.EXPIRING' | translate }}</mat-option>
+        <mat-option value="expired">{{ 'LEASE_LIST.STATS.EXPIRED' | translate }}</mat-option>
+        <mat-option value="inactive">{{ 'LEASE_LIST.STATS.INACTIVE' | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="select-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'LEASE_LIST.FILTERS.TYPE_LABEL' | translate }}</mat-label>
+      <mat-select [ngModel]="typeFilter()" (ngModelChange)="setTypeFilter($event)">
+        <mat-option value="all">{{ 'LEASE_LIST.FILTERS.ALL' | translate }}</mat-option>
+        <mat-option value="Residential">
+          {{ 'LEASE_LIST.FILTERS.RESIDENTIAL' | translate }}
+        </mat-option>
+        <mat-option value="Commercial">
+          {{ 'LEASE_LIST.FILTERS.COMMERCIAL' | translate }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-button class="reset-btn" (click)="resetFilters()">
+      <mat-icon>refresh</mat-icon>
+      {{ 'COMMON.BUTTONS.RESET' | translate }}
+    </button>
+  </div>
+</ng-template>

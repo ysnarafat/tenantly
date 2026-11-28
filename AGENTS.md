@@ -27,7 +27,7 @@ func (m *MockPaymentRepo) NewMethod(args...) (ReturnType, error) {
 ### Multi-Service Boundaries
 
 - **API**: Define interfaces → implement in repos/services → wire in `cmd/server/main.go`
-- **Frontend**: Global state in `src/app/store/`, feature-level state in `features/[name]/store/`
+- **Frontend**: Global state in `src/frontend/projects/customer-portal/src/app/store/`, feature-level state in `features/[name]/store/`
 - **Notification**: Background jobs, separate build/deploy cycle
 
 **Never cross these boundaries directly.** Use defined interfaces and APIs.
@@ -64,7 +64,7 @@ dotnet format TenantlyNotificationService.sln
 
 ## i18n Sync (Frontend)
 
-Translation files: `src/frontend/src/assets/i18n/en.json` and `bn.json`
+Translation files: `src/frontend/projects/customer-portal/src/assets/i18n/en.json` and `bn.json`
 
 **Always keep both in sync.** Missing Bangla keys fall back to English silently. Use 3-level keys: `NAMESPACE.SECTION.KEY` (e.g., `LEASE_LIST.PAGE_TITLE`).
 

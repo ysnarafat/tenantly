@@ -1,6 +1,9 @@
 package services
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -39,6 +42,7 @@ func NewOperationsService(
 func (s *OperationsService) OnboardOrganization(
 	req *models.CreateOrganizationOnboardingRequest,
 	userID int,
+	keys ...string,
 ) (*models.OrganizationOnboardingResponse, error) {
 	req.Name = strings.TrimSpace(req.Name)
 	req.Slug = strings.ToLower(strings.TrimSpace(req.Slug))
@@ -53,9 +57,24 @@ func (s *OperationsService) OnboardOrganization(
 		return nil, fmt.Errorf("generate initial admin invitation: %w", err)
 	}
 	expiresAt := time.Now().AddDate(0, 0, 7)
-	onboarding, err := s.repo.CreateOrganizationOnboarding(req, userID, token, expiresAt)
+	key := ""
+	if len(keys) > 0 {
+		key = keys[0]
+	}
+	if len(key) > 128 {
+		return nil, fmt.Errorf("%w: idempotency key is too long", ErrInvalidOperationsInput)
+	}
+	payload, err := json.Marshal(req)
 	if err != nil {
 		return nil, err
+	}
+	hash := sha256.Sum256(payload)
+	onboarding, replay, err := s.repo.CreateOrganizationOnboarding(req, userID, token, expiresAt, key, hex.EncodeToString(hash[:]))
+	if err != nil {
+		return nil, err
+	}
+	if replay {
+		return onboarding, nil
 	}
 	_ = s.auditService.LogUserAction(userID, "ONBOARD_ORGANIZATION", "organizations", &onboarding.Organization.ID, nil, onboarding)
 
@@ -68,7 +87,8 @@ func (s *OperationsService) OnboardOrganization(
 		deliveryStatus = "sent"
 	}
 	if err := s.repo.UpdateOrganizationInvitationDeliveryStatus(onboarding.Invitation.ID, deliveryStatus); err != nil {
-		return nil, fmt.Errorf("update initial admin invitation delivery status: %w", err)
+		log.Printf("update initial admin invitation delivery status for %d: %v", onboarding.Invitation.ID, err)
+		return onboarding, nil
 	}
 	onboarding.Invitation.EmailDeliveryStatus = deliveryStatus
 	if deliveryStatus == "sent" {

@@ -1,5 +1,5 @@
 # Build stage
-FROM node:26-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -11,13 +11,15 @@ COPY . .
 
 # Default to production
 ARG BUILD_CONFIGURATION=production
+ARG ANGULAR_PROJECT=customer-portal
 
-RUN npm run build -- --configuration=${BUILD_CONFIGURATION}
+RUN npx ng build "${ANGULAR_PROJECT}" --configuration="${BUILD_CONFIGURATION}"
 
 # Production stage
 FROM nginx:alpine
 
-COPY --from=builder /app/dist/tenantly-frontend/browser /usr/share/nginx/html
+ARG ANGULAR_PROJECT=customer-portal
+COPY --from=builder /app/dist/${ANGULAR_PROJECT}/browser /usr/share/nginx/html
 
 COPY nginx.conf /etc/nginx/nginx.conf
 

@@ -54,9 +54,9 @@ This document outlines the coding, structure, and process conventions for the Te
 
 ## Angular Frontend (Angular 20+)
 - **Project Structure:**
-  - Use feature-based folders under `src/app/features/`.
+  - Use feature-based folders under `src/frontend/projects/customer-portal/src/app/features/`.
   - Use standalone components (`[name].ts`, `[name].html`, `[name].scss`).
-  - Place shared services in `src/app/core/services/`.
+  - Place shared services in `src/frontend/projects/customer-portal/src/app/core/services/`.
 - **Code Style:**
   - Follow [Angular Style Guide](https://angular.io/guide/styleguide).
   - Use TypeScript strict mode.
