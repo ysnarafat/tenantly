@@ -15,7 +15,7 @@ import {
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
+
 import {
   MatColumnDef,
   MatTable,
@@ -30,14 +30,7 @@ import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [
-    CommonModule,
-    MatTableModule,
-    MatPaginatorModule,
-    MatSortModule,
-    MatIconModule,
-    LoadingSpinner,
-  ],
+  imports: [MatTableModule, MatPaginatorModule, MatSortModule, MatIconModule, LoadingSpinner],
   templateUrl: './data-table.html',
   styleUrl: './data-table.scss',
 })

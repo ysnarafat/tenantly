@@ -1,0 +1,281 @@
+<div class="tenants-page-container">
+  <!-- ======================================================== -->
+  <!-- 1. PAGE-LEVEL HEADER (OUTSIDE THE MAT-CARD)              -->
+  <!-- ======================================================== -->
+  <header class="page-header">
+    <div class="header-titles">
+      <div class="title-row">
+        <h1 class="page-title">Tenants Directory</h1>
+        <span class="m3-count-badge">{{ dataSource.filteredData.length }} Total</span>
+        <span class="m3-count-badge m3-count-badge--success">
+          {{ activeTenantsCount }} Active
+        </span>
+      </div>
+      <p class="page-subtitle">
+        Manage leaseholders, national identity verification, and contact records across properties.
+      </p>
+    </div>
+
+    <!-- Primary Page-Level CTAs -->
+    <div class="header-actions">
+      <button
+        mat-stroked-button
+        class="m3-pill-button m3-pill-button--outlined"
+        (click)="exportCsv()"
+      >
+        <mat-icon class="btn-icon">file_download</mat-icon>
+        Export CSV
+      </button>
+
+      <button
+        mat-flat-button
+        color="primary"
+        class="m3-pill-button m3-pill-button--primary"
+        (click)="openAddTenantDialog()"
+      >
+        <mat-icon class="btn-icon">person_add</mat-icon>
+        Add Tenant
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- 2. DATA TABLE CARD CONTAINER (Filters + Mat-Table)       -->
+  <!-- ======================================================== -->
+  <mat-card class="tenantly-table-card">
+    <!-- Outlined Material 3 Filter Toolbar inside Card -->
+    <div class="filter-toolbar">
+      <!-- Global Search -->
+      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Search name, phone, email, NID or unit</mat-label>
+        <input
+          matInput
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="applyFilter()"
+          placeholder="e.g. Yeasin, Unit 101, +880"
+        />
+        <button
+          *ngIf="searchQuery"
+          mat-icon-button
+          matSuffix
+          (click)="searchQuery = ''; applyFilter()"
+          aria-label="Clear Search"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <!-- Tenant Type Filter -->
+      <mat-form-field appearance="outline" class="select-field" subscriptSizing="dynamic">
+        <mat-label>Tenant Type</mat-label>
+        <mat-select [(value)]="selectedType" (selectionChange)="applyFilter()">
+          <mat-option value="All">All Types</mat-option>
+          <mat-option value="Individual">Individual</mat-option>
+          <mat-option value="Corporate">Corporate</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Status Filter -->
+      <mat-form-field appearance="outline" class="select-field" subscriptSizing="dynamic">
+        <mat-label>Status</mat-label>
+        <mat-select [(value)]="selectedStatus" (selectionChange)="applyFilter()">
+          <mat-option value="All">All Statuses</mat-option>
+          <mat-option value="Active">Active</mat-option>
+          <mat-option value="Pending Verification">Pending Verification</mat-option>
+          <mat-option value="Inactive">Inactive</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Reset Filter -->
+      <button mat-button class="reset-btn" (click)="clearFilters()">
+        <mat-icon>refresh</mat-icon>
+        Reset Filters
+      </button>
+    </div>
+
+    <!-- Material 3 Data Table -->
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="tenantly-m3-table">
+        <!-- Tenant Name & Avatar Column -->
+        <ng-container matColumnDef="tenant">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Tenant Name</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="tenant-cell">
+              <div
+                class="tenant-avatar"
+                [ngClass]="{ 'tenant-avatar--corporate': row.type === 'Corporate' }"
+              >
+                <mat-icon *ngIf="row.type === 'Corporate'">business</mat-icon>
+                <span *ngIf="row.type === 'Individual'">{{ row.avatarInitials }}</span>
+              </div>
+              <div class="tenant-info">
+                <span class="tenant-name">{{ row.name }}</span>
+                <span class="company-subtext" *ngIf="row.companyName">{{ row.companyName }}</span>
+                <span class="id-tag">ID: {{ row.id }}</span>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Tenant Type Column -->
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+          <td mat-cell *matCellDef="let row">
+            <span
+              class="type-pill"
+              [ngClass]="{
+                'type-pill--corporate': row.type === 'Corporate',
+                'type-pill--individual': row.type === 'Individual',
+              }"
+            >
+              {{ row.type }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Unit & Property Column -->
+        <ng-container matColumnDef="assignedUnit">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Assigned Unit</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="unit-property-cell">
+              <span class="unit-badge">{{ row.unit }}</span>
+              <span class="property-subtext">{{ row.building }} • {{ row.property }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Contact Column (Phone & Email with Mask Toggle) -->
+        <ng-container matColumnDef="contact">
+          <th mat-header-cell *matHeaderCellDef>Contact Details</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="contact-cell">
+              <div class="phone-row">
+                <mat-icon class="inline-icon">call</mat-icon>
+                <span class="contact-text font-numeric">
+                  {{ maskValue(row.phone, isPhoneRevealed(row.id)) }}
+                </span>
+                <button
+                  mat-icon-button
+                  class="mask-toggle-btn"
+                  (click)="togglePhoneMask(row.id)"
+                  [matTooltip]="isPhoneRevealed(row.id) ? 'Hide phone' : 'Show phone'"
+                  aria-label="Toggle Phone Visibility"
+                >
+                  <mat-icon class="tiny-icon">
+                    {{ isPhoneRevealed(row.id) ? 'visibility_off' : 'visibility' }}
+                  </mat-icon>
+                </button>
+              </div>
+              <div class="email-row">
+                <mat-icon class="inline-icon">mail_outline</mat-icon>
+                <span class="email-text">{{ row.email }}</span>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Bangladesh NID / Registration Number Column -->
+        <ng-container matColumnDef="identification">
+          <th mat-header-cell *matHeaderCellDef>NID / Trade Reg. No.</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="nid-cell">
+              <span class="code-badge font-numeric">
+                {{ maskValue(row.nidOrRegNo, isNidRevealed(row.id)) }}
+              </span>
+              <button
+                mat-icon-button
+                class="mask-toggle-btn"
+                (click)="toggleNidMask(row.id)"
+                [matTooltip]="isNidRevealed(row.id) ? 'Hide ID number' : 'Show ID number'"
+                aria-label="Toggle NID Visibility"
+              >
+                <mat-icon class="tiny-icon">
+                  {{ isNidRevealed(row.id) ? 'visibility_off' : 'visibility' }}
+                </mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Status Column -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let row">
+            <span
+              class="m3-chip"
+              [ngClass]="{
+                'm3-chip--active': row.status === 'Active',
+                'm3-chip--pending': row.status === 'Pending Verification',
+                'm3-chip--inactive': row.status === 'Inactive',
+              }"
+            >
+              <span class="dot"></span>
+              {{ row.status }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Joined Date Column -->
+        <ng-container matColumnDef="joinedDate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Joined</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="date-text">{{ row.joinedDate | date: 'mediumDate' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Row Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="align-center">Actions</th>
+          <td mat-cell *matCellDef="let row" class="align-center">
+            <button mat-icon-button [matMenuTriggerFor]="tenantMenu" aria-label="Tenant Actions">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #tenantMenu="matMenu" xPosition="before">
+              <button mat-menu-item (click)="viewProfile(row)">
+                <mat-icon>badge</mat-icon>
+                <span>View Profile & Leases</span>
+              </button>
+              <button mat-menu-item (click)="createLeaseForTenant(row)">
+                <mat-icon>post_add</mat-icon>
+                <span>Create New Lease</span>
+              </button>
+              <button mat-menu-item (click)="editTenant(row)">
+                <mat-icon>edit</mat-icon>
+                <span>Edit Details</span>
+              </button>
+              <button mat-menu-item class="menu-item-destructive" (click)="archiveTenant(row)">
+                <mat-icon>archive</mat-icon>
+                <span>Archive Tenant</span>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <!-- Table Row Bindings -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="m3-interactive-row"></tr>
+
+        <!-- No Data Row Template -->
+        <tr class="mat-row empty-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              <mat-icon class="empty-icon">person_search</mat-icon>
+              <p class="empty-title">No tenants matching criteria</p>
+              <p class="empty-subtitle">Try adjusting your search query or filter settings.</p>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Standard M3 Paginator inside Card -->
+    <mat-paginator
+      [pageSizeOptions]="[5, 10, 25, 50]"
+      pageSize="10"
+      showFirstLastButtons
+      aria-label="Select page of tenants"
+    >
+    </mat-paginator>
+  </mat-card>
+</div>

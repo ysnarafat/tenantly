@@ -2,25 +2,27 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="header-left">
-      <h1>{{ 'PROPERTY_LIST.PAGE_TITLE' | translate }}</h1>
+      <h1 class="page-title">{{ 'PROPERTY_LIST.PAGE_TITLE' | translate }}</h1>
       <div class="stats-row">
-        <span class="stat-chip total"
-          >{{ properties().length }} {{ 'PROPERTY_LIST.STATS.TOTAL' | translate }}</span
-        >
-        <span class="stat-chip active"
-          >{{ activeCount() }} {{ 'PROPERTY_LIST.STATS.ACTIVE' | translate }}</span
-        >
+        <span class="stat-chip total">
+          <span>{{ properties().length }}</span>
+          <span class="stat-label">{{ 'PROPERTY_LIST.STATS.TOTAL' | translate }}</span>
+        </span>
+        <span class="stat-chip active">
+          <span>{{ activeCount() }}</span>
+          <span class="stat-label">{{ 'PROPERTY_LIST.STATS.ACTIVE' | translate }}</span>
+        </span>
       </div>
     </div>
-    <button mat-flat-button color="primary" (click)="addProperty()">
+    <button mat-flat-button color="primary" class="add-property-btn" (click)="addProperty()">
       <mat-icon>add</mat-icon>
-      {{ 'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate }}
+      <span class="button-label">{{ 'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate }}</span>
     </button>
   </div>
 
   <!-- Filters Bar -->
   <div class="filters-bar">
-    <mat-form-field appearance="outline" class="search-field">
+    <mat-form-field appearance="outline" class="search-filter">
       <mat-label>{{ 'PROPERTY_LIST.FILTERS.SEARCH_LABEL' | translate }}</mat-label>
       <mat-icon matPrefix>search</mat-icon>
       <input
@@ -41,33 +43,35 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline" class="filter-field">
-      <mat-label>{{ 'PROPERTY_LIST.FILTERS.TYPE_LABEL' | translate }}</mat-label>
-      <mat-select
-        [value]="propertyTypeFilter() ?? 'all'"
-        (selectionChange)="onTypeFilterChange($event.value === 'all' ? null : $event.value)"
-      >
-        <mat-option value="all">{{ 'COMMON.ALL' | translate }}</mat-option>
-        @for (type of propertyTypes; track type) {
-          <mat-option [value]="type">{{ type }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+    <button mat-icon-button class="filter-tune-btn" (click)="onFilterToggle()">
+      <mat-icon>tune</mat-icon>
+    </button>
 
-    <mat-form-field appearance="outline" class="filter-field">
-      <mat-label>{{ 'PROPERTY_LIST.FILTERS.STATUS_LABEL' | translate }}</mat-label>
-      <mat-select
-        [value]="statusFilter() ?? 'all'"
-        (selectionChange)="onStatusFilterChange($event.value === 'all' ? null : $event.value)"
-      >
-        <mat-option value="all">{{ 'COMMON.ALL' | translate }}</mat-option>
-        <mat-option value="active">{{ 'COMMON.STATUS.ACTIVE' | translate }}</mat-option>
-        <mat-option value="inactive">{{ 'COMMON.STATUS.INACTIVE' | translate }}</mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    @if (availableCities().length > 0) {
-      <mat-form-field appearance="outline" class="filter-field">
+    <mat-menu #filterMenu="matMenu" class="filter-menu">
+      <mat-form-field class="filter-field" appearance="outline">
+        <mat-label>{{ 'PROPERTY_LIST.FILTERS.TYPE_LABEL' | translate }}</mat-label>
+        <mat-select
+          [value]="propertyTypeFilter() ?? 'all'"
+          (selectionChange)="onTypeFilterChange($event.value === 'all' ? null : $event.value)"
+        >
+          <mat-option value="all">{{ 'COMMON.ALL' | translate }}</mat-option>
+          @for (type of propertyTypes; track type) {
+            <mat-option [value]="type">{{ type }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="filter-field" appearance="outline" style="margin-top: 8px">
+        <mat-label>{{ 'PROPERTY_LIST.FILTERS.STATUS_LABEL' | translate }}</mat-label>
+        <mat-select
+          [value]="statusFilter() ?? 'all'"
+          (selectionChange)="onStatusFilterChange($event.value === 'all' ? null : $event.value)"
+        >
+          <mat-option value="all">{{ 'COMMON.ALL' | translate }}</mat-option>
+          <mat-option value="active">{{ 'COMMON.STATUS.ACTIVE' | translate }}</mat-option>
+          <mat-option value="inactive">{{ 'COMMON.STATUS.INACTIVE' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="filter-field" appearance="outline" style="margin-top: 8px">
         <mat-label>{{ 'PROPERTY_LIST.FILTERS.CITY_LABEL' | translate }}</mat-label>
         <mat-select
           [value]="cityFilter() ?? 'all'"
@@ -79,29 +83,31 @@
           }
         </mat-select>
       </mat-form-field>
-    }
-
-    @if (hasActiveFilters()) {
-      <button mat-stroked-button (click)="resetFilters()" class="reset-filters-btn">
-        <mat-icon>filter_alt_off</mat-icon>
-        {{ 'COMMON.BUTTONS.RESET' | translate }}
-      </button>
-    }
+      @if (hasActiveFilters()) {
+        <mat-divider></mat-divider>
+        <button mat-stroked-button (click)="resetFilters()" class="reset-filters-btn">
+          <mat-icon>filter_alt_off</mat-icon>
+          {{ 'COMMON.BUTTONS.RESET' | translate }}
+        </button>
+      }
+    </mat-menu>
   </div>
 
   @if (loading()) {
     <app-loading-spinner
       [message]="'PROPERTY_LIST.LOADING' | translate"
-      [diameter]="50"
+      [diameter]="60"
     ></app-loading-spinner>
   }
 
   @if (error()) {
     <mat-card class="error-card">
       <mat-card-content>
-        <mat-icon color="warn">error</mat-icon>
+        <mat-icon color="error">error</mat-icon>
         <p>{{ error() }}</p>
-        <button mat-button (click)="ngOnInit()">{{ 'COMMON.BUTTONS.RETRY' | translate }}</button>
+        <button mat-flat-button (click)="ngOnInit()">
+          {{ 'COMMON.BUTTONS.RETRY' | translate }}
+        </button>
       </mat-card-content>
     </mat-card>
   }
@@ -132,19 +138,78 @@
         @if (hasActiveFilters()) {
           <h2>{{ 'PROPERTY_LIST.EMPTY_STATE.NO_MATCHING' | translate }}</h2>
           <p>{{ 'COMMON.EMPTY_STATE.TRY_ADJUST' | translate }}</p>
-          <button mat-button (click)="resetFilters()">
+          <button mat-flat-button (click)="resetFilters()">
             <mat-icon>filter_alt_off</mat-icon>
             {{ 'COMMON.BUTTONS.RESET' | translate }}
           </button>
         } @else {
           <h2>{{ 'PROPERTY_LIST.EMPTY_STATE.TITLE' | translate }}</h2>
           <p>{{ 'PROPERTY_LIST.EMPTY_STATE.DESCRIPTION' | translate }}</p>
-          <button mat-flat-button color="primary" (click)="addProperty()">
+          <button mat-flat-button color="primary" class="add-property-btn" (click)="addProperty()">
             <mat-icon>add</mat-icon>
-            {{ 'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate }}
+            <span>{{ 'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate }}</span>
           </button>
         }
       </mat-card>
     }
+
+    <div class="insights-banner">
+      <div class="insights-card insights-card-primary">
+        <div class="insights-inner">
+          <div class="insights-content">
+            <h4 class="insights-title">{{ 'PROPERTY_LIST.INSIGHTS.TITLE' | translate }}</h4>
+            <p class="insights-description">
+              {{ 'PROPERTY_LIST.INSIGHTS.DESCRIPTION' | translate }}
+            </p>
+            <div class="insights-action">
+              <button
+                mat-flat-button
+                class="insights-report-btn"
+                type="button"
+                routerLink="/reports"
+              >
+                <mat-icon>insights</mat-icon>
+                <span>{{ 'PROPERTY_LIST.INSIGHTS.VIEW_REPORT' | translate }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <mat-icon class="insights-icon">insights</mat-icon>
+      </div>
+
+      <div class="insights-card insights-card-maintenance">
+        <div class="insights-maintenance-body">
+          <div class="insights-maintenance-header">
+            <span class="insights-warning-icon">
+              <mat-icon>warning</mat-icon>
+            </span>
+            <span class="insights-priority-badge">{{
+              'PROPERTY_LIST.INSIGHTS.PRIORITY' | translate
+            }}</span>
+          </div>
+          <h4 class="insights-maintenance-title">
+            {{ 'PROPERTY_LIST.INSIGHTS.MAINTENANCE_TITLE' | translate }}
+          </h4>
+          <p class="insights-maintenance-count">
+            {{ 'PROPERTY_LIST.INSIGHTS.PENDING_COUNT' | translate }}
+          </p>
+        </div>
+        <div class="insights-maintenance-footer">
+          <button mat-stroked-button class="insights-review-btn" routerLink="/support">
+            {{ 'PROPERTY_LIST.INSIGHTS.REVIEW_TICKETS' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
   }
+
+  <!-- Mobile FAB -->
+  <button
+    class="mobile-fab"
+    type="button"
+    (click)="addProperty()"
+    aria-label="{{ 'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate }}"
+  >
+    <mat-icon>add</mat-icon>
+  </button>
 </div>

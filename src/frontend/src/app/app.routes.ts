@@ -103,7 +103,9 @@ export const routes: Routes = [
     path: 'tenants',
     title: 'Tenants',
     loadComponent: () =>
-      import('./features/tenants/tenant-list/tenant-list').then((m) => m.TenantList),
+      import('./features/tenants/tenants-responsive/tenants-responsive.component').then(
+        (m) => m.TenantsComponent
+      ),
     canActivate: [AuthGuard, permissionGuard(Permission.MANAGE_TENANTS)],
   },
   {

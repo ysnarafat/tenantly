@@ -307,6 +307,28 @@ describe('AuthEffects', () => {
         done();
       });
     });
+
+    it('should clear auth and org data from localStorage and navigate to login on logoutFailure', (done) => {
+      localStorage.setItem('tenantly_token', 'test-token');
+      localStorage.setItem('tenantly_user', JSON.stringify(mockLoginResponse.user));
+      localStorage.setItem('tenantly_expires_at', 'test-expires-at');
+      localStorage.setItem('tenantly_organizations', JSON.stringify([mockOrg1]));
+      localStorage.setItem('tenantly_current_org_id', '100');
+      localStorage.setItem('tenantly_current_org', JSON.stringify(mockOrg1));
+
+      actions$ = of(AuthActions.logoutFailure({ error: { status: 401, message: 'Unauthorized' } }));
+
+      effects.logoutSuccess$.subscribe(() => {
+        expect(localStorage.getItem('tenantly_token')).toBeNull();
+        expect(localStorage.getItem('tenantly_user')).toBeNull();
+        expect(localStorage.getItem('tenantly_expires_at')).toBeNull();
+        expect(localStorage.getItem('tenantly_organizations')).toBeNull();
+        expect(localStorage.getItem('tenantly_current_org_id')).toBeNull();
+        expect(localStorage.getItem('tenantly_current_org')).toBeNull();
+        expect(router.navigate).toHaveBeenCalledWith(['/login']);
+        done();
+      });
+    });
   });
 
   describe('refreshToken$', () => {

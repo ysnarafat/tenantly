@@ -47,9 +47,9 @@
         }
       </mat-select>
       <mat-icon matPrefix>category</mat-icon>
-      <mat-hint *ngIf="allowedUnitTypes.length > 0">
-        Valid types for {{ data.building.building_type }} buildings
-      </mat-hint>
+      @if (allowedUnitTypes.length > 0) {
+      <mat-hint> Valid types for {{ data.building.building_type }} buildings </mat-hint>
+      }
       <mat-error>{{ getErrorMessage('unit_type') }}</mat-error>
     </mat-form-field>
 

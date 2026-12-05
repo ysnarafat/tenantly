@@ -1,182 +1,256 @@
 <mat-card class="property-card">
   <mat-card-header>
-    <mat-icon mat-card-avatar>business</mat-icon>
-    <div class="property-name-block">
-      <strong class="property-name">{{ property.property_name }}</strong>
-      <span class="property-code">{{ property.property_code }}</span>
-    </div>
-    <div class="property-meta">
-      <mat-chip [color]="getPropertyTypeColor(property.property_type)" selected class="type-chip">
-        {{ property.property_type }}
-      </mat-chip>
-      <span class="address-line">
-        <mat-icon class="pin-icon">location_on</mat-icon>
-        {{ property.address }}@if (property.city) {, {{ property.city }}}
-      </span>
-      @if (property.total_buildings && property.total_buildings > 0) {
-      <span class="building-count">{{ property.total_buildings }} Building(s)</span>
-      }
+    <div class="property-header">
+      <div class="property-header-main">
+        <div class="property-avatar">
+          <mat-icon
+            class="material-symbols-outlined"
+            [class.residential]="property.property_type === 'Residential'"
+            [class.commercial]="property.property_type === 'Commercial'"
+            [class.mixed]="property.property_type === 'Mixed'"
+          >
+            @if (property.property_type === 'Residential') {
+            <span>apartment</span>
+            } @else if (property.property_type === 'Commercial') {
+            <span>corporate_fare</span>
+            } @else {
+            <span>domain</span>
+            }
+          </mat-icon>
+        </div>
+
+        <div class="property-identity">
+          <div class="property-name-row">
+            <strong class="property-name">{{ property.property_name }}</strong>
+            <span class="property-code">{{ property.property_code }}</span>
+            <span class="type-chip" [ngClass]="getPropertyTypeClass(property.property_type)">
+              {{ property.property_type }}
+            </span>
+          </div>
+          <span class="address-line">
+            <mat-icon class="pin-icon">location_on</mat-icon>
+            {{ property.address }}{{ property.city ? ', ' + property.city : '' }}
+          </span>
+        </div>
+
+        <div class="property-stats">
+          <div class="occupancy-block">
+            <span
+              class="occupancy-pill"
+              [class.all-occupied]="getPropertyOccupancy(property) === 100"
+            >
+              <mat-icon class="pill-icon">pie_chart</mat-icon>
+              <span>{{ getPropertyOccupancy(property) }}% Occupied</span>
+            </span>
+            <div class="progress-track">
+              <div class="progress-fill" [style.width.%]="getPropertyOccupancy(property)"></div>
+            </div>
+            <span class="occupancy-units">
+              {{ getOccupiedUnits(property) }} of {{ getTotalUnits(property) }} Units
+            </span>
+          </div>
+          <div class="stats-divider"></div>
+          <div class="buildings-stat">
+            <p class="stat-label">Buildings</p>
+            <p class="stat-value">{{ property.total_buildings || 0 }}</p>
+            <p class="stat-sub">{{ property.total_buildings || 0 }} Building(s)</p>
+          </div>
+        </div>
+      </div>
     </div>
   </mat-card-header>
 
   <mat-card-content>
-    <!-- Buildings Section -->
     @if (property.expanded) {
-    <div class="buildings-section">
-      <div class="section-header">
-        <h3>Buildings</h3>
-        <button
-          mat-flat-button
-          color="primary"
-          class="add-building-btn"
-          matTooltip="Add Building"
-          (click)="onAddBuilding()"
-        >
-          <mat-icon>add</mat-icon>
-          Add
-        </button>
-      </div>
-
-      @if (property.buildings === null || property.buildings === undefined) {
-      <div class="loading-buildings">
-        <mat-spinner diameter="30"></mat-spinner>
-        <span>Loading buildings...</span>
-      </div>
-      } @else if (property.buildings.length === 0) {
-      <div class="empty-units">
-        <mat-icon>apartment</mat-icon>
-        <p>No buildings yet. Click the + button above to add your first building.</p>
-      </div>
-      } @else { @for (building of property.buildings; track building.id) {
-      <mat-card class="building-card">
-        <div
-          class="building-header"
-          (click)="onToggleBuilding(building)"
-          (keyup.enter)="onToggleBuilding(building)"
-          (keyup.space)="onToggleBuilding(building)"
-          tabindex="0"
-          role="button"
-        >
-          <mat-icon>apartment</mat-icon>
-          <div class="building-info">
-            <strong>{{ building.building_name }}</strong>
-            <span class="building-code">{{ building.building_code }}</span>
+    <div class="property-content">
+      <div class="buildings-section">
+        <div class="buildings-header">
+          <div class="buildings-title">
+            <mat-icon>corporate_fare</mat-icon>
+            <h4>Buildings in {{ property.property_name }}</h4>
+            <span class="count-chip">{{ property.buildings?.length || 0 }} Total</span>
           </div>
-          <button
-            mat-icon-button
-            matTooltip="Building Details"
-            [routerLink]="['/properties', property.id, 'buildings', building.id]"
-            (click)="$event.stopPropagation()"
-            class="building-info-btn"
-          >
-            <mat-icon>info_outline</mat-icon>
+          <button mat-stroked-button class="add-building-btn" (click)="onAddBuilding()">
+            <mat-icon>add</mat-icon>
+            <span>Add Building</span>
           </button>
-          <button
-            mat-icon-button
-            matTooltip="Edit Building"
-            (click)="onEditBuilding(building, $event)"
-            class="building-edit-btn"
-          >
-            <mat-icon>edit</mat-icon>
-          </button>
-          <mat-icon class="expand-icon">
-            {{ building.expanded ? 'expand_less' : 'expand_more' }}
-          </mat-icon>
         </div>
 
-        <!-- Units Section -->
-        @if (building.expanded) {
-        <div class="units-section">
-          <div class="section-header">
-            <h4>Units</h4>
-            <button
-              mat-flat-button
-              color="accent"
-              matTooltip="Add Unit"
-              class="add-unit-btn"
-              (click)="onAddUnit(building)"
+        @if (property.buildings === null || property.buildings === undefined) {
+        <div class="loading-buildings">
+          <mat-spinner diameter="30"></mat-spinner>
+          <span>Loading buildings...</span>
+        </div>
+        } @else if (property.buildings.length === 0) {
+        <div class="empty-buildings">
+          <mat-icon>apartment</mat-icon>
+          <p>No buildings yet. Click the + button above to add your first building.</p>
+        </div>
+        } @else {
+        <div class="building-list">
+          @for (building of property.buildings; track building.id) {
+          <div class="building-card" [class.expanded]="building.expanded">
+            <div
+              class="building-header"
+              (click)="onToggleBuilding(building)"
+              (keyup.enter)="onToggleBuilding(building)"
+              (keyup.space)="onToggleBuilding(building)"
+              tabindex="0"
+              role="button"
+              [attr.aria-expanded]="building.expanded"
             >
-              <mat-icon>add</mat-icon>
-              Add
-            </button>
-          </div>
-
-          @if (building.units && building.units.length > 0) {
-          <div class="units-grid">
-            @for (unit of building.units; track unit.id) {
-            <div class="unit-item">
-              <mat-icon [class]="'unit-icon ' + unit.unit_type.toLowerCase()">
-                {{ getUnitTypeIcon(unit.unit_type) }}
-              </mat-icon>
-              <div class="unit-details">
-                <strong>{{ unit.unit_number }}</strong>
-                <span class="unit-type">{{ unit.unit_type }}</span>
+              <div class="building-title">
+                <div class="building-avatar">
+                  <mat-icon class="material-symbols-outlined">
+                    {{ getBuildingIcon(building.building_type) }}
+                  </mat-icon>
+                </div>
+                <div class="building-info">
+                  <div class="building-name-row">
+                    <strong>{{ building.building_name }}</strong>
+                    <span class="code-chip">{{ building.building_code }}</span>
+                    <span
+                      class="status-chip"
+                      [class.active]="building.active_status"
+                      [class.inactive]="!building.active_status"
+                    >
+                      {{ building.active_status ? 'Active' : 'Inactive' }}
+                    </span>
+                    <span class="occupancy-pill compact">
+                      <mat-icon class="pill-icon">pie_chart</mat-icon>
+                      <span
+                        >{{ getOccupancyRate(building) }}% Occupied ({{ getOccupiedCount(building)
+                        }}/{{ getUnitCount(building) }} Units)</span
+                      >
+                    </span>
+                  </div>
+                  <p class="building-subtitle">{{ getBuildingTypeDescription(building) }}</p>
+                </div>
               </div>
-              <div class="unit-actions">
-                <span
-                  [matTooltip]="unit.lease_active ? 'Add Payment' : 'No active lease for this unit'"
-                >
-                  <button
-                    mat-icon-button
-                    color="primary"
-                    (click)="onAddPayment(unit, building)"
-                    [disabled]="!unit.lease_active"
-                  >
-                    <mat-icon>payments</mat-icon>
-                  </button>
-                </span>
+
+              <div class="building-actions">
+                <button mat-flat-button class="add-unit-btn" (click)="onAddUnit(building, $event)">
+                  <mat-icon>add</mat-icon>
+                  <span>Add Unit</span>
+                </button>
                 <button
                   mat-icon-button
-                  (click)="onViewUnitDetails(unit, building)"
-                  matTooltip="Unit Details"
+                  matTooltip="Edit Building"
+                  (click)="onEditBuilding(building, $event)"
                 >
-                  <mat-icon>info_outline</mat-icon>
-                </button>
-                <button mat-icon-button (click)="onEditUnit(unit, building)" matTooltip="Edit Unit">
                   <mat-icon>edit</mat-icon>
                 </button>
                 <button
                   mat-icon-button
-                  color="warn"
-                  (click)="onDeleteUnit(unit, building)"
-                  matTooltip="Delete Unit"
+                  class="expand-btn"
+                  (click)="onToggleBuilding(building)"
+                  [attr.aria-label]="building.expanded ? 'Collapse' : 'Expand'"
                 >
-                  <mat-icon>delete</mat-icon>
+                  <mat-icon>{{ building.expanded ? 'expand_less' : 'expand_more' }}</mat-icon>
                 </button>
               </div>
             </div>
+
+            @if (building.expanded) {
+            <div class="units-section">
+              <div class="units-header">
+                <p class="units-title">Units in {{ building.building_name }}</p>
+                <span class="occupancy-text">
+                  Total: <strong>{{ getUnitCount(building) }} Units</strong> • Occupancy:
+                  <strong>{{ getOccupancyRate(building) }}%</strong>
+                </span>
+              </div>
+
+              @if (building.units && building.units.length > 0) {
+              <div class="units-cards">
+                @for (unit of building.units; track unit.id) {
+                <div class="unit-card">
+                  <div class="unit-header">
+                    <div class="unit-avatar">
+                      <mat-icon class="material-symbols-outlined">
+                        {{ getUnitTypeIcon(unit.unit_type) }}
+                      </mat-icon>
+                    </div>
+                    <div class="unit-info">
+                      <div class="unit-name-row">
+                        <span class="unit-number">{{ unit.unit_number }}</span>
+                        <span class="unit-type">{{ unit.unit_type }}</span>
+                      </div>
+                      <span class="occupancy-badge" [class.occupied]="unit.lease_active"
+                        >{{ unit.lease_active ? 'Occupied' : 'Vacant' }}</span
+                      >
+                      <p class="unit-detail">{{ unit.tenant_name }}</p>
+                    </div>
+                  </div>
+                  <div class="unit-tail">
+                    <div class="rent-block">
+                      <span class="rent-label">Monthly Rent</span>
+                      <span class="rent-value">{{ getUnitRent(unit) }}</span>
+                    </div>
+                    <div class="unit-actions">
+                      <button
+                        mat-icon-button
+                        matTooltip="View Details"
+                        (click)="onViewUnitDetails(unit, building, $event)"
+                      >
+                        <mat-icon>info_outline</mat-icon>
+                      </button>
+                      <button
+                        mat-icon-button
+                        matTooltip="Edit Unit"
+                        (click)="onEditUnit(unit, building, $event)"
+                      >
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                      <button
+                        mat-icon-button
+                        color="warn"
+                        matTooltip="Delete Unit"
+                        (click)="onDeleteUnit(unit, building, $event)"
+                      >
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                }
+              </div>
+              } @else {
+              <div class="empty-units">
+                <mat-icon>inbox</mat-icon>
+                <p>No units yet. Click the + button above to add your first unit.</p>
+              </div>
+              }
+            </div>
             }
-          </div>
-          } @else {
-          <div class="empty-units">
-            <mat-icon>inbox</mat-icon>
-            <p>No units yet. Click the + button above to add your first unit.</p>
           </div>
           }
         </div>
         }
-      </mat-card>
-      } }
+      </div>
     </div>
     }
   </mat-card-content>
 
-  <mat-card-actions>
-    <button mat-button (click)="onToggleProperty()">
-      <mat-icon>{{ property.expanded ? 'expand_less' : 'expand_more' }}</mat-icon>
-      {{ property.expanded ? 'Hide' : 'Show' }} Buildings
-    </button>
-    <button mat-button [routerLink]="['/properties', property.id]">
-      <mat-icon>open_in_new</mat-icon>
-      View Details
-    </button>
-    <button mat-button (click)="onEditProperty()">
-      <mat-icon>edit</mat-icon>
-      Edit
-    </button>
-    <button mat-button color="warn" (click)="onDeleteProperty()">
-      <mat-icon>delete</mat-icon>
-      Delete
-    </button>
+  <mat-card-actions class="actions-footer">
+    <div class="actions-left">
+      <button mat-button class="toggle-btn" (click)="onToggleProperty()">
+        <mat-icon>{{ property.expanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+        <span
+          >{{ property.expanded ? 'Hide' : 'Show' }} Buildings ({{ property.buildings?.length || 0
+          }})</span
+        >
+      </button>
+    </div>
+    <div class="actions-right">
+      <button mat-button (click)="onEditProperty()">
+        <mat-icon>edit</mat-icon>
+        <span>Edit Property</span>
+      </button>
+      <button mat-button color="warn" (click)="onDeleteProperty()">
+        <mat-icon>delete</mat-icon>
+        <span>Delete</span>
+      </button>
+    </div>
   </mat-card-actions>
 </mat-card>

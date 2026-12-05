@@ -25,36 +25,44 @@
     </div>
 
     <!-- Uploaded Attachments -->
-    <div class="attachments-list" *ngIf="attachments.length > 0">
-      <div class="attachment-item" *ngFor="let attachment of attachments; let i = index">
-        <div class="attachment-icon">
-          <mat-icon>{{ getIconForAttachmentType(attachment.content_type) }}</mat-icon>
-        </div>
-        <div class="attachment-info">
-          <div class="name">{{ attachment.file_name }}</div>
-          <div class="meta">
-            <span *ngIf="attachment.content_type.startsWith('image/')">{{
-              formatContentType(attachment.content_type)
-            }}</span>
-            <span *ngIf="attachment.content_type === 'application/pdf'">{{
-              formatContentType(attachment.content_type)
-            }}</span>
-            <span>{{ formatFileSize(attachment.file_size) }}</span>
+    @if (attachments.length > 0) {
+      <div class="attachments-list">
+        @for (attachment of attachments; track attachment.id) {
+          <div class="attachment-item">
+            <div class="attachment-icon">
+              <mat-icon>{{ getIconForAttachmentType(attachment.content_type) }}</mat-icon>
+            </div>
+            <div class="attachment-info">
+              <div class="name">{{ attachment.file_name }}</div>
+              <div class="meta">
+                @if (attachment.content_type.startsWith('image/')) {
+                  <span>{{ formatContentType(attachment.content_type) }}</span>
+                }
+                @if (attachment.content_type === 'application/pdf') {
+                  <span>{{ formatContentType(attachment.content_type) }}</span>
+                }
+                <span>{{ formatFileSize(attachment.file_size) }}</span>
+              </div>
+            </div>
+            <button mat-icon-button (click)="removeAttachment(attachment.id)" class="remove-btn">
+              <mat-icon>close</mat-icon>
+            </button>
           </div>
-        </div>
-        <button mat-icon-button (click)="removeAttachment(attachment.id)" class="remove-btn">
-          <mat-icon>close</mat-icon>
-        </button>
-      </div>
+        }
 
-      <!-- Progress Bar when uploading -->
-      <mat-progress-bar *ngIf="isUploading" mode="indeterminate" color="accent"></mat-progress-bar>
-    </div>
+        <!-- Progress Bar when uploading -->
+        @if (isUploading) {
+          <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+        }
+      </div>
+    }
 
     <!-- Error Message -->
-    <div class="error-message" *ngIf="errorMessage">
-      <mat-icon>error</mat-icon>
-      {{ errorMessage }}
-    </div>
+    @if (errorMessage) {
+      <div class="error-message">
+        <mat-icon>error</mat-icon>
+        {{ errorMessage }}
+      </div>
+    }
   </mat-card>
 </div>

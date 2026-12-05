@@ -251,25 +251,93 @@ $hp-nav-height: 56px;
   flex-wrap: wrap;
 }
 
-// ── Hero signature visual: paper ledger entry → clean digital row ─────────────
-.hp-hero-visual {
-  position: relative;
+// ── Hero signature visual: paper ledger ↔ digital ledger ─────────────────────
+.hp-hero-demo {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 18px;
+  width: 100%;
+}
+
+.hp-visual-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(251, 246, 236, 0.1);
+  border: 1px solid rgba(251, 246, 236, 0.24);
+
+  button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: rgba(251, 246, 236, 0.8);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.76rem;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+
+    &.active {
+      background: var(--hp-cream);
+      color: var(--hp-ink);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--hp-marigold);
+      outline-offset: 2px;
+    }
+  }
+
+  .hp-toggle-arrow {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: rgba(251, 246, 236, 0.55);
+  }
+}
+
+.hp-hero-visual {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.hp-hero-view {
+  grid-area: 1 / 1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px) scale(0.98);
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s ease,
+    visibility 0.32s;
+
+  &.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
 }
 
 .hp-ledger-page {
   position: relative;
-  width: min(280px, 100%);
-  padding: 20px 20px 18px 36px;
+  width: min(300px, 100%);
+  padding: 22px 22px 20px 38px;
   background: var(--hp-cream);
   color: var(--hp-ink);
   border-radius: 4px;
   transform: rotate(-4deg);
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
-  animation: hp-settle-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
   .hp-ledger-holes {
     position: absolute;
@@ -291,7 +359,7 @@ $hp-nav-height: 56px;
 
   .hp-ledger-lines {
     position: absolute;
-    inset: 16px 14px 14px 36px;
+    inset: 16px 14px 14px 38px;
     background-image: repeating-linear-gradient(
       to bottom,
       transparent,
@@ -300,77 +368,302 @@ $hp-nav-height: 56px;
     );
     opacity: 0.6;
   }
+}
 
-  .hp-ledger-scribble {
-    position: relative;
-    margin: 18px 0 6px;
-    font-family: 'Caveat', cursive;
-    font-size: 1.35rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--hp-ink);
+.hp-ledger-entries {
+  position: relative;
+  margin-top: 14px;
+}
+
+.hp-ledger-scribble {
+  margin: 0 0 12px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--hp-ink);
+
+  &:nth-child(3) {
+    color: var(--hp-terracotta);
+  }
+
+  &:last-child {
+    margin-bottom: 0;
   }
 }
 
-.hp-flow-arrow {
-  color: var(--hp-marigold);
-  // Drawn pointing down natively rather than rotated with `transform` — a
-  // rotated box keeps its pre-rotation width/height for layout purposes,
-  // so a rotated horizontal arrow would visually overflow the flex column's
-  // reserved space instead of taking up the vertical room it appears to.
-  width: 20px;
-  height: 32px;
-  opacity: 0;
-  animation: hp-fade-in 0.5s ease 0.55s both;
+// Caveat has no Bengali glyphs, so the paper book would lose its handwritten
+// feel in Bangla. Galada is a Bengali script face with the same informal stroke.
+:host-context([lang='bn']) {
+  .hp-ledger-scribble {
+    font-family: 'Galada', 'Caveat', cursive;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+}
 
-  svg {
-    width: 100%;
-    height: 100%;
-    display: block;
+.hp-ledger-card {
+  width: min(320px, 100%);
+  padding: 14px 16px 12px;
+  background: var(--hp-surface);
+  border-radius: 16px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22);
+}
+
+.hp-ledger-head {
+  display: flex;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hp-jute);
+
+  .hp-ledger-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hp-text-soft);
   }
 }
 
 .hp-ledger-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: min(280px, 100%);
-  padding: 13px 18px;
-  background: var(--hp-surface);
-  border-radius: 14px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
-  opacity: 0;
-  animation: hp-rise-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.75s both;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--hp-jute);
+
+  &:nth-child(4) {
+    border-bottom: none;
+  }
 
   .hp-row-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
     color: var(--hp-violet);
     flex-shrink: 0;
+  }
+
+  .hp-row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
   }
 
   .hp-row-label {
     font-family: 'Space Grotesk', sans-serif;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.88rem;
     color: var(--hp-text);
+    white-space: nowrap;
+  }
+
+  .hp-row-sub {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    font-size: 0.68rem;
+    color: var(--hp-text-soft);
+  }
+
+  .hp-row-tenant {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    font-size: 0.7rem;
+    color: var(--hp-text-soft);
+    white-space: nowrap;
   }
 
   .hp-row-method {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: color-mix(in srgb, var(--hp-text-soft) 78%, transparent);
+
+    &::before {
+      content: '·';
+      margin-right: 4px;
+    }
+  }
+
+  .hp-row-end {
     margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .hp-row-amount {
     font-family: 'IBM Plex Mono', monospace;
     font-size: 0.8rem;
-    color: var(--hp-text-soft);
+    font-weight: 600;
+    color: var(--hp-text);
   }
 
   .hp-row-status {
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.6rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: #2e7d32;
-    background: #e8f5e9;
-    padding: 4px 10px;
-    border-radius: 20px;
+    padding: 1px 7px;
+    border-radius: 999px;
+
+    &.is-paid {
+      color: #2e7d32;
+      background: #e8f5e9;
+    }
+
+    &.is-due {
+      color: #9a5b12;
+      background: #fdf1dc;
+    }
+
+    &.is-sent {
+      color: #1565c0;
+      background: #e3f2fd;
+    }
+  }
+}
+
+.hp-row-action {
+  width: calc(100% + 12px);
+  margin: 0 -6px;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  transition: background-color 0.18s ease;
+
+  &:hover {
+    background: color-mix(in srgb, var(--hp-marigold) 14%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hp-marigold);
+    outline-offset: 2px;
+  }
+
+  .hp-remind-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+    color: var(--hp-marigold);
+    flex-shrink: 0;
+  }
+}
+
+.hp-reminder-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #e3f2fd;
+  color: #1565c0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  animation: hp-note-in 0.3s ease both;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@keyframes hp-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hp-ledger-summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hp-jute);
+
+  .hp-summary-label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--hp-text-soft);
+  }
+
+  .hp-summary-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    color: var(--hp-text);
+  }
+
+  .hp-summary-due .hp-summary-value {
+    color: #9a5b12;
+  }
+}
+
+// Each view replays its entrance animation every time it becomes active, so
+// switching the toggle re-tells the story instead of showing a static card.
+.hp-hero-view.is-active {
+  .hp-ledger-page {
+    animation: hp-settle-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .hp-ledger-scribble {
+    animation: hp-write-in 0.4s ease both;
+
+    &:nth-child(1) {
+      animation-delay: 0.35s;
+    }
+
+    &:nth-child(2) {
+      animation-delay: 0.55s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.75s;
+    }
+  }
+
+  .hp-ledger-card {
+    animation: hp-cascade 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .hp-ledger-row {
+    animation: hp-rise-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+    &:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.25s;
+    }
+
+    &:nth-child(4) {
+      animation-delay: 0.35s;
+    }
+  }
+
+  .hp-ledger-summary {
+    animation: hp-rise-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s both;
   }
 }
 
@@ -385,19 +678,32 @@ $hp-nav-height: 56px;
   }
 }
 
-@keyframes hp-fade-in {
+@keyframes hp-write-in {
   from {
+    clip-path: inset(0 100% 0 0);
     opacity: 0;
   }
   to {
+    clip-path: inset(0 0 0 0);
     opacity: 1;
+  }
+}
+
+@keyframes hp-cascade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 @keyframes hp-rise-in {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -603,7 +909,7 @@ $hp-nav-height: 56px;
 .hp-faq {
   max-width: 900px;
   margin: 0 auto;
-  padding: 88px 24px 100px;
+  padding: 88px 24px 48px;
 }
 
 .hp-faq-list {
@@ -675,6 +981,77 @@ $hp-nav-height: 56px;
   font-size: 0.95rem;
   line-height: 1.65;
   color: var(--hp-text-soft);
+}
+
+// ── Testimonials ────────────────────────────────────────────────────────────
+.hp-testimonials {
+  padding: 40px 24px 80px;
+  max-width: 960px;
+  margin: 0 auto;
+
+  h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    color: var(--hp-ink);
+    text-align: center;
+    margin: 0 0 28px;
+  }
+}
+
+.hp-testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.hp-testimonial-card {
+  padding: 24px;
+  border: 1px solid var(--hp-jute);
+  border-radius: 12px;
+  background: var(--hp-paper);
+
+  mat-icon {
+    color: var(--hp-marigold);
+    margin-bottom: 8px;
+  }
+}
+
+.hp-testimonial-text {
+  margin: 0 0 18px;
+  font-size: 0.97rem;
+  line-height: 1.6;
+  color: var(--hp-text-soft);
+}
+
+.hp-testimonial-author {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hp-testimonial-name {
+  font-weight: 600;
+  color: var(--hp-ink);
+}
+
+.hp-testimonial-property {
+  font-size: 0.82rem;
+  color: var(--hp-text-soft);
+}
+
+// ── Demo credentials ────────────────────────────────────────────────────────
+.hp-demo-creds {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin: 0 auto 28px;
+  padding: 12px 20px;
+  border: 1px dashed rgba(251, 246, 236, 0.4);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: rgba(251, 246, 236, 0.85);
 }
 
 // ── Final CTA ───────────────────────────────────────────────────────────────
@@ -767,7 +1144,7 @@ $hp-nav-height: 56px;
     justify-content: center;
   }
 
-  .hp-hero-visual {
+  .hp-hero-demo {
     margin-top: 24px;
   }
 }
@@ -783,12 +1160,14 @@ $hp-nav-height: 56px;
 
   .hp-features,
   .hp-faq,
-  .hp-pricing {
+  .hp-pricing,
+  .hp-testimonials {
     padding-left: 16px;
     padding-right: 16px;
   }
 
-  .hp-features-grid {
+  .hp-features-grid,
+  .hp-testimonials-grid {
     grid-template-columns: 1fr;
   }
 
@@ -822,13 +1201,22 @@ $hp-nav-height: 56px;
 
 // ── Reduced motion ────────────────────────────────────────────────────────────
 @media (prefers-reduced-motion: reduce) {
-  .hp-ledger-page,
-  .hp-flow-arrow,
-  .hp-ledger-row {
-    animation: none;
-    opacity: 1;
+  .hp-hero-view {
+    transition: none;
   }
 
+  .hp-hero-view .hp-ledger-page,
+  .hp-hero-view .hp-ledger-scribble,
+  .hp-hero-view .hp-ledger-card,
+  .hp-hero-view .hp-ledger-row,
+  .hp-hero-view .hp-ledger-summary,
+  .hp-hero-view .hp-reminder-note {
+    animation: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+
+  .hp-row-action,
   .hp-feature-card,
   .hp-cta-primary,
   .hp-cta-secondary,

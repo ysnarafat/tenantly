@@ -28,9 +28,9 @@ $nav-transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 
 // ── Sidenav ───────────────────────────────────────────────────────────────────
 .sidenav {
-  width: $nav-expanded-width;
-  background-color: var(--sidenav-bg) !important;
-  border-right: 1px solid var(--nav-border-color) !important;
+  width: 240px;
+  background-color: var(--md-surface-container-low) !important;
+  border-right: 1px solid var(--md-outline-variant) !important;
   transition:
     width $nav-transition,
     background-color 0.25s !important;
@@ -63,7 +63,7 @@ $nav-transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   @media (max-width: 768px) {
-    width: 280px !important;
+    width: 240px !important;
   }
 }
 
@@ -71,9 +71,10 @@ $nav-transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 .app-toolbar {
   position: relative;
   z-index: 2;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-  background-color: var(--bg-surface) !important;
-  color: var(--text-primary) !important;
+  height: 64px;
+  background-color: var(--md-surface-container-lowest) !important;
+  border-bottom: 1px solid var(--md-outline-variant) !important;
+  color: var(--md-on-surface) !important;
   padding: 0 24px;
 }
 
@@ -360,16 +361,16 @@ mat-nav-list {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 18px 12px 4px;
+  padding: 12px 16px 4px;
   overflow: hidden;
 }
 
 .nav-section-label {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1.2px;
-  color: var(--nav-section-label-color);
+  letter-spacing: 0.05em;
+  color: var(--md-on-surface-variant);
   white-space: nowrap;
   flex-shrink: 0;
   transition: color 0.25s;
@@ -378,7 +379,7 @@ mat-nav-list {
 .nav-section-line {
   flex: 1;
   height: 1px;
-  background: var(--nav-section-line-color);
+  background: var(--md-outline-variant);
   transition: background 0.25s;
 }
 
@@ -387,15 +388,15 @@ mat-nav-list {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   height: 44px;
-  padding: 0 12px;
+  padding: 0 16px;
   margin: 1px 8px;
-  border-radius: 8px;
+  border-radius: 9999px;
   text-decoration: none;
-  color: var(--nav-item-color);
+  color: var(--md-on-surface-variant);
   font-size: 0.875rem;
-  font-weight: 400;
+  font-weight: 500;
   cursor: pointer;
   transition:
     background $nav-transition,
@@ -409,7 +410,7 @@ mat-nav-list {
     width: 20px;
     height: 20px;
     line-height: 20px;
-    color: var(--nav-icon-color);
+    color: var(--md-on-surface-variant);
     flex-shrink: 0;
     transition: color $nav-transition;
   }
@@ -422,46 +423,41 @@ mat-nav-list {
   }
 
   &:hover:not(.nav-active) {
-    background: var(--nav-hover-bg);
-    color: var(--nav-item-color);
-    filter: brightness(1.15);
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+    filter: brightness(1.05);
 
     .nav-icon {
-      filter: brightness(1.15);
+      filter: brightness(1.05);
     }
   }
 
   &.nav-active {
-    background: var(--nav-active-bg);
-    color: var(--nav-active-color);
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 9999px;
 
     .nav-icon {
-      color: var(--nav-active-color);
+      color: var(--md-on-primary-container);
     }
 
     &::after {
-      content: '';
-      position: absolute;
-      right: 6px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 3px;
-      height: 20px;
-      background: var(--nav-active-color);
-      border-radius: 2px;
+      display: none;
     }
   }
 }
 
 // ── Main content ──────────────────────────────────────────────────────────────
 .main-content {
-  padding: 20px;
+  padding: 24px;
   overflow-y: auto;
   overflow-x: hidden;
-  background-color: var(--bg-primary);
+  background-color: var(--md-background);
   transition: background-color 0.25s;
+  max-width: 80rem;
+  margin: 0 auto;
+  width: 100%;
 
   @media (max-width: 768px) {
     padding: 16px;
@@ -520,4 +516,22 @@ mat-nav-list {
 
 .mat-drawer-backdrop.mat-drawer-shown {
   background-color: rgba(0, 0, 0, 0.55);
+}
+
+// ── Brand icon in toolbar ─────────────────────────────────────────────────────
+.app-toolbar .app-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--md-primary);
+}
+
+.app-toolbar .app-title-icon {
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
 }

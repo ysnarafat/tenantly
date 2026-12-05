@@ -149,7 +149,7 @@ describe('AuthReducer', () => {
   });
 
   describe('logout actions', () => {
-    it('should set loading to true on logout', () => {
+    it('should set loading to true and preserve token on logout', () => {
       const authenticatedState: AuthState = {
         ...initialState,
         user: mockUser,
@@ -161,6 +161,8 @@ describe('AuthReducer', () => {
 
       expect(state.loading).toBe(true);
       expect(state.error).toBe(null);
+      expect(state.token).toBe('test-token');
+      expect(state.isAuthenticated).toBe(true);
     });
 
     it('should reset to initial state on logoutSuccess', () => {
@@ -185,13 +187,27 @@ describe('AuthReducer', () => {
       expect(state.currentOrganizationId).toBeNull();
     });
 
-    it('should set error on logoutFailure', () => {
+    it('should clear auth state and set error on logoutFailure', () => {
+      const authenticatedState: AuthState = {
+        ...initialState,
+        user: mockUser,
+        token: 'test-token',
+        isAuthenticated: true,
+        userOrganizations: [mockOrg1],
+        currentOrganizationId: 100,
+      };
       const error = { message: 'Logout failed' };
       const action = AuthActions.logoutFailure({ error });
-      const state = authReducer(initialState, action);
+      const state = authReducer(authenticatedState, action);
 
+      expect(state.user).toBe(null);
+      expect(state.token).toBe(null);
+      expect(state.expiresAt).toBe(null);
+      expect(state.isAuthenticated).toBe(false);
       expect(state.loading).toBe(false);
       expect(state.error).toBe(error);
+      expect(state.userOrganizations).toEqual([]);
+      expect(state.currentOrganizationId).toBeNull();
     });
   });
 
