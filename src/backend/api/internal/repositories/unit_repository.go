@@ -6,17 +6,18 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/jmoiron/sqlx"
 	"github.com/ysnarafat/tenantly/internal/models"
 	"github.com/ysnarafat/tenantly/internal/models/columns"
 )
 
 // UnitRepository implements the UnitRepositoryInterface
 type UnitRepository struct {
-	db *sql.DB
+	db *sqlx.DB
 }
 
 // NewUnitRepository creates a new UnitRepository
-func NewUnitRepository(db *sql.DB) *UnitRepository {
+func NewUnitRepository(db *sqlx.DB) *UnitRepository {
 	return &UnitRepository{db: db}
 }
 
@@ -24,27 +25,26 @@ func NewUnitRepository(db *sql.DB) *UnitRepository {
 func (r *UnitRepository) Create(req *models.CreateUnitRequest, organizationID int) (*models.Unit, error) {
 	query := fmt.Sprintf(`
 		INSERT INTO %s (
-			%s, %s, %s, %s, 
-			%s, %s, %s, %s, %s, %s, %s
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, true)
+			%s, %s, %s, %s,
+			%s, %s, %s, %s, %s, %s
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true)
 		RETURNING %s, %s, %s`,
 		columns.UnitTable,
 		columns.UnitBuildingID, columns.UnitPropertyID, columns.UnitNumber, columns.UnitName,
-		columns.UnitFloor, columns.UnitSection, columns.UnitType, columns.UnitMonthlyRent, columns.UnitMetadata, columns.UnitOrganizationID, columns.UnitActive,
+		columns.UnitFloor, columns.UnitSection, columns.UnitType, columns.UnitMetadata, columns.UnitOrganizationID, columns.UnitActive,
 		columns.UnitID, columns.UnitCreatedAt, columns.UnitUpdatedAt)
 
 	unit := &models.Unit{
 		BuildingID:     req.BuildingID,
-		PropertyID:      req.PropertyID,
-		UnitNumber:      req.UnitNumber,
-		UnitName:        req.UnitName,
-		Floor:           req.Floor,
-		Section:         req.Section,
-		UnitType:        req.UnitType,
-		MonthlyRent:     req.MonthlyRent,
-		Metadata:        req.Metadata,
-		OrganizationID:  organizationID,
-		Active:          true,
+		PropertyID:     req.PropertyID,
+		UnitNumber:     req.UnitNumber,
+		UnitName:       req.UnitName,
+		Floor:          req.Floor,
+		Section:        req.Section,
+		UnitType:       req.UnitType,
+		Metadata:       req.Metadata,
+		OrganizationID: organizationID,
+		Active:         true,
 	}
 
 	err := r.db.QueryRow(
@@ -56,7 +56,6 @@ func (r *UnitRepository) Create(req *models.CreateUnitRequest, organizationID in
 		unit.Floor,
 		unit.Section,
 		unit.UnitType,
-		unit.MonthlyRent,
 		unit.Metadata,
 		unit.OrganizationID,
 	).Scan(&unit.ID, &unit.CreatedAt, &unit.UpdatedAt)
@@ -66,6 +65,56 @@ func (r *UnitRepository) Create(req *models.CreateUnitRequest, organizationID in
 	}
 
 	return unit, nil
+}
+
+// BulkCreate creates multiple units in a single building within one transaction.
+// All-or-nothing: the first insert error rolls back the entire batch.
+func (r *UnitRepository) BulkCreate(units []*models.Unit) error {
+	if len(units) == 0 {
+		return nil
+	}
+
+	tx, err := r.db.Begin()
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	query := fmt.Sprintf(`
+		INSERT INTO %s (
+			%s, %s, %s, %s,
+			%s, %s, %s, %s, %s, %s
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true)
+		RETURNING %s, %s, %s`,
+		columns.UnitTable,
+		columns.UnitBuildingID, columns.UnitPropertyID, columns.UnitNumber, columns.UnitName,
+		columns.UnitFloor, columns.UnitSection, columns.UnitType, columns.UnitMetadata, columns.UnitOrganizationID, columns.UnitActive,
+		columns.UnitID, columns.UnitCreatedAt, columns.UnitUpdatedAt)
+
+	for _, unit := range units {
+		err := tx.QueryRow(
+			query,
+			unit.BuildingID,
+			unit.PropertyID,
+			unit.UnitNumber,
+			unit.UnitName,
+			unit.Floor,
+			unit.Section,
+			unit.UnitType,
+			unit.Metadata,
+			unit.OrganizationID,
+		).Scan(&unit.ID, &unit.CreatedAt, &unit.UpdatedAt)
+
+		if err != nil {
+			return fmt.Errorf("failed to create unit %s: %w", unit.UnitNumber, err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("failed to commit transaction: %w", err)
+	}
+
+	return nil
 }
 
 // GetByID retrieves a unit by ID
@@ -89,7 +138,6 @@ func (r *UnitRepository) GetByID(id int) (*models.Unit, error) {
 		&unit.Floor,
 		&unit.Section,
 		&unit.UnitType,
-		&unit.MonthlyRent,
 		&unit.Metadata,
 		&unit.Active,
 		&unit.CreatedAt,
@@ -109,8 +157,8 @@ func (r *UnitRepository) GetByID(id int) (*models.Unit, error) {
 // GetByIDWithDetails retrieves a unit by ID with property and building details
 func (r *UnitRepository) GetByIDWithDetails(id int) (*models.UnitWithDetails, error) {
 	query := `
-		SELECT u.id, u.building_id, u.property_id, u.unit_number, u.unit_name, 
-			   u.floor, u.section, u.unit_type, u.monthly_rent, u.metadata, u.active, 
+		SELECT u.id, u.building_id, u.property_id, u.unit_number, u.unit_name,
+			   u.floor, u.section, u.unit_type, u.metadata, u.active,
 			   u.created_at, u.updated_at,
 			   p.property_name as property_name,
 			   b.building_name, b.building_code,
@@ -119,7 +167,7 @@ func (r *UnitRepository) GetByIDWithDetails(id int) (*models.UnitWithDetails, er
 		FROM units u
 		JOIN properties p ON u.property_id = p.id
 		JOIN buildings b ON u.building_id = b.id
-		LEFT JOIN leases l ON u.id = l.unit_id AND l.active = true
+		LEFT JOIN leases l ON u.id = l.unit_id AND l.active = true AND l.end_date >= CURRENT_DATE
 		LEFT JOIN tenants t ON l.tenant_id = t.id
 		WHERE u.id = $1 AND u.active = true`
 
@@ -133,7 +181,6 @@ func (r *UnitRepository) GetByIDWithDetails(id int) (*models.UnitWithDetails, er
 		&unit.Floor,
 		&unit.Section,
 		&unit.UnitType,
-		&unit.MonthlyRent,
 		&unit.Metadata,
 		&unit.Active,
 		&unit.CreatedAt,
@@ -182,11 +229,6 @@ func (r *UnitRepository) Update(id int, req *models.UpdateUnitRequest) (*models.
 		args = append(args, *req.UnitType)
 		argIdx++
 	}
-	if req.MonthlyRent != nil {
-		query += fmt.Sprintf(", monthly_rent = $%d", argIdx)
-		args = append(args, *req.MonthlyRent)
-		argIdx++
-	}
 	if req.Metadata != nil {
 		metadataJSON, err := json.Marshal(req.Metadata)
 		if err != nil {
@@ -202,7 +244,7 @@ func (r *UnitRepository) Update(id int, req *models.UpdateUnitRequest) (*models.
 		argIdx++
 	}
 
-	query += fmt.Sprintf(" WHERE id = $%d RETURNING id, building_id, property_id, unit_number, unit_name, floor, section, unit_type, monthly_rent, metadata, active, created_at, updated_at", argIdx)
+	query += fmt.Sprintf(" WHERE id = $%d RETURNING id, building_id, property_id, unit_number, unit_name, floor, section, unit_type, metadata, active, created_at, updated_at", argIdx)
 	args = append(args, id)
 
 	unit := &models.Unit{}
@@ -215,7 +257,6 @@ func (r *UnitRepository) Update(id int, req *models.UpdateUnitRequest) (*models.
 		&unit.Floor,
 		&unit.Section,
 		&unit.UnitType,
-		&unit.MonthlyRent,
 		&unit.Metadata,
 		&unit.Active,
 		&unit.CreatedAt,
@@ -274,8 +315,8 @@ func (r *UnitRepository) CheckUnitNumberExists(buildingID int, unitNumber string
 func (r *UnitRepository) HasActiveLeases(unitID int) (bool, error) {
 	query := `
 		SELECT EXISTS(
-			SELECT 1 FROM leases 
-			WHERE unit_id = $1 AND status = 'Active'
+			SELECT 1 FROM leases
+			WHERE unit_id = $1 AND active = true
 		)`
 
 	var exists bool
@@ -306,7 +347,7 @@ func (r *UnitRepository) GetByBuildingWithDetails(buildingID int, limit, offset,
 	// Get units
 	query := fmt.Sprintf(`
 		SELECT u.id, u.building_id, u.property_id, u.unit_number, u.unit_name,
-			   u.floor, u.section, u.unit_type, u.monthly_rent, u.metadata, u.active,
+			   u.floor, u.section, u.unit_type, u.metadata, u.active,
 			   u.created_at, u.updated_at,
 			   p.property_name as property_name,
 			   b.building_name, b.building_code,
@@ -315,7 +356,7 @@ func (r *UnitRepository) GetByBuildingWithDetails(buildingID int, limit, offset,
 		FROM units u
 		JOIN properties p ON u.property_id = p.id
 		JOIN buildings b ON u.building_id = b.id
-		LEFT JOIN leases l ON u.id = l.unit_id AND l.active = true
+		LEFT JOIN leases l ON u.id = l.unit_id AND l.active = true AND l.end_date >= CURRENT_DATE
 		LEFT JOIN tenants t ON l.tenant_id = t.id
 		WHERE u.building_id = $1 AND u.active = true%s
 		ORDER BY u.floor, u.unit_number
@@ -325,9 +366,11 @@ func (r *UnitRepository) GetByBuildingWithDetails(buildingID int, limit, offset,
 	if err != nil {
 		return nil, 0, fmt.Errorf("failed to get units: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
-	var units []*models.UnitWithDetails
+	// make(..., 0) rather than a nil-defaulted var — a nil slice serializes to
+	// JSON null (not []), which crashes frontend code that assumes an array.
+	units := make([]*models.UnitWithDetails, 0)
 	for rows.Next() {
 		unit := &models.UnitWithDetails{}
 		err := rows.Scan(
@@ -339,7 +382,6 @@ func (r *UnitRepository) GetByBuildingWithDetails(buildingID int, limit, offset,
 			&unit.Floor,
 			&unit.Section,
 			&unit.UnitType,
-			&unit.MonthlyRent,
 			&unit.Metadata,
 			&unit.Active,
 			&unit.CreatedAt,
@@ -372,7 +414,7 @@ func (r *UnitRepository) GetByPropertyWithDetails(propertyID int, limit, offset,
 	// Get units
 	query := `
 		SELECT u.id, u.building_id, u.property_id, u.unit_number, u.unit_name,
-			   u.floor, u.section, u.unit_type, u.monthly_rent, u.metadata, u.active,
+			   u.floor, u.section, u.unit_type, u.metadata, u.active,
 			   u.created_at, u.updated_at,
 			   p.property_name as property_name,
 			   b.building_name, b.building_code,
@@ -381,7 +423,7 @@ func (r *UnitRepository) GetByPropertyWithDetails(propertyID int, limit, offset,
 		FROM units u
 		JOIN properties p ON u.property_id = p.id
 		JOIN buildings b ON u.building_id = b.id
-		LEFT JOIN leases l ON u.id = l.unit_id AND l.active = true
+		LEFT JOIN leases l ON u.id = l.unit_id AND l.active = true AND l.end_date >= CURRENT_DATE
 		LEFT JOIN tenants t ON l.tenant_id = t.id
 		WHERE u.property_id = $1 AND u.active = true AND p.organization_id = $2
 		ORDER BY b.building_name, u.floor, u.unit_number
@@ -391,9 +433,11 @@ func (r *UnitRepository) GetByPropertyWithDetails(propertyID int, limit, offset,
 	if err != nil {
 		return nil, 0, fmt.Errorf("failed to get units: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
-	var units []*models.UnitWithDetails
+	// make(..., 0) rather than a nil-defaulted var — a nil slice serializes to
+	// JSON null (not []), which crashes frontend code that assumes an array.
+	units := make([]*models.UnitWithDetails, 0)
 	for rows.Next() {
 		unit := &models.UnitWithDetails{}
 		err := rows.Scan(
@@ -405,7 +449,6 @@ func (r *UnitRepository) GetByPropertyWithDetails(propertyID int, limit, offset,
 			&unit.Floor,
 			&unit.Section,
 			&unit.UnitType,
-			&unit.MonthlyRent,
 			&unit.Metadata,
 			&unit.Active,
 			&unit.CreatedAt,
@@ -463,7 +506,7 @@ func (r *UnitRepository) GetBuildingUnitTypeDistribution(buildingID int) (interf
 	if err != nil {
 		return nil, fmt.Errorf("failed to get unit type distribution: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	distribution := make(map[string]int)
 	for rows.Next() {
@@ -482,7 +525,7 @@ func (r *UnitRepository) GetBuildingUnitTypeDistribution(buildingID int) (interf
 func (r *UnitRepository) GetByOrganizationID(orgID int) ([]*models.Unit, error) {
 	query := `
 		SELECT id, property_id, building_id, unit_number, unit_name, floor, section,
-		       unit_type, monthly_rent, metadata, active, created_at, updated_at
+		       unit_type, metadata, active, created_at, updated_at
 		FROM units
 		WHERE organization_id = $1 AND active = true
 		ORDER BY created_at DESC`
@@ -491,7 +534,7 @@ func (r *UnitRepository) GetByOrganizationID(orgID int) ([]*models.Unit, error) 
 	if err != nil {
 		return nil, fmt.Errorf("failed to get units by organization: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	var units []*models.Unit
 	for rows.Next() {
@@ -506,7 +549,6 @@ func (r *UnitRepository) GetByOrganizationID(orgID int) ([]*models.Unit, error) 
 			&unit.Floor,
 			&unit.Section,
 			&unit.UnitType,
-			&unit.MonthlyRent,
 			&metadataStr,
 			&unit.Active,
 			&unit.CreatedAt,

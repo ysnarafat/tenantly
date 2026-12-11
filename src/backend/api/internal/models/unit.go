@@ -41,44 +41,62 @@ func (m *UnitMetadata) Scan(value interface{}) error {
 
 // Unit represents a rentable space (shop, apartment, office, etc.)
 type Unit struct {
-	ID          int          `json:"id" db:"id"`
+	ID             int          `json:"id" db:"id"`
 	BuildingID     int          `json:"building_id" db:"building_id"`
 	PropertyID     int          `json:"property_id" db:"property_id"` // Denormalized for performance
 	OrganizationID int          `json:"organization_id" db:"organization_id"`
 	UnitNumber     string       `json:"unit_number" db:"unit_number"`
-	UnitName    string       `json:"unit_name" db:"unit_name"`
-	Floor       int          `json:"floor" db:"floor"`
-	Section     string       `json:"section" db:"section"`
-	UnitType    UnitType     `json:"unit_type" db:"unit_type"`
-	MonthlyRent float64      `json:"monthly_rent" db:"monthly_rent"`
-	Metadata    UnitMetadata `json:"metadata" db:"metadata"`
-	Active      bool         `json:"active" db:"active"`
-	CreatedAt   time.Time    `json:"created_at" db:"created_at"`
-	UpdatedAt   time.Time    `json:"updated_at" db:"updated_at"`
+	UnitName       string       `json:"unit_name" db:"unit_name"`
+	Floor          int          `json:"floor" db:"floor"`
+	Section        string       `json:"section" db:"section"`
+	UnitType       UnitType     `json:"unit_type" db:"unit_type"`
+	Metadata       UnitMetadata `json:"metadata" db:"metadata"`
+	Active         bool         `json:"active" db:"active"`
+	CreatedAt      time.Time    `json:"created_at" db:"created_at"`
+	UpdatedAt      time.Time    `json:"updated_at" db:"updated_at"`
 }
 
 // CreateUnitRequest represents the request to create a unit
 type CreateUnitRequest struct {
-	BuildingID  int          `json:"building_id" binding:"required"`
-	PropertyID  int          `json:"property_id" binding:"required"`
-	UnitNumber  string       `json:"unit_number" binding:"required,max=50"`
-	UnitName    string       `json:"unit_name" binding:"omitempty,max=100"`
-	Floor       int          `json:"floor" binding:"omitempty"`
-	Section     string       `json:"section" binding:"omitempty,max=50"`
-	UnitType    UnitType     `json:"unit_type" binding:"required,oneof=Shop Apartment Office Parking Storage Other"`
-	MonthlyRent float64      `json:"monthly_rent" binding:"required,gt=0"`
-	Metadata    UnitMetadata `json:"metadata" binding:"omitempty"`
+	BuildingID int          `json:"building_id" binding:"required"`
+	PropertyID int          `json:"property_id" binding:"required"`
+	UnitNumber string       `json:"unit_number" binding:"required,max=50"`
+	UnitName   string       `json:"unit_name" binding:"omitempty,max=100"`
+	Floor      int          `json:"floor" binding:"omitempty"`
+	Section    string       `json:"section" binding:"omitempty,max=50"`
+	UnitType   UnitType     `json:"unit_type" binding:"required,oneof=Shop Apartment Office Parking Storage Other"`
+	Metadata   UnitMetadata `json:"metadata" binding:"omitempty"`
+}
+
+// BulkCreateUnitItem represents a single unit within a bulk-create request.
+// BuildingID/PropertyID are omitted here — they're hoisted to the wrapper
+// request (BuildingID from the URL path, PropertyID derived server-side from
+// the building record), never trusted from the client per-item.
+type BulkCreateUnitItem struct {
+	UnitNumber string       `json:"unit_number" binding:"required,max=50"`
+	UnitName   string       `json:"unit_name" binding:"omitempty,max=100"`
+	Floor      int          `json:"floor" binding:"omitempty"`
+	Section    string       `json:"section" binding:"omitempty,max=50"`
+	UnitType   UnitType     `json:"unit_type" binding:"required,oneof=Shop Apartment Office Parking Storage Other"`
+	Metadata   UnitMetadata `json:"metadata" binding:"omitempty"`
+}
+
+// BulkCreateUnitsRequest represents the request to create multiple units under a single building
+type BulkCreateUnitsRequest struct {
+	BuildingID     int                  `json:"-"`
+	PropertyID     int                  `json:"-"`
+	OrganizationID int                  `json:"-"`
+	Units          []BulkCreateUnitItem `json:"units" binding:"required,min=1,dive"`
 }
 
 // UpdateUnitRequest represents the request to update a unit
 type UpdateUnitRequest struct {
-	UnitName    *string       `json:"unit_name" binding:"omitempty,max=100"`
-	Floor       *int          `json:"floor" binding:"omitempty"`
-	Section     *string       `json:"section" binding:"omitempty,max=50"`
-	UnitType    *UnitType     `json:"unit_type" binding:"omitempty,oneof=Shop Apartment Office Parking Storage Other"`
-	MonthlyRent *float64      `json:"monthly_rent" binding:"omitempty,gt=0"`
-	Metadata    *UnitMetadata `json:"metadata" binding:"omitempty"`
-	Active      *bool         `json:"active"`
+	UnitName *string       `json:"unit_name" binding:"omitempty,max=100"`
+	Floor    *int          `json:"floor" binding:"omitempty"`
+	Section  *string       `json:"section" binding:"omitempty,max=50"`
+	UnitType *UnitType     `json:"unit_type" binding:"omitempty,oneof=Shop Apartment Office Parking Storage Other"`
+	Metadata *UnitMetadata `json:"metadata" binding:"omitempty"`
+	Active   *bool         `json:"active"`
 }
 
 // UnitWithDetails includes unit with property and building information

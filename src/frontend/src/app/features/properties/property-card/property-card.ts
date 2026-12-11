@@ -1,12 +1,13 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Property, Building, Unit, UnitType } from '../../../core/models';
+import { Property, Building, Unit, UnitType, UnitWithDetails } from '../../../core/models';
 
 export interface DisplayedProperty extends Property {
   expanded: boolean;
@@ -15,7 +16,7 @@ export interface DisplayedProperty extends Property {
 
 export interface BuildingWithUnits extends Building {
   expanded: boolean;
-  units?: Unit[];
+  units?: UnitWithDetails[];
 }
 
 @Component({
@@ -23,6 +24,7 @@ export interface BuildingWithUnits extends Building {
   standalone: true,
   imports: [
     CommonModule,
+    RouterModule,
     MatCardModule,
     MatIconModule,
     MatButtonModule,
@@ -40,17 +42,30 @@ export class PropertyCardComponent {
   @Output() editProperty = new EventEmitter<DisplayedProperty>();
   @Output() deleteProperty = new EventEmitter<DisplayedProperty>();
   @Output() addBuilding = new EventEmitter<DisplayedProperty>();
+  @Output() editBuilding = new EventEmitter<{
+    building: BuildingWithUnits;
+    property: DisplayedProperty;
+  }>();
   @Output() toggleBuilding = new EventEmitter<BuildingWithUnits>();
   @Output() addUnit = new EventEmitter<{
     building: BuildingWithUnits;
     property: DisplayedProperty;
   }>();
   @Output() editUnit = new EventEmitter<{
-    unit: Unit;
+    unit: UnitWithDetails;
     building: BuildingWithUnits;
     property: DisplayedProperty;
   }>();
-  @Output() deleteUnit = new EventEmitter<{ unit: Unit; building: BuildingWithUnits }>();
+  @Output() deleteUnit = new EventEmitter<{ unit: UnitWithDetails; building: BuildingWithUnits }>();
+  @Output() addPayment = new EventEmitter<{
+    unit: UnitWithDetails;
+    building: BuildingWithUnits;
+    property: DisplayedProperty;
+  }>();
+  @Output() viewUnitDetails = new EventEmitter<{
+    unit: UnitWithDetails;
+    building: BuildingWithUnits;
+  }>();
 
   onToggleProperty() {
     this.toggleProperty.emit(this.property);
@@ -68,6 +83,11 @@ export class PropertyCardComponent {
     this.addBuilding.emit(this.property);
   }
 
+  onEditBuilding(building: BuildingWithUnits, event: Event) {
+    event.stopPropagation();
+    this.editBuilding.emit({ building, property: this.property });
+  }
+
   onToggleBuilding(building: BuildingWithUnits) {
     this.toggleBuilding.emit(building);
   }
@@ -76,12 +96,20 @@ export class PropertyCardComponent {
     this.addUnit.emit({ building, property: this.property });
   }
 
-  onEditUnit(unit: Unit, building: BuildingWithUnits) {
+  onEditUnit(unit: UnitWithDetails, building: BuildingWithUnits) {
     this.editUnit.emit({ unit, building, property: this.property });
   }
 
-  onDeleteUnit(unit: Unit, building: BuildingWithUnits) {
+  onDeleteUnit(unit: UnitWithDetails, building: BuildingWithUnits) {
     this.deleteUnit.emit({ unit, building });
+  }
+
+  onAddPayment(unit: UnitWithDetails, building: BuildingWithUnits) {
+    this.addPayment.emit({ unit, building, property: this.property });
+  }
+
+  onViewUnitDetails(unit: UnitWithDetails, building: BuildingWithUnits) {
+    this.viewUnitDetails.emit({ unit, building });
   }
 
   getPropertyTypeColor(type: string): string {

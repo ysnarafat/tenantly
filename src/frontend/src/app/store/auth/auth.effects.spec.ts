@@ -6,6 +6,7 @@ import { Action } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { AuthEffects } from './auth.effects';
 import * as AuthActions from './auth.actions';
+import { environment } from '../../../environments/environment';
 
 describe('AuthEffects', () => {
   let effects: AuthEffects;
@@ -26,7 +27,16 @@ describe('AuthEffects', () => {
   const mockOrg1 = {
     id: 10,
     organization_id: 100,
-    organization: { id: 100, name: 'Acme Corp', created_at: '', updated_at: '' },
+    organization: {
+      id: 100,
+      name: 'Acme Corp',
+      slug: 'acme-corp',
+      subscriptionTier: 'basic' as const,
+      maxUsers: 50,
+      active: true,
+      created_at: '',
+      updated_at: '',
+    },
     role: 'Admin',
     created_at: '',
     updated_at: '',
@@ -35,7 +45,16 @@ describe('AuthEffects', () => {
   const mockOrg2 = {
     id: 11,
     organization_id: 101,
-    organization: { id: 101, name: 'Beta Ltd', created_at: '', updated_at: '' },
+    organization: {
+      id: 101,
+      name: 'Beta Ltd',
+      slug: 'beta-ltd',
+      subscriptionTier: 'professional' as const,
+      maxUsers: 100,
+      active: true,
+      created_at: '',
+      updated_at: '',
+    },
     role: 'PropertyManager',
     created_at: '',
     updated_at: '',
@@ -43,7 +62,6 @@ describe('AuthEffects', () => {
 
   const mockLoginResponse = {
     token: 'test-token',
-    refresh_token: 'test-refresh-token',
     user: mockUser,
     expires_at: '2023-12-31T23:59:59Z',
   };
@@ -74,28 +92,26 @@ describe('AuthEffects', () => {
   });
 
   describe('login$', () => {
-    it('should return loginSuccess action on successful demo login', (done) => {
-      spyOn<AuthEffects>(effects, 'isDemoMode' as unknown as keyof AuthEffects).and.returnValue(
-        true
-      );
-      const credentials = { username: 'demo', password: 'demo123' };
+    it('should return loginSuccess action on successful API login', (done) => {
+      const credentials = { username: 'testuser', password: 'password' };
       const action = AuthActions.login({ credentials });
 
       actions$ = of(action);
 
       effects.login$.subscribe((result) => {
         expect(result.type).toBe(AuthActions.loginSuccess.type);
-        expect(
-          (result as unknown as { response: { user: { username: string } } }).response.user.username
-        ).toBe('demo');
+        expect((result as unknown as { response: typeof mockLoginResponse }).response).toEqual(
+          mockLoginResponse
+        );
         done();
       });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/auth/login`);
+      expect(req.request.method).toBe('POST');
+      req.flush(mockLoginResponse);
     });
 
-    it('should return loginFailure action on invalid demo credentials', (done) => {
-      spyOn<AuthEffects>(effects, 'isDemoMode' as unknown as keyof AuthEffects).and.returnValue(
-        true
-      );
+    it('should return loginFailure action on API error', (done) => {
       const credentials = { username: 'invalid', password: 'invalid' };
       const action = AuthActions.login({ credentials });
 
@@ -103,11 +119,11 @@ describe('AuthEffects', () => {
 
       effects.login$.subscribe((result) => {
         expect(result.type).toBe(AuthActions.loginFailure.type);
-        expect((result as unknown as { error: { error: string } }).error.error).toBe(
-          'Invalid demo credentials'
-        );
         done();
       });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/auth/login`);
+      req.flush({ error: 'Invalid credentials' }, { status: 401, statusText: 'Unauthorized' });
     });
   });
 
@@ -118,9 +134,9 @@ describe('AuthEffects', () => {
 
       effects.loginSuccess$.subscribe(() => {
         expect(localStorage.getItem('tenantly_token')).toBe(mockLoginResponse.token);
-        expect(localStorage.getItem('tenantly_refresh_token')).toBe(
-          mockLoginResponse.refresh_token
-        );
+        // No tenantly_refresh_token assertion — the refresh token is never in
+        // the response body or localStorage; the backend sets it as an
+        // httpOnly cookie the browser manages, invisible to this code.
         expect(localStorage.getItem('tenantly_user')).toBe(JSON.stringify(mockLoginResponse.user));
         expect(localStorage.getItem('tenantly_expires_at')).toBe(mockLoginResponse.expires_at);
         expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
@@ -202,7 +218,6 @@ describe('AuthEffects', () => {
     it('should call the set-organization API and dispatch switchOrganizationSuccess', (done) => {
       const mockSwitchResponse = {
         token: 'new-token',
-        refresh_token: 'new-refresh',
         organization: mockOrg1,
         expires_at: '2099-01-01T00:00:00Z',
       };
@@ -239,7 +254,6 @@ describe('AuthEffects', () => {
     it('should update tokens in localStorage and navigate to dashboard', (done) => {
       const response = {
         token: 'new-token',
-        refresh_token: 'new-refresh',
         organization: mockOrg1,
         expires_at: '2099-01-01T00:00:00Z',
       };
@@ -247,7 +261,6 @@ describe('AuthEffects', () => {
 
       effects.switchOrganizationSuccess$.subscribe(() => {
         expect(localStorage.getItem('tenantly_token')).toBe('new-token');
-        expect(localStorage.getItem('tenantly_refresh_token')).toBe('new-refresh');
         expect(localStorage.getItem('tenantly_current_org_id')).toBe('100');
         expect(localStorage.getItem('tenantly_current_org')).toBe(JSON.stringify(mockOrg1));
         expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
@@ -257,10 +270,7 @@ describe('AuthEffects', () => {
   });
 
   describe('logout$', () => {
-    it('should return logoutSuccess action in demo mode', (done) => {
-      spyOn<AuthEffects>(effects, 'isDemoMode' as unknown as keyof AuthEffects).and.returnValue(
-        true
-      );
+    it('should return logoutSuccess action on successful API logout', (done) => {
       const action = AuthActions.logout();
       actions$ = of(action);
 
@@ -268,13 +278,16 @@ describe('AuthEffects', () => {
         expect(result.type).toBe(AuthActions.logoutSuccess.type);
         done();
       });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/auth/logout`);
+      expect(req.request.method).toBe('POST');
+      req.flush({});
     });
   });
 
   describe('logoutSuccess$', () => {
     it('should clear auth and org data from localStorage and navigate to login', (done) => {
       localStorage.setItem('tenantly_token', 'test-token');
-      localStorage.setItem('tenantly_refresh_token', 'test-refresh-token');
       localStorage.setItem('tenantly_user', JSON.stringify(mockLoginResponse.user));
       localStorage.setItem('tenantly_expires_at', 'test-expires-at');
       localStorage.setItem('tenantly_organizations', JSON.stringify([mockOrg1]));
@@ -285,7 +298,6 @@ describe('AuthEffects', () => {
 
       effects.logoutSuccess$.subscribe(() => {
         expect(localStorage.getItem('tenantly_token')).toBeNull();
-        expect(localStorage.getItem('tenantly_refresh_token')).toBeNull();
         expect(localStorage.getItem('tenantly_user')).toBeNull();
         expect(localStorage.getItem('tenantly_expires_at')).toBeNull();
         expect(localStorage.getItem('tenantly_organizations')).toBeNull();
@@ -298,34 +310,34 @@ describe('AuthEffects', () => {
   });
 
   describe('refreshToken$', () => {
-    it('should return refreshTokenSuccess action in demo mode', (done) => {
-      spyOn<AuthEffects>(effects, 'isDemoMode' as unknown as keyof AuthEffects).and.returnValue(
-        true
-      );
-      localStorage.setItem('tenantly_refresh_token', 'test-refresh-token');
-      localStorage.setItem('tenantly_user', JSON.stringify(mockLoginResponse.user));
-
+    it('should return refreshTokenSuccess action on successful API refresh', (done) => {
+      // No localStorage setup needed — the httpOnly refresh cookie (if any)
+      // is sent automatically by the browser via withCredentials.
       const action = AuthActions.refreshToken();
       actions$ = of(action);
 
       effects.refreshToken$.subscribe((result) => {
         expect(result.type).toBe(AuthActions.refreshTokenSuccess.type);
-        expect(
-          (result as unknown as { response: { user: typeof mockLoginResponse.user } }).response.user
-        ).toEqual(mockLoginResponse.user);
         done();
       });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/auth/refresh`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.withCredentials).toBe(true);
+      req.flush(mockLoginResponse);
     });
 
-    it('should return refreshTokenFailure action when no refresh token', (done) => {
+    it('should return refreshTokenFailure action when the backend rejects the refresh', (done) => {
       const action = AuthActions.refreshToken();
       actions$ = of(action);
 
       effects.refreshToken$.subscribe((result) => {
         expect(result.type).toBe(AuthActions.refreshTokenFailure.type);
-        expect((result as unknown as { error: string }).error).toBe('No refresh token available');
         done();
       });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/auth/refresh`);
+      req.flush({ error: 'Refresh token missing' }, { status: 401, statusText: 'Unauthorized' });
     });
   });
 
@@ -336,9 +348,6 @@ describe('AuthEffects', () => {
 
       effects.refreshTokenSuccess$.subscribe(() => {
         expect(localStorage.getItem('tenantly_token')).toBe(mockLoginResponse.token);
-        expect(localStorage.getItem('tenantly_refresh_token')).toBe(
-          mockLoginResponse.refresh_token
-        );
         expect(localStorage.getItem('tenantly_user')).toBe(JSON.stringify(mockLoginResponse.user));
         expect(localStorage.getItem('tenantly_expires_at')).toBe(mockLoginResponse.expires_at);
         done();
@@ -350,7 +359,6 @@ describe('AuthEffects', () => {
     it('should clear auth data and navigate to login', (done) => {
       // Set up localStorage with auth data
       localStorage.setItem('tenantly_token', 'test-token');
-      localStorage.setItem('tenantly_refresh_token', 'test-refresh-token');
       localStorage.setItem('tenantly_user', JSON.stringify(mockLoginResponse.user));
       localStorage.setItem('tenantly_expires_at', 'test-expires-at');
 
@@ -359,7 +367,6 @@ describe('AuthEffects', () => {
 
       effects.refreshTokenFailure$.subscribe(() => {
         expect(localStorage.getItem('tenantly_token')).toBeNull();
-        expect(localStorage.getItem('tenantly_refresh_token')).toBeNull();
         expect(localStorage.getItem('tenantly_user')).toBeNull();
         expect(localStorage.getItem('tenantly_expires_at')).toBeNull();
         expect(router.navigate).toHaveBeenCalledWith(['/login']);
@@ -369,10 +376,7 @@ describe('AuthEffects', () => {
   });
 
   describe('changePassword$', () => {
-    it('should return changePasswordSuccess action in demo mode', (done) => {
-      spyOn<AuthEffects>(effects, 'isDemoMode' as unknown as keyof AuthEffects).and.returnValue(
-        true
-      );
+    it('should return changePasswordSuccess action on successful API call', (done) => {
       const request = { current_password: 'old', new_password: 'new' };
       const action = AuthActions.changePassword({ request });
       actions$ = of(action);
@@ -384,14 +388,15 @@ describe('AuthEffects', () => {
         );
         done();
       });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/auth/change-password`);
+      expect(req.request.method).toBe('POST');
+      req.flush({ message: 'Password changed successfully' });
     });
   });
 
   describe('resetPassword$', () => {
-    it('should return resetPasswordSuccess action in demo mode', (done) => {
-      spyOn<AuthEffects>(effects, 'isDemoMode' as unknown as keyof AuthEffects).and.returnValue(
-        true
-      );
+    it('should return resetPasswordSuccess action on successful API call', (done) => {
       const request = { email: 'test@example.com' };
       const action = AuthActions.resetPassword({ request });
       actions$ = of(action);
@@ -403,6 +408,10 @@ describe('AuthEffects', () => {
         );
         done();
       });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/auth/reset-password`);
+      expect(req.request.method).toBe('POST');
+      req.flush({ message: 'If the email exists, a password reset link has been sent' });
     });
   });
 });

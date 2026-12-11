@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslateModule } from '@ngx-translate/core';
 import { Property, PropertyType } from '../../../core/models';
 
 export interface PropertyFormDialogData {
@@ -26,6 +27,7 @@ export interface PropertyFormDialogData {
     MatButtonModule,
     MatSelectModule,
     MatIconModule,
+    TranslateModule,
   ],
   templateUrl: './property-form-dialog.html',
   styleUrls: ['./property-form-dialog.scss'],
@@ -54,7 +56,10 @@ export class PropertyFormDialogComponent implements OnInit {
         property?.property_code || this.generatePropertyCode(),
         [Validators.required, Validators.pattern(/^[A-Z0-9-]+$/)],
       ],
-      address: [property?.address || '', [Validators.required, Validators.minLength(5)]],
+      address: [
+        property?.address || '',
+        [Validators.required, Validators.minLength(5), Validators.maxLength(500)],
+      ],
       city: [property?.city || '', [Validators.maxLength(50)]],
       postal_code: [property?.postal_code || '', [Validators.pattern(/^\d{4}$/)]],
       property_type: [property?.property_type || 'Residential', [Validators.required]],
