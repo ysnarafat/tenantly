@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "roboto",
+        "files": [
+          "src/frontend/projects/customer-portal/src/index.html"
+        ],
+        "createdAt": "2026-08-30T11:08:14.646Z",
+        "reason": "pre-existing choice, not introduced by this session's rebase work: Roboto is paired with Noto Sans Bengali as the neutral body/UI font (bilingual app), while distinctive display faces (Alfa Slab One, Space Grotesk, Caveat) are already used elsewhere for personality/branding"
+      }
+    ]
+  }
+}

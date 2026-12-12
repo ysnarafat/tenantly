@@ -1,0 +1,93 @@
+<section>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">CUSTOMER SUCCESS</p>
+      <h1>Organizations</h1>
+      <p class="muted">Review customer contacts and manage manual subscriptions.</p>
+    </div>
+    <span class="count-pill">{{ vm.organizations.length }} organizations</span>
+  </div>
+  <label class="lookup-search"
+    >Search organizations<input
+      type="search"
+      [(ngModel)]="search"
+      placeholder="Name, slug, contact or email"
+  /></label>
+  <p class="results-count" aria-live="polite">{{ filteredOrganizations.length }} results</p>
+  <div class="customer-list">
+    @for (organization of filteredOrganizations; track organization.id) {
+    <article class="panel customer-card">
+      <div class="customer-main">
+        <div class="customer-avatar">{{ organization.name.slice(0, 1).toUpperCase() }}</div>
+        <div>
+          <h2>{{ organization.name }}</h2>
+          <p class="muted">
+            {{ organization.slug }} · {{ organization.active ? 'Active' : 'Inactive' }}
+          </p>
+          <p class="contact">
+            {{ organization.contact_name || 'No organization admin' }} @if
+            (organization.contact_email) {
+            <a [href]="'mailto:' + organization.contact_email">{{ organization.contact_email }}</a>
+            }
+          </p>
+        </div>
+      </div>
+      <div class="current-subscription">
+        <strong>{{ organization.subscription_plan_code || organization.subscription_tier }}</strong>
+        - {{ organization.subscription_status }} - {{ organization.max_users }} users @if
+        (organization.subscription_renews_at) { - Renews {{
+        vm.formatDate(organization.subscription_renews_at) }} }
+        <button
+          type="button"
+          class="secondary edit-subscription"
+          (click)="editingId = organization.id"
+        >
+          Edit subscription
+        </button>
+      </div>
+      @if (editingId === organization.id) {
+      <div class="subscription-controls">
+        <label
+          >Plan
+          <select [(ngModel)]="organization.edit_plan_code">
+            @for (plan of vm.plans; track plan.code) {
+            <option [value]="plan.code">{{ plan.name_en }}</option>
+            }
+          </select>
+        </label>
+        <label
+          >Status
+          <select [(ngModel)]="organization.edit_status">
+            <option value="trialing">Trialing</option>
+            <option value="active">Active</option>
+            <option value="past_due">Past due</option>
+            <option value="canceled">Canceled</option>
+          </select>
+        </label>
+        <label
+          >Renewal date
+          <input type="date" [(ngModel)]="organization.edit_renews_at" />
+        </label>
+        <button
+          class="primary"
+          (click)="vm.saveSubscription(organization)"
+          [disabled]="organization.saving"
+        >
+          {{ organization.saving ? 'Saving…' : 'Update subscription' }}
+        </button>
+      </div>
+      <button
+        type="button"
+        class="secondary"
+        (click)="cancelEdit(organization)"
+        [disabled]="organization.saving"
+      >
+        Cancel
+      </button>
+      }
+    </article>
+    } @empty {
+    <div class="panel empty">No organizations match your search.</div>
+    }
+  </div>
+</section>

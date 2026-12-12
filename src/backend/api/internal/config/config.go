@@ -12,6 +12,7 @@ import (
 	"time"
 
 	appcrypto "github.com/ysnarafat/tenantly/internal/crypto"
+	"github.com/ysnarafat/tenantly/internal/secretmanager"
 
 	"github.com/joho/godotenv"
 )
@@ -19,8 +20,7 @@ import (
 // loadEnv attempts to load environment variables from .env files
 func loadEnv() error {
 	envFiles := []string{
-		".env", // Current directory
-
+		".env",          // Current directory
 		"../../../.env", // Project root
 		"../../.env",    // One level up
 		filepath.Join(os.Getenv("HOME"), ".tenantly.env"), // Home directory
@@ -134,9 +134,7 @@ func Load() (*Config, error) {
 		allowedOrigins = []string{"http://localhost:4200", "http://localhost:4300"}
 	}
 
-	// Trusted proxies for Gin's ClientIP() resolution — empty/unset means Gin
-	// ignores X-Forwarded-For entirely and uses the real socket address (safe
-	// default). Set explicitly only if a real reverse proxy forwards client IPs.
+	// Trusted proxies for Gin's ClientIP() resolution
 	var trustedProxies []string
 	if raw := os.Getenv("TRUSTED_PROXIES"); raw != "" {
 		for _, proxy := range strings.Split(raw, ",") {
@@ -153,20 +151,12 @@ func Load() (*Config, error) {
 		}
 	}
 
-	// NID protection keys: AES-256 key (base64, 32 bytes) for encryption at rest
-	// and a secret pepper for the deterministic uniqueness hash. Required in
-	// production (no insecure default), same pattern as JWT_SECRET. In
-	// development we derive a *stable* key/pepper from fixed dev material so
-	// encrypted data survives restarts (a random per-boot key would make prior
-	// ciphertext undecryptable).
-	nidKey, nidPepper, err := loadNIDSecrets(environment)
+	// Initialize secret manager and NID protector
+	secretProvider, nidProtector, err := initSecretManager(environment)
 	if err != nil {
 		return nil, err
 	}
-	nidProtector, err := appcrypto.NewNIDProtector(nidKey, nidPepper)
-	if err != nil {
-		return nil, fmt.Errorf("CRITICAL: failed to initialize NID protector: %w", err)
-	}
+	_ = secretProvider // held by config for potential future use; Close() on shutdown
 
 	config := &Config{
 		DatabaseURL:   databaseURL,
@@ -196,26 +186,67 @@ func Load() (*Config, error) {
 	return config, nil
 }
 
-// loadNIDSecrets resolves the AES-256 key and HMAC pepper used to protect NID
-// values. In production both NID_ENCRYPTION_KEY (base64-encoded 32 bytes) and
-// NID_HASH_PEPPER must be set. In development, missing values are derived from
-// fixed dev material so ciphertext remains decryptable across restarts.
-func loadNIDSecrets(environment string) (key, pepper []byte, err error) {
-	rawKey := os.Getenv("NID_ENCRYPTION_KEY")
-	rawPepper := os.Getenv("NID_HASH_PEPPER")
+// initSecretManager constructs the secret provider and NID protector.
+func initSecretManager(environment string) (secretmanager.SecretsProvider, *appcrypto.NIDProtector, error) {
+	providerName := getEnv("SECRET_PROVIDER", "env")
+
+	var opts map[string]interface{}
+	switch providerName {
+	case "aws-secretsmanager":
+		opts = map[string]interface{}{
+			"region":    getEnv("AWS_REGION", "us-east-1"),
+			"prefix":    getEnv("SECRET_PREFIX", "tenantly/"),
+			"cache_ttl": getEnv("SECRET_CACHE_TTL", "5m"),
+		}
+	case "vault":
+		opts = map[string]interface{}{
+			"address":    getEnv("VAULT_ADDR", "http://localhost:8200"),
+			"token":      getEnv("VAULT_TOKEN", ""),
+			"mount_path": getEnv("VAULT_MOUNT_PATH", "secret"),
+			"cache_ttl":  getEnv("SECRET_CACHE_TTL", "5m"),
+		}
+	}
+
+	cfg := secretmanager.Config{
+		Provider: providerName,
+		Options:  opts,
+	}
+
+	provider, err := secretmanager.NewProvider(cfg)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to initialize secret provider %q: %w", providerName, err)
+	}
+
+	fmt.Printf("Secret manager initialized: %s\n", provider.Name())
+
+	// Load encryption keys from the provider
+	nidKey, nidPepper, err := loadNIDSecrets(provider, environment)
+	if err != nil {
+		_ = provider.Close()
+		return nil, nil, err
+	}
+
+	nidProtector, err := appcrypto.NewNIDProtector(nidKey, nidPepper)
+	if err != nil {
+		_ = provider.Close()
+		return nil, nil, fmt.Errorf("CRITICAL: failed to initialize NID protector: %w", err)
+	}
+
+	return provider, nidProtector, nil
+}
+
+// loadNIDSecrets resolves the AES-256 key and HMAC pepper from the secret provider.
+// In production both must be available. In development, missing values are derived
+// from fixed dev material so ciphertext remains decryptable across restarts.
+func loadNIDSecrets(provider secretmanager.SecretsProvider, environment string) (key, pepper []byte, err error) {
+	rawKey, _ := provider.Get("NID_ENCRYPTION_KEY")
+	rawPepper, _ := provider.Get("NID_HASH_PEPPER")
 
 	if rawKey == "" || rawPepper == "" {
 		if environment == "production" {
-			return nil, nil, fmt.Errorf("CRITICAL: NID_ENCRYPTION_KEY and NID_HASH_PEPPER must be set in production")
+			return nil, nil, fmt.Errorf("CRITICAL: NID_ENCRYPTION_KEY and NID_HASH_PEPPER must be available via secret provider in production")
 		}
-		fmt.Println("⚠️  WARNING: NID_ENCRYPTION_KEY/NID_HASH_PEPPER not set. Deriving stable development keys (NOT for production).")
-		if rawKey == "" {
-			devKey := sha256.Sum256([]byte("tenantly-dev-nid-encryption-key"))
-			key = devKey[:]
-		}
-		if rawPepper == "" {
-			pepper = []byte("tenantly-dev-nid-hash-pepper")
-		}
+		fmt.Println("⚠️  WARNING: NID_ENCRYPTION_KEY/NID_HASH_PEPPER not found. Deriving stable development keys (NOT for production).")
 	}
 
 	if rawKey != "" {
@@ -228,20 +259,28 @@ func loadNIDSecrets(environment string) (key, pepper []byte, err error) {
 		}
 		key = decoded
 	}
+
+	if rawKey == "" {
+		devKey := sha256.Sum256([]byte("tenantly-dev-nid-encryption-key"))
+		key = devKey[:]
+	}
+
 	if rawPepper != "" {
 		pepper = []byte(rawPepper)
+	}
+
+	if rawPepper == "" {
+		pepper = []byte("tenantly-dev-nid-hash-pepper")
 	}
 
 	return key, pepper, nil
 }
 
 func getEnv(key, defaultValue string) string {
-	// Get from environment or .env file (already loaded by godotenv)
 	if value := os.Getenv(key); value != "" {
 		return value
 	}
 
-	// Log when falling back to default in non-production
 	if os.Getenv("ENVIRONMENT") != "production" {
 		fmt.Printf("Config: using default value for %s\n", key)
 	}

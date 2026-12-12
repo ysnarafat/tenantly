@@ -82,9 +82,11 @@ func (h *OperationsHandler) OnboardOrganization(c *gin.Context) {
 	if !ok {
 		return
 	}
-	onboarding, err := h.service.OnboardOrganization(&req, userID)
+	onboarding, err := h.service.OnboardOrganization(&req, userID, c.GetHeader("Idempotency-Key"))
 	if err != nil {
 		switch {
+		case errors.Is(err, repositories.ErrOnboardingKeyConflict):
+			respondError(c, http.StatusConflict, "IDEMPOTENCY_KEY_CONFLICT", "This request key was already used for different onboarding data", err)
 		case errors.Is(err, repositories.ErrOrganizationSlugUsed):
 			respondError(c, http.StatusConflict, "ORGANIZATION_SLUG_EXISTS", "Organization slug is already in use", err)
 		case errors.Is(err, repositories.ErrInvitationEmailUsed):

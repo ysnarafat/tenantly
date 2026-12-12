@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -13,15 +14,16 @@ import (
 )
 
 var (
-	ErrPlanNotFound         = errors.New("plan not found")
-	ErrOrganizationNotFound = errors.New("organization not found")
-	ErrOrganizationSlugUsed = errors.New("organization slug already exists")
-	ErrInvitationEmailUsed  = errors.New("invitation email already has an account")
-	ErrSubscriptionNotFound = errors.New("subscription not found")
-	ErrSupportCaseNotFound  = errors.New("support case not found")
-	ErrInvitationNotFound   = errors.New("invitation not found")
-	ErrInvitationAccepted   = errors.New("invitation has already been accepted")
-	ErrSupportAgentNotFound = errors.New("support agent not found")
+	ErrPlanNotFound          = errors.New("plan not found")
+	ErrOrganizationNotFound  = errors.New("organization not found")
+	ErrOrganizationSlugUsed  = errors.New("organization slug already exists")
+	ErrInvitationEmailUsed   = errors.New("invitation email already has an account")
+	ErrSubscriptionNotFound  = errors.New("subscription not found")
+	ErrSupportCaseNotFound   = errors.New("support case not found")
+	ErrInvitationNotFound    = errors.New("invitation not found")
+	ErrInvitationAccepted    = errors.New("invitation has already been accepted")
+	ErrSupportAgentNotFound  = errors.New("support agent not found")
+	ErrOnboardingKeyConflict = errors.New("onboarding key already used for a different request")
 )
 
 type OperationsRepository struct {
@@ -37,27 +39,56 @@ func (r *OperationsRepository) CreateOrganizationOnboarding(
 	invitedByUserID int,
 	token string,
 	expiresAt time.Time,
-) (*models.OrganizationOnboardingResponse, error) {
+	requestKey, requestHash string,
+) (*models.OrganizationOnboardingResponse, bool, error) {
+	expiresAt = expiresAt.UTC()
 	tx, err := r.db.Beginx()
 	if err != nil {
-		return nil, fmt.Errorf("begin organization onboarding: %w", err)
+		return nil, false, fmt.Errorf("begin organization onboarding: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	if requestKey != "" {
+		result, err := tx.Exec(`INSERT INTO organization_onboarding_requests (user_id, request_key, request_hash) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, invitedByUserID, requestKey, requestHash)
+		if err != nil {
+			return nil, false, err
+		}
+		count, err := result.RowsAffected()
+		if err != nil {
+			return nil, false, err
+		}
+		if count == 0 {
+			var existingHash string
+			var response []byte
+			if err := tx.QueryRow(`SELECT request_hash, response FROM organization_onboarding_requests WHERE user_id=$1 AND request_key=$2`, invitedByUserID, requestKey).Scan(&existingHash, &response); err != nil {
+				return nil, false, err
+			}
+			if existingHash != requestHash {
+				return nil, false, ErrOnboardingKeyConflict
+			}
+			var onboarding models.OrganizationOnboardingResponse
+			if err := json.Unmarshal(response, &onboarding); err != nil {
+				return nil, false, err
+			}
+			// Delivery is asynchronous to the transaction; report its latest known state.
+			_ = tx.QueryRow(`SELECT email_delivery_status, last_sent_at FROM user_invitations WHERE id=$1`, onboarding.Invitation.ID).Scan(&onboarding.Invitation.EmailDeliveryStatus, &onboarding.Invitation.LastSentAt)
+			return &onboarding, true, nil
+		}
+	}
 
 	var existingUser bool
 	if err := tx.Get(&existingUser, "SELECT EXISTS(SELECT 1 FROM users WHERE lower(email) = lower($1))", req.AdminEmail); err != nil {
-		return nil, fmt.Errorf("check onboarding email: %w", err)
+		return nil, false, fmt.Errorf("check onboarding email: %w", err)
 	}
 	if existingUser {
-		return nil, ErrInvitationEmailUsed
+		return nil, false, ErrInvitationEmailUsed
 	}
 
 	var maxUsers int
 	if err := tx.Get(&maxUsers, "SELECT max_users FROM plans WHERE code = $1 AND is_active = true", req.PlanCode); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrPlanNotFound
+			return nil, false, ErrPlanNotFound
 		}
-		return nil, fmt.Errorf("get onboarding plan: %w", err)
+		return nil, false, fmt.Errorf("get onboarding plan: %w", err)
 	}
 
 	org := models.Organization{
@@ -76,9 +107,9 @@ func (r *OperationsRepository) CreateOrganizationOnboarding(
 	if err != nil {
 		var postgresError *pq.Error
 		if errors.As(err, &postgresError) && postgresError.Code == "23505" {
-			return nil, ErrOrganizationSlugUsed
+			return nil, false, ErrOrganizationSlugUsed
 		}
-		return nil, fmt.Errorf("create onboarding organization: %w", err)
+		return nil, false, fmt.Errorf("create onboarding organization: %w", err)
 	}
 
 	invitation := models.OrganizationInvitationSummary{
@@ -99,13 +130,23 @@ func (r *OperationsRepository) CreateOrganizationOnboarding(
 		org.ID, req.AdminEmail, token, expiresAt, invitedByUserID,
 	).Scan(&invitation.ID)
 	if err != nil {
-		return nil, fmt.Errorf("create onboarding invitation: %w", err)
+		return nil, false, fmt.Errorf("create onboarding invitation: %w", err)
+	}
+	onboarding := &models.OrganizationOnboardingResponse{Organization: org, Invitation: invitation}
+	if requestKey != "" {
+		response, err := json.Marshal(onboarding)
+		if err != nil {
+			return nil, false, err
+		}
+		if _, err := tx.Exec(`UPDATE organization_onboarding_requests SET response=$3 WHERE user_id=$1 AND request_key=$2`, invitedByUserID, requestKey, string(response)); err != nil {
+			return nil, false, err
+		}
 	}
 	if err := tx.Commit(); err != nil {
-		return nil, fmt.Errorf("commit organization onboarding: %w", err)
+		return nil, false, fmt.Errorf("commit organization onboarding: %w", err)
 	}
 
-	return &models.OrganizationOnboardingResponse{Organization: org, Invitation: invitation}, nil
+	return onboarding, false, nil
 }
 
 func (r *OperationsRepository) ListPendingOrganizationInvitations() ([]models.OrganizationInvitationSummary, error) {
@@ -128,6 +169,7 @@ func (r *OperationsRepository) PrepareOrganizationInvitationResend(
 	token string,
 	expiresAt time.Time,
 ) (*models.OrganizationInvitationSummary, error) {
+	expiresAt = expiresAt.UTC()
 	tx, err := r.db.Beginx()
 	if err != nil {
 		return nil, fmt.Errorf("begin invitation resend: %w", err)
@@ -169,8 +211,8 @@ func (r *OperationsRepository) PrepareOrganizationInvitationResend(
 func (r *OperationsRepository) UpdateOrganizationInvitationDeliveryStatus(invitationID int, status string) error {
 	result, err := r.db.Exec(`
 		UPDATE user_invitations
-		SET email_delivery_status = $2,
-			last_sent_at = CASE WHEN $2 = 'sent' THEN NOW() AT TIME ZONE 'UTC' ELSE last_sent_at END,
+		SET email_delivery_status = $2::text,
+			last_sent_at = CASE WHEN $2::text = 'sent' THEN NOW() AT TIME ZONE 'UTC' ELSE last_sent_at END,
 			updated_at = NOW() AT TIME ZONE 'UTC'
 		WHERE id = $1 AND accepted_at IS NULL`, invitationID, status)
 	if err != nil {

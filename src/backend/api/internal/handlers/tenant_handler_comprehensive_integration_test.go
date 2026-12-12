@@ -91,9 +91,10 @@ func (s *TenantIntegrationTestSuite) SetupSuite() {
 	leaseChargeRepo := repositories.NewLeaseChargeRepository(s.db)
 
 	auditSvc := database.NewAuditService(s.db)
+	attachmentRepo := repositories.NewAttachmentRepository(s.db)
 	userSvc := services.NewUserService(s.userRepo, auditSvc, s.cfg.JWTSecret, s.cfg.JWTExpiration)
-	tenantSvc := services.NewTenantService(s.tenantRepo, s.leaseRepo, auditSvc)
-	leaseSvc := services.NewLeaseService(s.leaseRepo, s.tenantRepo, s.unitRepo, leaseChargeRepo, auditSvc)
+	tenantSvc := services.NewTenantService(s.tenantRepo, s.leaseRepo, attachmentRepo, auditSvc)
+	leaseSvc := services.NewLeaseService(s.leaseRepo, s.tenantRepo, s.unitRepo, leaseChargeRepo, attachmentRepo, auditSvc)
 
 	userHandler := NewUserHandler(userSvc, "", false)
 	s.tenantHandler = NewTenantHandler(tenantSvc)

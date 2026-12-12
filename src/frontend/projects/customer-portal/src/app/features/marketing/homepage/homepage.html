@@ -1,0 +1,371 @@
+﻿<div class="homepage">
+  <app-public-header></app-public-header>
+
+  <main>
+    <section class="hp-hero">
+      <div class="hp-hero-copy">
+        <span class="hp-eyebrow">{{ 'HOMEPAGE.HERO.EYEBROW' | translate }}</span>
+        <h1 class="hp-hero-title" tabindex="-1">
+          <span class="hp-hero-title-line">{{ 'HOMEPAGE.HERO.TITLE_LINE1' | translate }}</span>
+          <span class="hp-hero-title-line">{{ 'HOMEPAGE.HERO.TITLE_LINE2' | translate }}</span>
+        </h1>
+        <p class="hp-hero-subtitle">{{ 'HOMEPAGE.HERO.SUBTITLE' | translate }}</p>
+        <div class="hp-payment-rails">
+          <span>{{ 'HOMEPAGE.M3.CASH' | translate }}</span
+          ><span>{{ 'HOMEPAGE.M3.BANK' | translate }}</span><span>bKash</span><span>Nagad</span>
+        </div>
+        <div class="hp-hero-actions">
+          <a mat-flat-button class="hp-cta-primary" routerLink="/request-demo">
+            {{ 'HOMEPAGE.HERO.CTA_CONTACT' | translate }}
+          </a>
+        </div>
+      </div>
+
+      <div
+        class="hp-hero-demo"
+        role="region"
+        [attr.aria-label]="'HOMEPAGE.HERO.DEMO_TITLE' | translate"
+      >
+        <div
+          class="hp-visual-toggle"
+          role="group"
+          [attr.aria-label]="'HOMEPAGE.HERO.TOGGLE_LABEL' | translate"
+        >
+          <button
+            type="button"
+            [class.active]="heroView() === 'paper'"
+            [attr.aria-pressed]="heroView() === 'paper'"
+            (click)="heroView.set('paper')"
+          >
+            {{ 'HOMEPAGE.HERO.TOGGLE_PAPER' | translate }}
+          </button>
+          <mat-icon class="hp-toggle-arrow" aria-hidden="true">arrow_forward</mat-icon>
+          <button
+            type="button"
+            [class.active]="heroView() === 'tenantly'"
+            [attr.aria-pressed]="heroView() === 'tenantly'"
+            (click)="heroView.set('tenantly')"
+          >
+            {{ 'HOMEPAGE.HERO.TOGGLE_TENANTLY' | translate }}
+          </button>
+        </div>
+        <div class="hp-hero-visual">
+          <div
+            class="hp-hero-view"
+            [class.is-active]="heroView() === 'paper'"
+            [attr.aria-hidden]="heroView() !== 'paper'"
+          >
+            <div class="hp-ledger-page">
+              <p class="hp-ledger-scribble">{{ 'HOMEPAGE.HERO.LEDGER_SCRIBBLE' | translate }}</p>
+              <p class="hp-ledger-scribble">{{ 'HOMEPAGE.HERO.LEDGER_SCRIBBLE_2' | translate }}</p>
+              <p class="hp-ledger-scribble">{{ 'HOMEPAGE.HERO.LEDGER_SCRIBBLE_3' | translate }}</p>
+            </div>
+          </div>
+          <div
+            class="hp-hero-view hp-digital-view"
+            [class.is-active]="heroView() === 'tenantly'"
+            [attr.aria-hidden]="heroView() !== 'tenantly'"
+          >
+            <div class="hp-ledger-card">
+              <div class="hp-ledger-head" aria-hidden="true">
+                <div>
+                  <span class="hp-ledger-title"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_TITLE' | translate }}</span
+                  >
+                  <div class="hp-ledger-period">{{ 'HOMEPAGE.M3.COLLECTION' | translate }}</div>
+                </div>
+              </div>
+
+              <div class="hp-ledger-row" aria-hidden="true">
+                <mat-icon class="hp-row-icon">home_work</mat-icon>
+                <div class="hp-row-main">
+                  <span class="hp-row-label"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW_LABEL' | translate }}</span
+                  >
+                  <span class="hp-row-sub">
+                    <span class="hp-row-tenant"
+                      >{{ 'HOMEPAGE.HERO.LEDGER_ROW_TENANT' | translate }}</span
+                    >
+                    <span class="hp-row-method"
+                      >{{ 'HOMEPAGE.HERO.LEDGER_ROW_METHOD' | translate }}</span
+                    >
+                  </span>
+                </div>
+                <div class="hp-row-end">
+                  <span class="hp-row-amount"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW_AMOUNT' | translate }}</span
+                  >
+                  <span class="hp-row-status is-paid"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW_STATUS' | translate }}</span
+                  >
+                </div>
+              </div>
+
+              <div class="hp-ledger-row" aria-hidden="true">
+                <mat-icon class="hp-row-icon">home_work</mat-icon>
+                <div class="hp-row-main">
+                  <span class="hp-row-label"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW2_LABEL' | translate }}</span
+                  >
+                  <span class="hp-row-sub">
+                    <span class="hp-row-tenant"
+                      >{{ 'HOMEPAGE.HERO.LEDGER_ROW2_TENANT' | translate }}</span
+                    >
+                    <span class="hp-row-method"
+                      >{{ 'HOMEPAGE.HERO.LEDGER_ROW2_METHOD' | translate }}</span
+                    >
+                  </span>
+                </div>
+                <div class="hp-row-end">
+                  <span class="hp-row-amount"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW2_AMOUNT' | translate }}</span
+                  >
+                  <span class="hp-row-status is-paid"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW2_STATUS' | translate }}</span
+                  >
+                </div>
+              </div>
+
+              <div class="hp-ledger-row" aria-hidden="true">
+                <mat-icon class="hp-row-icon">home_work</mat-icon>
+                <span class="hp-row-main">
+                  <span class="hp-row-label"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW3_LABEL' | translate }}</span
+                  >
+                  <span class="hp-row-sub">
+                    <span class="hp-row-tenant"
+                      >{{ 'HOMEPAGE.HERO.LEDGER_ROW3_TENANT' | translate }}</span
+                    >
+                  </span>
+                </span>
+                <mat-icon class="hp-remind-icon" aria-hidden="true">notifications_active</mat-icon>
+                <span class="hp-row-end">
+                  <span class="hp-row-amount"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW3_AMOUNT' | translate }}</span
+                  >
+                  <span class="hp-row-status is-due"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_ROW3_STATUS' | translate }}</span
+                  >
+                </span>
+              </div>
+
+              <div class="hp-ledger-summary" aria-hidden="true">
+                <div class="hp-summary-item">
+                  <span class="hp-summary-label"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_SUMMARY_COLLECTED' | translate }}</span
+                  >
+                  <strong class="hp-summary-value"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_SUMMARY_COLLECTED_VALUE' | translate }}</strong
+                  >
+                </div>
+                <div class="hp-summary-item hp-summary-due">
+                  <span class="hp-summary-label"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_SUMMARY_DUE' | translate }}</span
+                  >
+                  <strong class="hp-summary-value"
+                    >{{ 'HOMEPAGE.HERO.LEDGER_SUMMARY_DUE_VALUE' | translate }}</strong
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="hp-side-previews">
+              <div class="hp-receipt-preview">
+                <div class="hp-receipt-title">
+                  <mat-icon aria-hidden="true">receipt_long</mat-icon>
+                  <strong>{{ 'HOMEPAGE.M3.RECEIPT_TITLE' | translate }}</strong>
+                </div>
+                <p>{{ 'HOMEPAGE.M3.RECEIPT_BODY' | translate }}</p>
+                <span class="hp-delivered"
+                  ><mat-icon aria-hidden="true">check_circle</mat-icon>{{ 'HOMEPAGE.M3.DELIVERED' |
+                  translate }}</span
+                >
+              </div>
+              <div class="hp-receipt-preview">
+                <div class="hp-receipt-title">
+                  <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+                  <strong>{{ 'HOMEPAGE.M3.PAYMENT_TITLE' | translate }}</strong>
+                </div>
+                <p>{{ 'HOMEPAGE.M3.PAYMENT_BODY' | translate }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hp-trust" aria-label="Tenantly benefits">
+      <div><mat-icon>receipt_long</mat-icon>{{ 'HOMEPAGE.M3.TRUST_RECEIPTS' | translate }}</div>
+      <div><mat-icon>manage_accounts</mat-icon>{{ 'HOMEPAGE.M3.TRUST_ROLES' | translate }}</div>
+      <div><mat-icon>history</mat-icon>{{ 'HOMEPAGE.M3.TRUST_HISTORY' | translate }}</div>
+      <div><mat-icon>translate</mat-icon>{{ 'HOMEPAGE.M3.TRUST_LANGUAGE' | translate }}</div>
+    </section>
+    <section class="hp-workflow" id="workflow">
+      <span class="hp-eyebrow">{{ 'HOMEPAGE.M3.WORKFLOW_EYEBROW' | translate }}</span>
+      <h2 class="hp-section-title">{{ 'HOMEPAGE.M3.WORKFLOW_TITLE' | translate }}</h2>
+      <div class="hp-workflow-grid">
+        @for (step of workflow; track step.icon; let i = $index) {
+        <article class="hp-workflow-card">
+          <div class="hp-workflow-top">
+            <mat-icon>{{ step.icon }}</mat-icon
+            ><span>{{ 'HOMEPAGE.M3.STEP' | translate }} {{ i + 1 }}</span>
+          </div>
+          <h3>{{ ('HOMEPAGE.M3.STEP' + (i + 1) + '_TITLE') | translate }}</h3>
+          <p>{{ ('HOMEPAGE.M3.STEP' + (i + 1) + '_BODY') | translate }}</p>
+        </article>
+        }
+      </div>
+    </section>
+    <section class="hp-features" id="features">
+      <span class="hp-eyebrow hp-eyebrow-on-dark"
+        >{{ 'HOMEPAGE.FEATURES.EYEBROW' | translate }}</span
+      >
+      <h2 class="hp-section-title">{{ 'HOMEPAGE.FEATURES.TITLE' | translate }}</h2>
+
+      <div class="hp-features-grid">
+        @for (feature of features; track feature.key) {
+        <article class="hp-feature-card">
+          @if (feature.key === 'PARTIAL' || feature.key === 'REMINDERS') {
+          <div class="hp-feature-kicker">
+            <mat-icon aria-hidden="true">{{ feature.icon }}</mat-icon>
+            <span
+              >{{ (feature.key === 'PARTIAL' ? 'HOMEPAGE.M3.PARTIAL_KICKER' :
+              'HOMEPAGE.M3.REMINDER_KICKER') | translate }}</span
+            >
+          </div>
+          } @else {
+          <mat-icon class="hp-feature-icon" aria-hidden="true">{{ feature.icon }}</mat-icon>
+          }
+          <h3>{{ ('HOMEPAGE.FEATURES.' + feature.key + '_TITLE') | translate }}</h3>
+          <p>{{ ('HOMEPAGE.FEATURES.' + feature.key + '_BODY') | translate }}</p>
+          @if (feature.key === 'PARTIAL') {
+          <div class="hp-bento-preview" aria-label="{{ 'HOMEPAGE.M3.SAMPLE' | translate }}">
+            <div>
+              <span>{{ 'HOMEPAGE.M3.TOTAL' | translate }}</span><strong>&#2547;18,500</strong>
+            </div>
+            <div>
+              <span>{{ 'HOMEPAGE.M3.INSTALLMENT' | translate }}</span><strong>&#2547;9,000</strong>
+            </div>
+            <div>
+              <span>{{ 'HOMEPAGE.M3.BALANCE' | translate }}</span><strong>&#2547;9,500</strong>
+            </div>
+          </div>
+          } @else if (feature.key === 'REMINDERS') {
+          <div class="hp-bento-preview">
+            <strong>{{ 'HOMEPAGE.M3.REMINDER_TITLE' | translate }}</strong>
+            <p>{{ 'HOMEPAGE.M3.REMINDER_SAMPLE' | translate }}</p>
+          </div>
+          }
+        </article>
+        }
+      </div>
+    </section>
+
+    <div class="hp-testimonials">
+      <h3>{{ 'HOMEPAGE.TESTIMONIALS.TITLE' | translate }}</h3>
+      <div class="hp-testimonials-grid">
+        @for (t of testimonials; track t.quoteKey) {
+        <div class="hp-testimonial-card">
+          <mat-icon aria-hidden="true">format_quote</mat-icon>
+          <p class="hp-testimonial-text">"{{ t.quoteKey | translate }}"</p>
+          <div class="hp-testimonial-author">
+            <span class="hp-testimonial-name">{{ t.nameKey | translate }}</span>
+            <span class="hp-testimonial-property">{{ t.propertyKey | translate }}</span>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+
+    <section class="hp-pricing" id="pricing">
+      <span class="hp-eyebrow">{{ 'HOMEPAGE.PRICING.EYEBROW' | translate }}</span>
+      <h2 class="hp-section-title">{{ 'HOMEPAGE.PRICING.TITLE' | translate }}</h2>
+      <p class="hp-pricing-intro">{{ 'HOMEPAGE.PRICING.SUBTITLE' | translate }}</p>
+
+      @if (pricingLoading()) {
+      <p class="hp-pricing-status" role="status">{{ 'HOMEPAGE.PRICING.LOADING' | translate }}</p>
+      } @else if (pricingError()) {
+      <p class="hp-pricing-status" role="alert">{{ 'HOMEPAGE.PRICING.ERROR' | translate }}</p>
+      } @else if (plans().length === 0) {
+      <p class="hp-pricing-status">{{ 'HOMEPAGE.PRICING.EMPTY' | translate }}</p>
+      } @else {
+      <div class="hp-pricing-grid">
+        @for (plan of plans(); track plan.code) {
+        <article class="hp-plan-card" [class.hp-plan-featured]="plan.code === 'professional'">
+          @if (plan.code === 'professional') {
+          <span class="hp-plan-badge">{{ 'HOMEPAGE.PRICING.POPULAR' | translate }}</span>
+          }
+          <h3>{{ planName(plan) }}</h3>
+          <p class="hp-plan-description">{{ planDescription(plan) }}</p>
+          <p class="hp-plan-price">
+            @if (plan.price_minor === null) {
+            <span>{{ 'HOMEPAGE.PRICING.CONTACT_PRICE' | translate }}</span>
+            } @else {
+            <span>{{ planPrice(plan) }}</span>
+            <small>{{ 'HOMEPAGE.PRICING.PER_PERIOD.' + plan.billing_period | translate }}</small>
+            }
+          </p>
+          <ul class="hp-plan-features">
+            @for (feature of planFeatures(plan); track $index) {
+            <li><mat-icon aria-hidden="true">check</mat-icon>{{ feature }}</li>
+            }
+          </ul>
+          <a
+            class="hp-plan-cta"
+            routerLink="/contact"
+            [queryParams]="{ intent: 'pricing', plan: plan.code }"
+          >
+            {{ 'HOMEPAGE.PRICING.CONTACT_CTA' | translate }}
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        </article>
+        }
+      </div>
+      }
+    </section>
+
+    <section class="hp-faq" id="faq">
+      <span class="hp-eyebrow">{{ 'HOMEPAGE.FAQ.EYEBROW' | translate }}</span>
+      <h2 class="hp-section-title">{{ 'HOMEPAGE.FAQ.TITLE' | translate }}</h2>
+
+      <mat-accordion class="hp-faq-list">
+        @for (key of faqKeys; track key) {
+        <mat-expansion-panel>
+          <mat-expansion-panel-header
+            ><mat-panel-title
+              >{{ ('HOMEPAGE.FAQ.' + key + '_Q') | translate }}</mat-panel-title
+            ></mat-expansion-panel-header
+          >
+          <p class="hp-faq-answer">{{ ('HOMEPAGE.FAQ.' + key + '_A') | translate }}</p>
+        </mat-expansion-panel>
+        }
+      </mat-accordion>
+    </section>
+
+    <section class="hp-final-cta">
+      <h2>{{ 'HOMEPAGE.CTA.TITLE' | translate }}</h2>
+      <p>{{ 'HOMEPAGE.CTA.SUBTITLE' | translate }}</p>
+
+      <div class="hp-final-cta-actions">
+        <a mat-flat-button class="hp-cta-primary" routerLink="/request-demo">
+          {{ 'HOMEPAGE.HERO.CTA_CONTACT' | translate }}
+        </a>
+        <a class="hp-cta-secondary" routerLink="/contact">
+          <mat-icon aria-hidden="true">call</mat-icon>{{ 'HOMEPAGE.M3.CONTACT_SALES' | translate }}
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <app-public-footer></app-public-footer>
+  @if (showBackToTop()) {
+  <button
+    type="button"
+    class="hp-back-to-top"
+    (click)="backToTop()"
+    [attr.aria-label]="'HOMEPAGE.M3.BACK_TO_TOP' | translate"
+    [attr.title]="'HOMEPAGE.M3.BACK_TO_TOP' | translate"
+  >
+    <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+  </button>
+  }
+</div>

@@ -1,0 +1,95 @@
+// Single source of truth for status/type/count pills across the app.
+// Colours come from the --bg-chip-* / --text-chip-* tokens, which are
+// defined for both :root and [data-theme='dark'] in styles.scss.
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+:host([data-size='sm']) {
+  gap: 5px;
+  padding: 3px 9px;
+  font-size: 0.6875rem;
+}
+
+:host([data-size='lg']) {
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 0.8125rem;
+}
+
+:host(.pill--uppercase) {
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+:host([data-variant='neutral']) {
+  background-color: var(--bg-chip-grey, #f5f5f5);
+  color: var(--text-chip-grey, #757575);
+}
+
+:host([data-variant='info']) {
+  background-color: var(--bg-chip-blue, #e3f2fd);
+  color: var(--text-chip-blue, #1565c0);
+}
+
+:host([data-variant='success']) {
+  background-color: var(--bg-chip-green, #e8f5e9);
+  color: var(--text-chip-green, #2e7d32);
+}
+
+:host([data-variant='warning']) {
+  background-color: var(--bg-chip-orange, #fff3e0);
+  color: var(--text-chip-orange, #e65100);
+}
+
+:host([data-variant='danger']) {
+  background-color: var(--bg-chip-red, #fce4ec);
+  color: var(--text-chip-red, #c62828);
+}
+
+:host([data-variant='purple']) {
+  background-color: var(--bg-chip-purple, #f3e5f5);
+  color: var(--text-chip-purple, #6a1b9a);
+}
+
+.pill-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+:host([data-size='sm']) .pill-dot {
+  width: 5px;
+  height: 5px;
+}
+
+:host([data-size='lg']) .pill-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.pill-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  font-size: 14px;
+}
+
+:host([data-size='lg']) .pill-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}

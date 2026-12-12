@@ -1,4 +1,11 @@
 services:
+  postgres:
+    # PostgreSQL 18 stores PGDATA under /var/lib/postgresql/18/docker.
+    # Use a dedicated development volume so older volumes remain untouched.
+    volumes: !override
+      - postgres_dev_data:/var/lib/postgresql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+
   api:
     container_name: tenantly-api-dev    
     environment:
@@ -14,8 +21,8 @@ services:
     volumes:
       - ./src/backend/api/migrations:/app/migrations
 
-  frontend:
-    container_name: tenantly-frontend-dev
+  customer-portal:
+    container_name: tenantly-customer-portal-dev
     build:
       args:
         # NOT "development" — that's ng serve's local-machine configuration
@@ -32,3 +39,6 @@ services:
     container_name: tenantly-nginx-dev
     ports:
       - "8081:80"
+
+volumes:
+  postgres_dev_data:

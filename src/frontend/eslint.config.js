@@ -33,6 +33,13 @@ module.exports = tseslint.config(
     },
   },
   {
+    files: ["projects/operations-portal/**/*.ts"],
+    rules: {
+      "@angular-eslint/component-selector": ["error", { type: "element", prefix: "ops", style: "kebab-case" }],
+      "@angular-eslint/directive-selector": ["error", { type: "attribute", prefix: "ops", style: "camelCase" }],
+    },
+  },
+  {
     files: ["**/*.html"],
     extends: [
       ...angular.configs.templateRecommended,

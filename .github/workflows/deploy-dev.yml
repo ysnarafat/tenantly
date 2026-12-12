@@ -10,13 +10,21 @@ on:
 jobs:
   deploy-dev:
     runs-on: ubuntu-latest
-    environment: dev 
+    environment: dev
+    env:
+      # Password auth (active). sshpass reads the password from SSHPASS.
+      SSHPASS: ${{ secrets.DEV_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+    # ---- KEY-BASED AUTH (disabled, uncomment to switch back) ----
+    # - uses: webfactory/ssh-agent@v0.9.0
+    #   with:
+    #     ssh-private-key: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+
+      # ---- PASSWORD AUTH ----
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
 
       - name: Copy files to dev server
         run: |
@@ -24,15 +32,21 @@ jobs:
             --exclude '.env' \
             --exclude 'notification-logs' \
             --exclude '.git' \
-            -e "ssh -o StrictHostKeyChecking=no" \
+            -e "sshpass -e ssh -o StrictHostKeyChecking=no -o PreferredAuthentications=password -o PubkeyAuthentication=no" \
             ./ \
             ${{ secrets.DEV_USER }}@${{ secrets.DEV_HOST }}:/home/${{ secrets.DEV_USER }}/tenantly-dev/ \
             --rsync-path="mkdir -p /home/${{ secrets.DEV_USER }}/tenantly-dev && rsync"
+          # Key-based version (disabled):
+          # -e "ssh -o StrictHostKeyChecking=no" \
 
       - name: Deploy with Docker Compose
         run: |
-          ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=5 ${{ secrets.DEV_USER }}@${{ secrets.DEV_HOST }} "
+          sshpass -e ssh -o StrictHostKeyChecking=no -o PreferredAuthentications=password -o PubkeyAuthentication=no \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=5 \
+            ${{ secrets.DEV_USER }}@${{ secrets.DEV_HOST }} "
             cd /home/${{ secrets.DEV_USER }}/tenantly-dev &&
             docker compose -f docker-compose.yml -f docker-compose.dev.yml pull &&
             docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
           "
+          # Key-based version (disabled): same command without "sshpass -e" and the two
+          # -o PreferredAuthentications / PubkeyAuthentication options.

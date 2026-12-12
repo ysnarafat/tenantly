@@ -160,7 +160,7 @@ func (m *MockPaymentRepo) NewMethod(args...) (ReturnType, error) {
 ### Frontend (Angular) - Standalone Components with Feature-Level State
 
 ```
-src/app/
+src/frontend/projects/customer-portal/src/app/
 ├── core/            # Singletons: services, guards, interceptors
 │   ├── services/    # API clients, auth, state management
 │   ├── guards/      # Route guards
@@ -177,7 +177,7 @@ src/app/
 
 **Key Patterns:**
 - Standalone components (no NgModule). All routes use `loadComponent: () => import(...).then(m => m.ComponentClass)`.
-- Global state via NgRx in `src/app/store/`; features can have their own store under `features/[name]/store/`.
+- Global state via NgRx in `src/frontend/projects/customer-portal/src/app/store/`; features can have their own store under `features/[name]/store/`.
 - Services use RxJS observables. Prefer `signal()` and `computed()` over traditional change detection.
 - Material Design for UI. Environment files for config.
 
@@ -239,7 +239,7 @@ Role constants live in `internal/middleware/auth.go`. Middleware helpers: `Requi
 
 Frontend supports **English** and **Bangla** translations using **ngx-translate**.
 
-Translation files: `src/frontend/src/assets/i18n/en.json` and `bn.json` — must always be kept in sync (same keys, same structure).
+Translation files: `src/frontend/projects/customer-portal/src/assets/i18n/en.json` and `bn.json` — must always be kept in sync (same keys, same structure).
 
 All keys use 3-level hierarchy: `NAMESPACE.SECTION.KEY`. The `COMMON` namespace holds shared UI vocabulary (buttons, errors, pagination) used across features.
 
@@ -338,7 +338,7 @@ go test -v ./internal/repositories/...
 
 **Build Budgets** (Angular):
 - Component style budget: 20kB max error
-- Adjust in `angular.json` under `projects → tenantly-frontend → architect → build → configurations → production → budgets`
+- Adjust in `angular.json` under `projects → customer-portal → architect → build → configurations → production → budgets`
 
 ### Git Conventions (from CONTRIBUTING.md)
 - **Branch naming**: `feat/`, `fix/`, `chore/`, `docs/`, `test/`, `topic/` prefixes

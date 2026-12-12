@@ -1,4 +1,4 @@
-FROM node:25-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 
@@ -15,4 +15,4 @@ COPY . .
 EXPOSE 4200
 
 # Run Angular dev server with polling (for Docker FS notifications)
-CMD ["ng", "serve", "--host", "0.0.0.0", "--poll", "2000"]
+CMD ["npm", "run", "start:network", "--", "--poll", "2000"]
