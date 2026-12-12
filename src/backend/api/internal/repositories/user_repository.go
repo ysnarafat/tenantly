@@ -1,7 +1,9 @@
 package repositories
 
 import (
+	"database/sql"
 	"fmt"
+	"strings"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/ysnarafat/tenantly/internal/models"
@@ -9,6 +11,41 @@ import (
 
 type UserRepository struct {
 	db *sqlx.DB
+}
+
+// CreateInvitedUser consumes the invitation and creates the user and membership atomically.
+func (r *UserRepository) CreateInvitedUser(user *models.User, token string) error {
+	tx, err := r.db.Beginx()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	var orgID int
+	var email, role string
+	err = tx.QueryRow(`SELECT organization_id, email, role FROM user_invitations
+		WHERE invitation_token = $1 AND accepted_at IS NULL AND expires_at > (NOW() AT TIME ZONE 'UTC') FOR UPDATE`, token).Scan(&orgID, &email, &role)
+	if err == sql.ErrNoRows {
+		return fmt.Errorf("invitation not found or already accepted or expired")
+	}
+	if err != nil {
+		return err
+	}
+	if !strings.EqualFold(email, user.Email) || user.OrganizationID == nil || *user.OrganizationID != orgID || user.Role != role {
+		return fmt.Errorf("invitation no longer matches registration")
+	}
+	err = tx.QueryRow(`INSERT INTO users (username, email, password_hash, role, active, first_name, last_name, organization_id, status)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id, created_at, updated_at`,
+		user.Username, user.Email, user.PasswordHash, user.Role, user.Active, user.FirstName, user.LastName, user.OrganizationID, user.Status).Scan(&user.ID, &user.CreatedAt, &user.UpdatedAt)
+	if err != nil {
+		return fmt.Errorf("create invited user: %w", err)
+	}
+	if _, err = tx.Exec(`INSERT INTO user_organization_roles (user_id, organization_id, role) VALUES ($1,$2,$3)`, user.ID, orgID, role); err != nil {
+		return fmt.Errorf("assign invited organization role: %w", err)
+	}
+	if _, err = tx.Exec(`UPDATE user_invitations SET accepted_at = NOW(), accepted_by_user_id = $1 WHERE invitation_token = $2`, user.ID, token); err != nil {
+		return fmt.Errorf("accept invitation: %w", err)
+	}
+	return tx.Commit()
 }
 
 func NewUserRepository(db *sqlx.DB) *UserRepository {

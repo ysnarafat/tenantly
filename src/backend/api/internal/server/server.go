@@ -167,6 +167,10 @@ func (s *Server) setupRoutes() {
 		public := v1.Group("/public")
 		{
 			public.GET("/plans", operationsHandler.ListPublicPlans)
+			marketing := handlers.NewMarketingHandler(invitationEmailSender)
+			inquiryLimiter := middleware.NewRateLimiter(5, time.Minute)
+			public.POST("/inquiries", middleware.RateLimitMiddleware(inquiryLimiter, auditService), marketing.SubmitInquiry)
+			public.POST("/marketing-events", marketing.RecordEvent)
 		}
 
 		// Public receipt download route — no auth, reached via the "payment

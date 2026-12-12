@@ -36,9 +36,10 @@ type Tenant struct {
 	// Plaintext nid_number is available from tenant_pii for backfill/SMS but should
 	// not be serialized in API responses (use NIDLastFour instead).
 	NIDNumber    string `json:"-" db:"nid_number"`                // plaintext (memory-only, not serialized)
-	NIDEncrypted string `json:"-" db:"nid_encrypted"`             // ciphertext
+	NIDEncrypted string `json:"-" db:"nid_encrypted"`             // ciphertext (version-prefixed)
 	NIDLastFour  string `json:"nid_last_four" db:"nid_last_four"` // non-sensitive projection
 	NIDHash      string `json:"-" db:"nid_hash"`                  // deterministic hash for lookups
+	KeyVersion   int    `json:"-" db:"key_version"`               // encryption key version used for this row
 }
 
 // TenantResponse represents the API response for a tenant. Phone/Email are

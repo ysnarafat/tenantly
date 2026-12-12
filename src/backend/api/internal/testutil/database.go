@@ -113,7 +113,6 @@ func newMigrate(connStr string) (*migrate.Migrate, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer func() { _, _ = m.Close() }()
 
 	version, dirty, err := m.Version()
 	if err != nil && err != migrate.ErrNilVersion {
@@ -158,8 +157,11 @@ func ResetSchema(connStr string) error {
 
 // SetupTestDBWithConfig allows custom configuration
 func SetupTestDBWithConfig(t *testing.T, config *TestDBConfig) (*sqlx.DB, func()) {
-	connStr := config.URL()
+	return setupTestDBURL(t, config.URL())
+}
 
+func setupTestDBURL(t *testing.T, connStr string) (*sqlx.DB, func()) {
+	t.Helper()
 	db, err := sqlx.Connect("postgres", connStr)
 	if err != nil {
 		t.Skipf("Skipping test: Cannot connect to PostgreSQL: %v", err)
@@ -184,8 +186,7 @@ func SetupTestDBWithConfig(t *testing.T, config *TestDBConfig) (*sqlx.DB, func()
 // SetupTestDB creates a test database connection and runs migrations
 // Returns the database connection and a cleanup function
 func SetupTestDB(t *testing.T) (*sqlx.DB, func()) {
-	config := DefaultTestDBConfig()
-	return SetupTestDBWithConfig(t, config)
+	return setupTestDBURL(t, DefaultTestDatabaseURL())
 }
 
 // SetupTestDBNamed is SetupTestDB against a database of its own, created on
@@ -194,22 +195,20 @@ func SetupTestDB(t *testing.T) (*sqlx.DB, func()) {
 // each other's schema mid-run. Each package that needs a live database should
 // therefore claim its own name.
 func SetupTestDBNamed(t *testing.T, dbName string) (*sqlx.DB, func()) {
-	if _, err := EnsureTestDatabase(dbName); err != nil {
+	connStr, err := EnsureTestDatabase(dbName)
+	if err != nil {
 		t.Skipf("Skipping test: Cannot reach test database %q: %v", dbName, err)
 		return nil, nil
 	}
-	config := DefaultTestDBConfig()
-	config.DBName = dbName
-
 	// Reset first: a suite sharing this database may have left rows behind
 	// (soft deletes in particular survive their own teardown), and those
 	// collide with fixture codes here.
-	if err := ResetSchema(config.URL()); err != nil {
-		t.Skipf("Skipping test: Cannot reset test database %q: %v", dbName, err)
+	if err := ResetSchema(connStr); err != nil {
+		t.Fatalf("Cannot reset test database %q: %v", dbName, err)
 		return nil, nil
 	}
 
-	return SetupTestDBWithConfig(t, config)
+	return setupTestDBURL(t, connStr)
 }
 
 // CreateTestProperty is a helper to create a test property for repository tests
@@ -280,11 +279,12 @@ func CreateTestTenant(t *testing.T, db *sqlx.DB, orgID int) int {
 	nidHash := "test_nid_hash"
 	phoneHash := "test_phone_hash"
 	emailHash := "test_email_hash"
-	err = db.QueryRow(`
-		INSERT INTO tenant_pii (tenant_id, phone_number, phone_encrypted, phone_hash, email, email_encrypted, email_hash, nid_number, nid_encrypted, nid_last_four, nid_hash)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+	keyVersion := 1
+	_, err = db.Exec(`
+		INSERT INTO tenant_pii (tenant_id, phone_number, phone_encrypted, phone_hash, email, email_encrypted, email_hash, nid_number, nid_encrypted, nid_last_four, nid_hash, key_version)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
 		tenantID, "+8801234567890", "encrypted_phone", phoneHash, "test@example.com", "encrypted_email", emailHash,
-		"7890", "encrypted_nid", "7890", nidHash).Scan(&tenantID)
+		"7890", "encrypted_nid", "7890", nidHash, keyVersion)
 	if err != nil {
 		t.Fatalf("Failed to create test tenant pii: %v", err)
 	}

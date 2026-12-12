@@ -246,6 +246,7 @@ func (r *PaymentRepository) GetActiveLeasesForPeriod(orgID, month, year int, bui
 			COALESCE((SELECT SUM(amount) FROM lease_charges WHERE lease_id = l.id AND active = true), 0) AS charges_total
 		FROM leases l
 		LEFT JOIN tenants t ON l.tenant_id = t.id
+		LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
 		LEFT JOIN units u ON l.unit_id = u.id
 		LEFT JOIN buildings b ON u.building_id = b.id
 		LEFT JOIN properties pr ON u.property_id = pr.id
@@ -304,6 +305,7 @@ func (r *PaymentRepository) GetTenantPaymentSummary(orgID int) ([]*models.Tenant
 			COALESCE(SUM(p.amount_due), 0)   AS total_due,
 			COALESCE(SUM(p.amount_paid), 0)  AS total_paid
 		FROM tenants t
+		LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
 		LEFT JOIN leases l  ON l.tenant_id = t.id AND l.active = true
 		LEFT JOIN units u   ON l.unit_id = u.id
 		LEFT JOIN buildings b  ON u.building_id = b.id

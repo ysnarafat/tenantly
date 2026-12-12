@@ -21,7 +21,7 @@ func BackfillTenantNID(db *sqlx.DB, nid *appcrypto.NIDProtector) error {
 		SELECT EXISTS (
 			SELECT 1 FROM information_schema.columns
 			WHERE table_name = 'tenants' AND column_name = 'nid_number'
-		`).Scan(&hasColumn); err != nil {
+		)`).Scan(&hasColumn); err != nil {
 		return fmt.Errorf("failed to check for nid_number column: %w", err)
 	}
 	if !hasColumn {
@@ -58,6 +58,7 @@ func BackfillTenantNID(db *sqlx.DB, nid *appcrypto.NIDProtector) error {
 		return nil
 	}
 
+	keyVersion := nid.CurrentVersion()
 	for _, p := range todo {
 		encrypted, err := nid.Encrypt(p.plaintext)
 		if err != nil {
@@ -65,8 +66,9 @@ func BackfillTenantNID(db *sqlx.DB, nid *appcrypto.NIDProtector) error {
 		}
 		_, err = db.Exec(`
 			UPDATE tenant_pii
-			SET nid_encrypted = $1, nid_last_four = $2, nid_hash = $3, nid_number = NULL
-			WHERE tenant_id = $4`, encrypted, appcrypto.LastFour(p.plaintext), nid.Hash(p.plaintext), p.tenantID)
+			SET nid_encrypted = $1, nid_last_four = $2, nid_hash = $3, nid_number = NULL, key_version = $4
+			WHERE tenant_id = $5`,
+			encrypted, appcrypto.LastFour(p.plaintext), nid.Hash(p.plaintext), keyVersion, p.tenantID)
 		if err != nil {
 			return fmt.Errorf("failed to back-fill NID for tenant %d: %w", p.tenantID, err)
 		}

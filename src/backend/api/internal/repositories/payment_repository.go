@@ -53,6 +53,7 @@ const paymentWithDetailCols = `
 const paymentDetailJoinsQ = `
 	LEFT JOIN units u       ON p.unit_id = u.id
 	LEFT JOIN tenants t     ON p.tenant_id = t.id
+	LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
 	LEFT JOIN buildings b   ON p.building_id = b.id
 	LEFT JOIN properties pr ON p.property_id = pr.id`
 
@@ -441,6 +442,7 @@ func (r *PaymentRepository) SearchLeases(orgID int, query string) ([]*models.Lea
 			), 0) AS outstanding_balance
 		FROM leases l
 		LEFT JOIN tenants t    ON l.tenant_id = t.id
+		LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
 		LEFT JOIN units u      ON l.unit_id = u.id
 		LEFT JOIN buildings b  ON u.building_id = b.id
 		LEFT JOIN properties p ON u.property_id = p.id
