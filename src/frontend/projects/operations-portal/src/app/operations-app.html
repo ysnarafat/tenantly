@@ -1,0 +1,99 @@
+@if (!vm.authenticated) {
+<main class="login-page">
+  <form class="login-card" (ngSubmit)="vm.login()">
+    <div class="brand-mark">T</div>
+    <p class="eyebrow">TENANTLY · INTERNAL</p>
+    <h1>Operations portal</h1>
+    <p class="muted">Sign in with a platform administrator account.</p>
+    @if (vm.loginError) {
+    <div class="message error" role="alert">{{ vm.loginError }}</div>
+    }
+    <label>
+      Username
+      <input name="username" [(ngModel)]="vm.username" required autocomplete="username" />
+    </label>
+    <label>
+      Password
+      <input
+        name="password"
+        type="password"
+        [(ngModel)]="vm.password"
+        required
+        autocomplete="current-password"
+      />
+    </label>
+    <button class="primary wide" type="submit" [disabled]="vm.busy">
+      {{ vm.busy ? 'Signing in…' : 'Sign in' }}
+    </button>
+  </form>
+</main>
+} @else {
+<div class="portal-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Tenantly Operations home">
+      <span class="brand-mark">T</span>
+      <span>Tenantly <small>OPERATIONS</small></span>
+    </a>
+    <nav class="workspace-nav" aria-label="Operations workspace">
+      <p class="nav-label">WORKSPACE</p>
+      <button [attr.aria-pressed]="vm.activeTab === 'plans'" (click)="vm.selectTab('plans')">
+        <span class="nav-icon" aria-hidden="true">◇</span> Plans & pricing
+      </button>
+      <button
+        [attr.aria-pressed]="vm.activeTab === 'customers'"
+        (click)="vm.selectTab('customers')"
+      >
+        <span class="nav-icon" aria-hidden="true">▦</span> Customers
+      </button>
+      <button
+        [attr.aria-pressed]="vm.activeTab === 'onboarding'"
+        (click)="vm.selectTab('onboarding')"
+      >
+        <span class="nav-icon" aria-hidden="true">＋</span> Onboard organization
+      </button>
+      <button [attr.aria-pressed]="vm.activeTab === 'support'" (click)="vm.selectTab('support')">
+        <span class="nav-icon" aria-hidden="true">◷</span> Support
+      </button>
+    </nav>
+    <button type="button" class="logout mobile-logout" (click)="vm.logout()">Sign out</button>
+    <div class="workspace-picker">
+      <label for="operations-workspace">Workspace</label>
+      <select
+        id="operations-workspace"
+        [ngModel]="vm.activeTab"
+        (ngModelChange)="vm.selectTab($event)"
+      >
+        <option value="plans">Plans &amp; pricing</option>
+        <option value="customers">Customers</option>
+        <option value="onboarding">Onboard organization</option>
+        <option value="support">Support</option>
+      </select>
+    </div>
+    <div class="sidebar-bottom">
+      <span>Platform administration</span>
+      <button class="logout" (click)="vm.logout()">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <span class="breadcrumb">Tenantly <span>/</span> Operations</span>
+      <span class="secure-label"><span></span> Staff-only workspace</span>
+    </header>
+
+    @if (vm.error) {
+    <div class="message error" role="alert">{{ vm.error }}</div>
+    } @if (vm.notice) {
+    <div class="message success" role="status">{{ vm.notice }}</div>
+    } @if (vm.activeTab === 'plans') {
+    <ops-plans />
+    } @if (vm.activeTab === 'customers') {
+    <ops-customers />
+    } @if (vm.activeTab === 'onboarding') {
+    <ops-onboarding />
+    } @if (vm.activeTab === 'support') {
+    <ops-support />
+    }
+  </main>
+</div>
+}

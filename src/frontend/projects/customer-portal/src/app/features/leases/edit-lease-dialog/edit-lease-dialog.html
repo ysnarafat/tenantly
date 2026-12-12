@@ -1,0 +1,183 @@
+<h2 mat-dialog-title>
+  {{ endingTenancy ? 'End Tenancy' : ('EDIT_LEASE_DIALOG.TITLE' | translate) }}
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <!-- Context info (read-only) -->
+  <div class="context-card">
+    <div class="context-row">
+      <mat-icon>apartment</mat-icon>
+      <div>
+        <div class="context-label">Unit</div>
+        <div class="context-value">
+          {{ lease.unit_number }} — {{ lease.building_name }} · {{ lease.property_name }}
+        </div>
+      </div>
+    </div>
+    <div class="context-row">
+      <mat-icon>person</mat-icon>
+      <div>
+        <div class="context-label">Tenant</div>
+        <div class="context-value">
+          {{ lease.tenant_name }}@if (lease.tenant_phone) {
+          <span> · {{ lease.tenant_phone }}</span>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="context-row">
+      <mat-icon>date_range</mat-icon>
+      <div>
+        <div class="context-label">Duration</div>
+        <div class="context-value">
+          {{ lease.start_date | date:'mediumDate' }} → {{ lease.end_date | date:'mediumDate' }} ({{
+          lease.duration_months }} months)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (endingTenancy) {
+  <!-- ── End Tenancy confirm view ────────────────────────────────────────── -->
+  <div class="end-tenancy-view">
+    <div class="end-tenancy-warning">
+      <mat-icon>info</mat-icon>
+      <span
+        >Ending this tenancy closes out the lease as of the move-out date — it stays in lease
+        history with its original terms intact.</span
+      >
+    </div>
+    <mat-form-field appearance="outline">
+      <mat-label>Move-out date</mat-label>
+      <input
+        matInput
+        [matDatepicker]="moveOutPicker"
+        [formControl]="moveOutDate"
+        [min]="minMoveOutDate"
+      />
+      <mat-datepicker-toggle matSuffix [for]="moveOutPicker"></mat-datepicker-toggle>
+      <mat-datepicker #moveOutPicker></mat-datepicker>
+      @if (moveOutDate.touched && moveOutDate.invalid) {
+      <mat-error>Move-out date is required</mat-error>
+      }
+    </mat-form-field>
+  </div>
+  } @else {
+  <!-- Editable fields -->
+  <form [formGroup]="editForm" class="edit-form">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'EDIT_LEASE_DIALOG.FIELDS.LEASE_TYPE' | translate }}</mat-label>
+      <mat-select formControlName="lease_type">
+        <mat-option value="Residential">Residential</mat-option>
+        <mat-option value="Commercial">Commercial</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Corrects the lease's own term (e.g. a wrong date entered at creation)
+         — to extend/renew the lease into a new term instead, use "Renew"
+         from the lease list, which keeps this term's history intact. -->
+    <div class="row-fields">
+      <mat-form-field appearance="outline">
+        <mat-label>Start Date</mat-label>
+        <input matInput [matDatepicker]="editStartDate" formControlName="start_date" />
+        <mat-datepicker-toggle matSuffix [for]="editStartDate"></mat-datepicker-toggle>
+        <mat-datepicker #editStartDate></mat-datepicker>
+        @if (editForm.get('start_date')?.hasError('required')) {
+        <mat-error>Required</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>End Date</mat-label>
+        <input matInput [matDatepicker]="editEndDate" formControlName="end_date" />
+        <mat-datepicker-toggle matSuffix [for]="editEndDate"></mat-datepicker-toggle>
+        <mat-datepicker #editEndDate></mat-datepicker>
+        @if (editForm.get('end_date')?.hasError('required')) {
+        <mat-error>Required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+    @if (editForm.hasError('endBeforeStart') && editForm.get('end_date')?.touched) {
+    <div class="field-error">End date must be after the start date</div>
+    }
+
+    <div class="row-fields">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'EDIT_LEASE_DIALOG.FIELDS.MONTHLY_RENT' | translate }}</mat-label>
+        <mat-icon matPrefix>payments</mat-icon>
+        <input matInput type="number" formControlName="monthly_rent" min="1" />
+        @if (editForm.get('monthly_rent')?.hasError('required')) {
+        <mat-error>Required</mat-error>
+        } @if (editForm.get('monthly_rent')?.hasError('min')) {
+        <mat-error>Must be greater than 0</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'EDIT_LEASE_DIALOG.FIELDS.SECURITY_DEPOSIT' | translate }}</mat-label>
+        <mat-icon matPrefix>savings</mat-icon>
+        <input matInput type="number" formControlName="security_deposit" min="0" />
+      </mat-form-field>
+    </div>
+
+    <!-- ── Recurring Charges Section ─────────────────────────────────────── -->
+    <div class="section-divider"></div>
+    <h3 class="section-title">{{ 'LEASE_CHARGES.SECTION_TITLE' | translate }}</h3>
+    @if (chargesLoading) {
+    <mat-spinner diameter="24"></mat-spinner>
+    } @else {
+    <app-lease-charges-editor [leaseId]="lease.id" [(charges)]="charges"></app-lease-charges-editor>
+    }
+
+    <!-- ── Custom Fields Section ────────────────────────────────────────── -->
+    <div class="section-divider"></div>
+    <h3 class="section-title">{{ 'LEASE_CUSTOM_FIELDS.SECTION_TITLE' | translate }}</h3>
+    <app-lease-custom-fields-editor
+      [(customFields)]="customFields"
+    ></app-lease-custom-fields-editor>
+
+    @if (lease.active) {
+    <div class="section-divider"></div>
+    <button type="button" class="end-tenancy-link" (click)="startEndingTenancy()">
+      <mat-icon>logout</mat-icon>
+      Tenant is moving out
+    </button>
+    }
+  </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (endingTenancy) {
+  <button mat-button type="button" (click)="cancelEndingTenancy()" [disabled]="submitLoading">
+    Back
+  </button>
+  <button
+    mat-flat-button
+    color="warn"
+    type="button"
+    (click)="confirmEndTenancy()"
+    [disabled]="submitLoading"
+  >
+    @if (submitLoading) {
+    <mat-spinner diameter="18" style="display: inline-block; margin-right: 8px"></mat-spinner>
+    } {{ submitLoading ? 'Ending…' : 'End Tenancy' }}
+  </button>
+  } @else {
+  <button mat-button type="button" (click)="onCancel()" [disabled]="submitLoading">
+    {{ 'COMMON.BUTTONS.CANCEL' | translate }}
+  </button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="onSubmit()"
+    [disabled]="submitLoading || editForm.invalid"
+  >
+    @if (submitLoading) {
+    <mat-spinner diameter="18" style="display: inline-block; margin-right: 8px"></mat-spinner>
+    } {{ submitLoading ? ('EDIT_LEASE_DIALOG.BUTTONS.SAVING' | translate) :
+    ('EDIT_LEASE_DIALOG.BUTTONS.SAVE' | translate) }}
+  </button>
+  }
+</mat-dialog-actions>

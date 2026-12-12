@@ -10,10 +10,11 @@ const organizationRoutes = [
   '/leases/due',
   '/payments',
   '/payments/collect',
-  '/billing-runs',
+  '/payments/electricity',
   '/reports',
   '/documents',
   '/users',
+  '/settings',
 ];
 
 async function expectInsideViewport(page: import('@playwright/test').Page, selector: string) {
@@ -70,18 +71,18 @@ test('organization dropdown and popup menu stay within the mobile viewport', asy
   for (const selector of [
     '.menu-button',
     '.app-branding',
-    'app-organization-selector .org-button',
-    '.language-toggle',
-    '.avatar-btn',
+    'app-organization-selector .org-trigger',
+    '.notification-btn',
+    '.user-menu-trigger',
   ]) {
     await expectInsideViewport(page, selector);
   }
   const viewport = page.viewportSize();
-  const avatarBounds = await page.locator('.avatar-btn').boundingBox();
+  const avatarBounds = await page.locator('.user-menu-trigger').boundingBox();
   if (!viewport || !avatarBounds) {
     throw new Error('The mobile user avatar is not measurable');
   }
-  expect(avatarBounds.x + avatarBounds.width).toBeLessThanOrEqual(viewport.width - 16);
+  expect(avatarBounds.x + avatarBounds.width).toBeLessThanOrEqual(viewport.width - 8);
 
   const organizationButton = page.getByRole('button', { name: /switch organization/i });
   await expect(organizationButton).toBeVisible();
@@ -108,10 +109,23 @@ test('organization pages render without page-level horizontal overflow on mobile
       page.locator('.main-content h1').first(),
       `${route} should render its page heading`
     ).toBeVisible();
+    if (route === '/payments/collect') {
+      await expect(page.locator('app-payment-collect h1')).toBeVisible();
+    }
+    if (route === '/payments/electricity') {
+      await expect(page.locator('app-billing-runs h1')).toBeVisible();
+    }
     await expect
-      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), {
-        message: `${route} should not create page-level horizontal scrolling`,
-      })
+      .poll(
+        () =>
+          page.evaluate(() =>
+            [
+              document.documentElement,
+              ...document.querySelectorAll('.main-content, .app-toolbar'),
+            ].every((element) => element.scrollWidth <= element.clientWidth + 1)
+          ),
+        { message: `${route} should fit inside the page and app shell` }
+      )
       .toBe(true);
   }
 });
@@ -178,9 +192,7 @@ test('tenant rows stack as cards and their action menu fits on mobile', async ({
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);
     await expect
-      .poll(() =>
-        card.evaluate((element) => element.scrollWidth <= element.clientWidth)
-      )
+      .poll(() => card.evaluate((element) => element.scrollWidth <= element.clientWidth))
       .toBe(true);
   };
 

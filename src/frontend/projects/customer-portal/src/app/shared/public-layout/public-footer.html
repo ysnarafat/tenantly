@@ -1,0 +1,14 @@
+﻿<footer class="public-footer">
+  <div class="brand">
+    <mat-icon aria-hidden="true">domain_add</mat-icon
+    ><span>Tenantly &bull; {{ 'HOMEPAGE.FOOTER.TAGLINE' | translate }}</span>
+  </div>
+  <div class="footer-end">
+    <nav [attr.aria-label]="'HOMEPAGE.FOOTER.NAV_LABEL' | translate">
+      <a routerLink="/home" fragment="pricing">{{ 'HOMEPAGE.NAV.PRICING' | translate }}</a
+      ><a routerLink="/home" fragment="faq">{{ 'HOMEPAGE.NAV.FAQ' | translate }}</a
+      ><a routerLink="/contact">{{ 'HOMEPAGE.NAV.CONTACT' | translate }}</a>
+    </nav>
+    <span>&copy; {{ currentYear }} Tenantly</span>
+  </div>
+</footer>

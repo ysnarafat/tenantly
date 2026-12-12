@@ -1,0 +1,162 @@
+﻿<div class="ct-page">
+  <app-public-header></app-public-header>
+  <main>
+    <section class="ct-hero">
+      <div class="ct-container">
+        <p class="ct-eyebrow">{{ 'CONTACT_PAGE.NEW.EYEBROW' | translate }}</p>
+        <h1>
+          {{ (intent === 'pricing' ? 'CONTACT_PAGE.FORM.PRICING_TITLE' : 'CONTACT_PAGE.NEW.TITLE') |
+          translate }}
+        </h1>
+        <p>{{ 'CONTACT_PAGE.NEW.SUBTITLE' | translate }}</p>
+      </div>
+    </section>
+    <section class="ct-body">
+      <div class="ct-container ct-grid">
+        <div class="ct-channels">
+          <article class="ct-channel">
+            <span class="ct-icon"><mat-icon>mail</mat-icon></span>
+            <div>
+              <h2>{{ 'CONTACT_PAGE.NEW.EMAIL_TITLE' | translate }}</h2>
+              <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
+              <p>{{ 'CONTACT_PAGE.EMAIL.RESPONSE' | translate }}</p>
+            </div>
+          </article>
+          <article class="ct-channel">
+            <span class="ct-icon"><mat-icon>play_circle</mat-icon></span>
+            <div>
+              <h2>{{ 'CONTACT_PAGE.NEW.WALKTHROUGH' | translate }}</h2>
+              <p>{{ 'CONTACT_PAGE.NEW.WALKTHROUGH_BODY' | translate }}</p>
+              <div class="ct-channel-links">
+                <a routerLink="/request-demo"
+                  >{{ 'HOMEPAGE.M3.REQUEST_DEMO' | translate }} &rarr;</a
+                >
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="ct-form-card">
+          <h2>{{ 'CONTACT_PAGE.NEW.FORM_TITLE' | translate }}</h2>
+          <p>{{ 'CONTACT_PAGE.NEW.FORM_BODY' | translate }}</p>
+          @if (submission() === 'received') {
+          <div class="ct-success" role="status">
+            <mat-icon>check_circle</mat-icon>{{ 'CONTACT_PAGE.FORM.RECEIVED' | translate }}
+          </div>
+          } @else {
+          <form class="ct-inquiry" [formGroup]="inquiryForm" (ngSubmit)="submit()">
+            <div class="ct-form-row">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                ><mat-label>{{ 'CONTACT_PAGE.NEW.NAME' | translate }}</mat-label
+                ><input
+                  matInput
+                  formControlName="name"
+                  autocomplete="name"
+                  maxlength="120"
+                  required
+                /><mat-error>{{ 'CONTACT_PAGE.ERRORS.NAME' | translate }}</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                ><mat-label>{{ 'CONTACT_PAGE.NEW.PHONE' | translate }}</mat-label
+                ><input
+                  matInput
+                  formControlName="phone"
+                  type="tel"
+                  autocomplete="tel"
+                  maxlength="40"
+                  required
+                /><mat-error>{{ 'CONTACT_PAGE.ERRORS.PHONE' | translate }}</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="ct-form-row">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                ><mat-label>{{ 'CONTACT_PAGE.FORM.EMAIL' | translate }}</mat-label
+                ><input
+                  matInput
+                  formControlName="email"
+                  type="email"
+                  autocomplete="email"
+                  maxlength="254"
+                  required
+                /><mat-error
+                  >{{ (inquiryForm.controls.email.hasError('required') ?
+                  'CONTACT_PAGE.ERRORS.EMAIL_REQUIRED' : 'CONTACT_PAGE.ERRORS.EMAIL_INVALID') |
+                  translate }}</mat-error
+                >
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                ><mat-label>{{ 'CONTACT_PAGE.FORM.UNITS' | translate }}</mat-label
+                ><input
+                  matInput
+                  formControlName="units"
+                  type="number"
+                  min="1"
+                  max="1000000"
+                  step="1"
+                  required
+                /><mat-error
+                  >{{ (inquiryForm.controls.units.hasError('required') ?
+                  'CONTACT_PAGE.ERRORS.UNITS_REQUIRED' : 'CONTACT_PAGE.ERRORS.UNITS_INVALID') |
+                  translate }}</mat-error
+                >
+              </mat-form-field>
+            </div>
+            <div class="ct-form-row">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                ><mat-label>{{ 'CONTACT_PAGE.NEW.TOPIC' | translate }}</mat-label
+                ><mat-select formControlName="topic" required>
+                  <mat-option value="pricing"
+                    >{{ 'CONTACT_PAGE.NEW.TOPIC_PRICING' | translate }}</mat-option
+                  >
+                  <mat-option value="migration"
+                    >{{ 'CONTACT_PAGE.NEW.TOPIC_MIGRATION' | translate }}</mat-option
+                  >
+                  <mat-option value="team"
+                    >{{ 'CONTACT_PAGE.NEW.TOPIC_TEAM' | translate }}</mat-option
+                  >
+                  <mat-option value="support"
+                    >{{ 'CONTACT_PAGE.NEW.TOPIC_SUPPORT' | translate }}</mat-option
+                  > </mat-select
+                ><mat-error>{{ 'CONTACT_PAGE.ERRORS.TOPIC' | translate }}</mat-error>
+              </mat-form-field>
+              @if (intent === 'pricing') {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                ><mat-label>{{ 'CONTACT_PAGE.FORM.PLAN' | translate }}</mat-label
+                ><mat-select formControlName="plan">
+                  <mat-option value=""
+                    >{{ 'CONTACT_PAGE.FORM.PLAN_UNDECIDED' | translate }}</mat-option
+                  >
+                  @for (plan of planCodes; track plan) {
+                  <mat-option [value]="plan"
+                    >{{ ('CONTACT_PAGE.FORM.PLAN_' + plan) | translate }}</mat-option
+                  >
+                  }
+                </mat-select></mat-form-field
+              >
+              }
+            </div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic"
+              ><mat-label>{{ 'CONTACT_PAGE.NEW.MESSAGE' | translate }}</mat-label
+              ><textarea
+                matInput
+                formControlName="message"
+                rows="4"
+                maxlength="2000"
+                required
+              ></textarea>
+              <mat-error>{{ 'CONTACT_PAGE.ERRORS.MESSAGE' | translate }}</mat-error>
+            </mat-form-field>
+            <button mat-flat-button class="ct-primary" type="submit" [disabled]="sending()">
+              {{ (sending() ? 'CONTACT_PAGE.FORM.SENDING' : 'CONTACT_PAGE.NEW.SEND') | translate }}
+              <mat-icon>send</mat-icon>
+            </button>
+            @if (submission() === 'error') {
+            <p class="ct-error" role="alert">{{ 'CONTACT_PAGE.FORM.ERROR' | translate }}</p>
+            }
+          </form>
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+  <app-public-footer></app-public-footer>
+</div>

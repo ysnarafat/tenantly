@@ -1,0 +1,329 @@
+<div class="users-page-container">
+  <header class="page-header">
+    <div class="header-titles">
+      <div class="title-row">
+        <h1 class="page-title">{{ 'USER_LIST.PAGE_TITLE' | translate }}</h1>
+        <span class="m3-count-badge">
+          {{ allUsers().length }} {{ 'USER_LIST.STATS.TOTAL' | translate }}
+        </span>
+        <span class="m3-count-badge m3-count-badge--success">
+          {{ activeCount() }} {{ 'USER_LIST.STATS.ACTIVE' | translate }}
+        </span>
+      </div>
+      <p class="page-subtitle">{{ 'USER_LIST.SUBTITLE' | translate }}</p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        mat-stroked-button
+        class="m3-pill-button m3-pill-button--outlined"
+        (click)="inviteUser()"
+      >
+        <mat-icon class="btn-icon">mail</mat-icon>
+        {{ 'USER_LIST.BUTTONS.INVITE_USER' | translate }}
+      </button>
+      <button
+        mat-flat-button
+        color="primary"
+        class="m3-pill-button m3-pill-button--primary"
+        (click)="createUser()"
+      >
+        <mat-icon class="btn-icon">person_add</mat-icon>
+        {{ 'USER_LIST.BUTTONS.CREATE_USER' | translate }}
+      </button>
+    </div>
+  </header>
+
+  @if (!isMobile()) {
+  <mat-card class="tenantly-table-card">
+    <ng-container *ngTemplateOutlet="filterToolbar"></ng-container>
+
+    @if (loading()) {
+    <div class="table-loading" role="status">
+      <p class="empty-title">{{ 'USER_LIST.LOADING' | translate }}</p>
+    </div>
+    } @else {
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort class="tenantly-m3-table">
+        <!-- User (avatar, display name, username, id) -->
+        <ng-container matColumnDef="username">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'USER_LIST.TABLE.NAME' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let user">
+            <div class="user-cell">
+              <div class="user-avatar">{{ avatarInitials(user) }}</div>
+              <div class="user-info">
+                <span class="user-name">{{ displayName(user) }}</span>
+                <span class="username-subtext">{{ '@' + user.username }}</span>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Email -->
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'USER_LIST.TABLE.EMAIL' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let user">
+            <div class="email-cell">
+              <mat-icon class="inline-icon">mail_outline</mat-icon>
+              <span class="email-text">{{ user.email }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Role -->
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'USER_LIST.TABLE.ROLE' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let user">
+            <span class="role-pill" [ngClass]="roleClass(user.role)">{{ user.role }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Status -->
+        <ng-container matColumnDef="active">
+          <th mat-header-cell *matHeaderCellDef>{{ 'USER_LIST.TABLE.STATUS' | translate }}</th>
+          <td mat-cell *matCellDef="let user">
+            <span
+              class="m3-chip"
+              [class.m3-chip--active]="user.active"
+              [class.m3-chip--inactive]="!user.active"
+            >
+              <span class="dot"></span>
+              {{ (user.active ? 'USER_LIST.STATUS.ACTIVE' : 'USER_LIST.STATUS.INACTIVE') | translate
+              }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Created -->
+        <ng-container matColumnDef="created_at">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'USER_LIST.TABLE.CREATED' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let user">
+            <span class="date-text">{{ user.created_at | date: 'mediumDate' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Row actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="align-center">
+            {{ 'USER_LIST.TABLE.ACTIONS' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let user" class="align-center">
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="userMenu"
+              [attr.aria-label]="'USER_LIST.TABLE.ACTIONS' | translate"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #userMenu="matMenu" xPosition="before">
+              @if (canPromoteUsers()) {
+              <button mat-menu-item (click)="promoteUser(user)">
+                <mat-icon>trending_up</mat-icon>
+                <span>{{ 'USER_LIST.TOOLTIPS.PROMOTE' | translate }}</span>
+              </button>
+              }
+              <button mat-menu-item (click)="resetPassword(user)">
+                <mat-icon>lock_reset</mat-icon>
+                <span>{{ 'USER_LIST.TOOLTIPS.RESET_PASSWORD' | translate }}</span>
+              </button>
+              @if (user.active) {
+              <button mat-menu-item (click)="deactivateUser(user)">
+                <mat-icon>block</mat-icon>
+                <span>{{ 'USER_LIST.TOOLTIPS.DEACTIVATE' | translate }}</span>
+              </button>
+              } @else {
+              <button mat-menu-item (click)="activateUser(user)">
+                <mat-icon>check_circle</mat-icon>
+                <span>{{ 'USER_LIST.TOOLTIPS.ACTIVATE' | translate }}</span>
+              </button>
+              }
+              <mat-divider></mat-divider>
+              <button mat-menu-item class="menu-item-destructive" (click)="deleteUser(user)">
+                <mat-icon>delete</mat-icon>
+                <span>{{ 'USER_LIST.TOOLTIPS.DELETE' | translate }}</span>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="m3-interactive-row"></tr>
+
+        <tr class="mat-row empty-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              <mat-icon class="empty-icon">group_off</mat-icon>
+              <p class="empty-title">{{ 'USER_LIST.EMPTY_STATE' | translate }}</p>
+              <p class="empty-subtitle">{{ 'USER_LIST.EMPTY_SUBTITLE' | translate }}</p>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [pageSizeOptions]="[5, 10, 25, 50]"
+      pageSize="10"
+      showFirstLastButtons
+      [attr.aria-label]="'USER_LIST.TABLE.NAME' | translate"
+    >
+    </mat-paginator>
+    }
+  </mat-card>
+  } @else {
+  <!-- Mobile: filters + touch-friendly cards -->
+  <div class="users-mobile-filters">
+    <ng-container *ngTemplateOutlet="filterToolbar"></ng-container>
+  </div>
+
+  @if (loading()) {
+  <div class="table-loading" role="status">
+    <p class="empty-title">{{ 'USER_LIST.LOADING' | translate }}</p>
+  </div>
+  } @else {
+  <div class="users-mobile-container">
+    @for (user of filteredData(); track user.id) {
+    <mat-card class="user-mobile-card">
+      <header class="mobile-card-header">
+        <div class="user-avatar">{{ avatarInitials(user) }}</div>
+        <div class="user-info">
+          <span class="user-name">{{ displayName(user) }}</span>
+          <span class="username-subtext">{{ '@' + user.username }}</span>
+        </div>
+        <button
+          mat-icon-button
+          class="mobile-card-actions"
+          [matMenuTriggerFor]="mobileUserMenu"
+          [attr.aria-label]="'USER_LIST.TABLE.ACTIONS' | translate"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      </header>
+
+      <div class="mobile-meta-row">
+        <span class="role-pill" [ngClass]="roleClass(user.role)">{{ user.role }}</span>
+        <span
+          class="m3-chip"
+          [class.m3-chip--active]="user.active"
+          [class.m3-chip--inactive]="!user.active"
+        >
+          <span class="dot"></span>
+          {{ (user.active ? 'USER_LIST.STATUS.ACTIVE' : 'USER_LIST.STATUS.INACTIVE') | translate }}
+        </span>
+      </div>
+
+      <div class="mobile-contact-row">
+        <mat-icon class="inline-icon">mail_outline</mat-icon>
+        <span class="email-text">{{ user.email }}</span>
+      </div>
+      <span class="mobile-date">
+        {{ 'USER_LIST.TABLE.CREATED' | translate }}: {{ user.created_at | date: 'mediumDate' }}
+      </span>
+
+      <mat-menu #mobileUserMenu="matMenu" xPosition="before">
+        @if (canPromoteUsers()) {
+        <button mat-menu-item (click)="promoteUser(user)">
+          <mat-icon>trending_up</mat-icon>
+          <span>{{ 'USER_LIST.TOOLTIPS.PROMOTE' | translate }}</span>
+        </button>
+        }
+        <button mat-menu-item (click)="resetPassword(user)">
+          <mat-icon>lock_reset</mat-icon>
+          <span>{{ 'USER_LIST.TOOLTIPS.RESET_PASSWORD' | translate }}</span>
+        </button>
+        @if (user.active) {
+        <button mat-menu-item (click)="deactivateUser(user)">
+          <mat-icon>block</mat-icon>
+          <span>{{ 'USER_LIST.TOOLTIPS.DEACTIVATE' | translate }}</span>
+        </button>
+        } @else {
+        <button mat-menu-item (click)="activateUser(user)">
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ 'USER_LIST.TOOLTIPS.ACTIVATE' | translate }}</span>
+        </button>
+        }
+        <mat-divider></mat-divider>
+        <button mat-menu-item class="menu-item-destructive" (click)="deleteUser(user)">
+          <mat-icon>delete</mat-icon>
+          <span>{{ 'USER_LIST.TOOLTIPS.DELETE' | translate }}</span>
+        </button>
+      </mat-menu>
+    </mat-card>
+    } @empty {
+    <div class="empty-state">
+      <mat-icon class="empty-icon">group_off</mat-icon>
+      <p class="empty-title">{{ 'USER_LIST.EMPTY_STATE' | translate }}</p>
+      <p class="empty-subtitle">{{ 'USER_LIST.EMPTY_SUBTITLE' | translate }}</p>
+    </div>
+    }
+  </div>
+
+  <div class="mobile-fab-container">
+    <button mat-fab color="primary" class="mobile-fab" (click)="createUser()">
+      <mat-icon>person_add</mat-icon>
+    </button>
+    <span class="fab-label">{{ 'USER_LIST.BUTTONS.CREATE_USER' | translate }}</span>
+  </div>
+  } }
+</div>
+
+<!-- Shared filter toolbar for desktop + mobile -->
+<ng-template #filterToolbar>
+  <div class="filter-toolbar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>{{ 'USER_LIST.FILTERS.SEARCH_LABEL' | translate }}</mat-label>
+      <input
+        matInput
+        [ngModel]="searchTerm()"
+        (ngModelChange)="onSearchChange($event)"
+        [placeholder]="'USER_LIST.FILTERS.SEARCH_PLACEHOLDER' | translate"
+      />
+      @if (searchTerm()) {
+      <button
+        mat-icon-button
+        matSuffix
+        (click)="onSearchChange('')"
+        [attr.aria-label]="'USER_LIST.FILTERS.CLEAR' | translate"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="select-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'USER_LIST.FILTERS.ROLE_LABEL' | translate }}</mat-label>
+      <mat-select
+        [ngModel]="selectedRole() || 'All'"
+        (ngModelChange)="onRoleFilterChange($event === 'All' ? null : $event)"
+      >
+        <mat-option value="All">{{ 'USER_LIST.FILTERS.ALL_ROLES' | translate }}</mat-option>
+        @for (role of roles; track role) {
+        <mat-option [value]="role">{{ role }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="select-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'USER_LIST.FILTERS.STATUS_LABEL' | translate }}</mat-label>
+      <mat-select [ngModel]="selectedStatus()" (ngModelChange)="onStatusFilterChange($event)">
+        <mat-option value="All">{{ 'USER_LIST.FILTERS.ALL_STATUSES' | translate }}</mat-option>
+        <mat-option value="Active">{{ 'USER_LIST.STATUS.ACTIVE' | translate }}</mat-option>
+        <mat-option value="Inactive">{{ 'USER_LIST.STATUS.INACTIVE' | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-button class="reset-btn" (click)="clearFilters()">
+      <mat-icon>refresh</mat-icon>
+      {{ 'USER_LIST.FILTERS.RESET' | translate }}
+    </button>
+  </div>
+</ng-template>
