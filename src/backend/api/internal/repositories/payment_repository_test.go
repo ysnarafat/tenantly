@@ -547,7 +547,7 @@ func TestPaymentRepository_GetWithDetailsAndFilters(t *testing.T) {
 				BuildingID:     bldgID,
 				PropertyID:     propID,
 				OrganizationID: orgID1,
-				Month:          int((time.Now().Month())) + i,
+				Month:          i + 1,
 				Year:           2026,
 				AmountDue:      5000.0,
 			})

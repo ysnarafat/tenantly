@@ -91,9 +91,10 @@ func (s *TenantIntegrationTestSuite) SetupSuite() {
 	leaseChargeRepo := repositories.NewLeaseChargeRepository(s.db)
 
 	auditSvc := database.NewAuditService(s.db)
+	attachmentRepo := repositories.NewAttachmentRepository(s.db)
 	userSvc := services.NewUserService(s.userRepo, auditSvc, s.cfg.JWTSecret, s.cfg.JWTExpiration)
-	tenantSvc := services.NewTenantService(s.tenantRepo, s.leaseRepo, auditSvc)
-	leaseSvc := services.NewLeaseService(s.leaseRepo, s.tenantRepo, s.unitRepo, leaseChargeRepo, auditSvc)
+	tenantSvc := services.NewTenantService(s.tenantRepo, s.leaseRepo, attachmentRepo, auditSvc)
+	leaseSvc := services.NewLeaseService(s.leaseRepo, s.tenantRepo, s.unitRepo, leaseChargeRepo, attachmentRepo, auditSvc)
 
 	userHandler := NewUserHandler(userSvc, "", false)
 	s.tenantHandler = NewTenantHandler(tenantSvc)
@@ -251,8 +252,8 @@ func (s *TenantIntegrationTestSuite) TestCreateTenant_Individual_Success() {
 	assert.Greater(s.T(), resp.ID, 0)
 	assert.Equal(s.T(), "Alice Rahman", resp.Name)
 	assert.Equal(s.T(), models.TenantTypeIndividual, resp.TenantType)
-	assert.Equal(s.T(), "01711000001", resp.PhoneNumber)
-	assert.Equal(s.T(), "alice@example.com", resp.Email)
+	assert.Equal(s.T(), "•••••••0001", resp.PhoneNumber)
+	assert.Equal(s.T(), "a****@example.com", resp.Email)
 	assert.Equal(s.T(), "5 Mirpur Road, Dhaka", resp.Address)
 	assert.True(s.T(), resp.Active)
 	// NIDLastFour contains the last 4 characters of the original NID — full NID is never returned
@@ -417,7 +418,7 @@ func (s *TenantIntegrationTestSuite) TestUpdateTenant_NameAndPhone() {
 	var resp map[string]interface{}
 	require.NoError(s.T(), json.Unmarshal(w.Body.Bytes(), &resp))
 	assert.Equal(s.T(), "David", resp["name"])
-	assert.Equal(s.T(), "01711000301", resp["phone_number"])
+	assert.Equal(s.T(), "•••••••0301", resp["phone_number"])
 	// tenant_type must be preserved when not included in the update
 	assert.Equal(s.T(), string(models.TenantTypeIndividual), resp["tenant_type"])
 }

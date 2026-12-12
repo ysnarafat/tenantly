@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"regexp"
 	"testing"
-	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/jmoiron/sqlx"
@@ -44,15 +43,16 @@ func TestTenantRepository_Create(t *testing.T) {
 			Address:     "123 Main St",
 		}
 
+		mock.ExpectBegin()
 		mock.ExpectQuery(regexp.QuoteMeta("INSERT INTO tenants")).
-			WithArgs(
-				// NID is stored as ciphertext, last-four, and hash; the ciphertext
-				// carries a random nonce, so match the NID-derived args loosely.
-				req.Name, req.TenantType, req.PhoneNumber, req.Email,
-				sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), req.Address, 0,
-			).
-			WillReturnRows(sqlmock.NewRows([]string{"id", "created_at", "updated_at"}).
-				AddRow(1, time.Now(), time.Now()))
+			WithArgs(req.Name, req.TenantType, req.Address, true, 0).
+			WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(1))
+		mock.ExpectExec(regexp.QuoteMeta("INSERT INTO tenant_pii")).
+			WithArgs(1, req.PhoneNumber, sqlmock.AnyArg(), sqlmock.AnyArg(), req.Email,
+				sqlmock.AnyArg(), sqlmock.AnyArg(), req.NIDNumber, sqlmock.AnyArg(),
+				sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg()).
+			WillReturnResult(sqlmock.NewResult(1, 1))
+		mock.ExpectCommit()
 
 		tenant, err := repo.Create(req)
 		assert.NoError(t, err)
@@ -64,8 +64,10 @@ func TestTenantRepository_Create(t *testing.T) {
 	t.Run("database error", func(t *testing.T) {
 		req := &models.CreateTenantRequest{Name: "John Doe"}
 
+		mock.ExpectBegin()
 		mock.ExpectQuery(regexp.QuoteMeta("INSERT INTO tenants")).
 			WillReturnError(assert.AnError)
+		mock.ExpectRollback()
 
 		tenant, err := repo.Create(req)
 		assert.Error(t, err)
@@ -81,7 +83,7 @@ func TestTenantRepository_CheckEmailExists(t *testing.T) {
 	t.Run("exists", func(t *testing.T) {
 		email := "john@example.com"
 		mock.ExpectQuery(regexp.QuoteMeta("SELECT EXISTS")).
-			WithArgs(email, 0).
+			WithArgs(repo.nid.Hash(email), 0).
 			WillReturnRows(sqlmock.NewRows([]string{"exists"}).AddRow(true))
 
 		exists, err := repo.CheckEmailExists(email, 0)
@@ -92,7 +94,7 @@ func TestTenantRepository_CheckEmailExists(t *testing.T) {
 	t.Run("does not exist", func(t *testing.T) {
 		email := "new@example.com"
 		mock.ExpectQuery(regexp.QuoteMeta("SELECT EXISTS")).
-			WithArgs(email, 0).
+			WithArgs(repo.nid.Hash(email), 0).
 			WillReturnRows(sqlmock.NewRows([]string{"exists"}).AddRow(false))
 
 		exists, err := repo.CheckEmailExists(email, 0)

@@ -1075,13 +1075,14 @@ func (s *UserService) RegisterWithInvitation(req *models.RegisterWithInvitationR
 		Active:         true,
 	}
 
-	if err := s.userRepo.Create(user); err != nil {
-		return nil, fmt.Errorf("failed to create user: %w", err)
+	atomicRepo, ok := s.userRepo.(interface {
+		CreateInvitedUser(*models.User, string) error
+	})
+	if !ok {
+		return nil, fmt.Errorf("transactional invitation registration is not configured")
 	}
-
-	// Accept the invitation
-	if _, err := s.organizationService.AcceptInvitation(req.InvitationToken, user.ID); err != nil {
-		return nil, fmt.Errorf("failed to accept invitation: %w", err)
+	if err := atomicRepo.CreateInvitedUser(user, req.InvitationToken); err != nil {
+		return nil, fmt.Errorf("failed to register invited user: %w", err)
 	}
 	organizations, err := s.userOrgRoleRepo.GetByUserID(user.ID)
 	if err != nil {
@@ -1102,11 +1103,10 @@ func (s *UserService) RegisterWithInvitation(req *models.RegisterWithInvitationR
 			&user.ID,
 			nil,
 			map[string]interface{}{
-				"username":         user.Username,
-				"email":            user.Email,
-				"role":             user.Role,
-				"organization_id":  user.OrganizationID,
-				"invitation_token": req.InvitationToken,
+				"username":        user.Username,
+				"email":           user.Email,
+				"role":            user.Role,
+				"organization_id": user.OrganizationID,
 			},
 		)
 	}

@@ -38,6 +38,7 @@ func (r *OperationsRepository) CreateOrganizationOnboarding(
 	token string,
 	expiresAt time.Time,
 ) (*models.OrganizationOnboardingResponse, error) {
+	expiresAt = expiresAt.UTC()
 	tx, err := r.db.Beginx()
 	if err != nil {
 		return nil, fmt.Errorf("begin organization onboarding: %w", err)
@@ -101,11 +102,13 @@ func (r *OperationsRepository) CreateOrganizationOnboarding(
 	if err != nil {
 		return nil, fmt.Errorf("create onboarding invitation: %w", err)
 	}
+	onboarding := &models.OrganizationOnboardingResponse{Organization: org, Invitation: invitation}
+
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("commit organization onboarding: %w", err)
 	}
 
-	return &models.OrganizationOnboardingResponse{Organization: org, Invitation: invitation}, nil
+	return onboarding, nil
 }
 
 func (r *OperationsRepository) ListPendingOrganizationInvitations() ([]models.OrganizationInvitationSummary, error) {
@@ -128,6 +131,7 @@ func (r *OperationsRepository) PrepareOrganizationInvitationResend(
 	token string,
 	expiresAt time.Time,
 ) (*models.OrganizationInvitationSummary, error) {
+	expiresAt = expiresAt.UTC()
 	tx, err := r.db.Beginx()
 	if err != nil {
 		return nil, fmt.Errorf("begin invitation resend: %w", err)
@@ -169,8 +173,8 @@ func (r *OperationsRepository) PrepareOrganizationInvitationResend(
 func (r *OperationsRepository) UpdateOrganizationInvitationDeliveryStatus(invitationID int, status string) error {
 	result, err := r.db.Exec(`
 		UPDATE user_invitations
-		SET email_delivery_status = $2,
-			last_sent_at = CASE WHEN $2 = 'sent' THEN NOW() AT TIME ZONE 'UTC' ELSE last_sent_at END,
+		SET email_delivery_status = $2::text,
+			last_sent_at = CASE WHEN $2::text = 'sent' THEN NOW() AT TIME ZONE 'UTC' ELSE last_sent_at END,
 			updated_at = NOW() AT TIME ZONE 'UTC'
 		WHERE id = $1 AND accepted_at IS NULL`, invitationID, status)
 	if err != nil {
@@ -277,7 +281,7 @@ func (r *OperationsRepository) ListOrganizations() ([]models.OrganizationCustome
 const subscriptionSelect = `
 	SELECT s.id, s.organization_id, s.plan_id, p.code AS plan_code,
 		s.plan_name_snapshot AS plan_name, s.status,
-		s.price_minor_snapshot, RTRIM(s.currency_snapshot) AS currency,
+		s.price_minor_snapshot, RTRIM(s.currency_snapshot) AS currency_snapshot,
 		s.billing_period_snapshot, s.started_at, s.renews_at, s.updated_at
 	FROM organization_subscriptions s
 	JOIN plans p ON p.id = s.plan_id`
