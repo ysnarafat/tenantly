@@ -52,7 +52,7 @@
     "zone.js": "^0.16.0"
   },
   "devDependencies": {
-    "@angular/build": "^21.2.9",
+    "@angular/build": "^22.3.1",
     "@angular/cli": "^21.2.9",
     "@angular/compiler-cli": "^21.2.11",
     "@eslint/js": "^10.0.1",
