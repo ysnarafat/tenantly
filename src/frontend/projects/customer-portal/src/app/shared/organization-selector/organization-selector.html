@@ -1,0 +1,46 @@
+<div class="org-selector">
+  <button
+    mat-button
+    [matMenuTriggerFor]="orgMenu"
+    class="org-trigger"
+    [disabled]="isLoading()"
+    matTooltip="Switch organization"
+    aria-label="Switch organization"
+  >
+    <mat-icon>domain</mat-icon>
+    <span>{{ currentOrgName() }}</span>
+    @if (isLoading()) {
+    <mat-spinner class="org-spinner" diameter="16"></mat-spinner>
+    } @else {
+    <mat-icon iconPositionEnd>expand_more</mat-icon>
+    }
+  </button>
+  <span class="sr-only" role="status" aria-live="polite">
+    {{ isLoading() ? 'Switching organization…' : '' }}
+  </span>
+
+  <mat-menu #orgMenu="matMenu" class="tenantly-org-menu">
+    <div class="menu-section-label">Organizations</div>
+
+    @if (userOrganizations().length === 0) {
+    <div class="empty-orgs">No organizations yet</div>
+    } @for (org of userOrganizations(); track org.id) {
+    <button
+      mat-menu-item
+      class="org-menu-item"
+      [class.org-active]="isCurrentOrg(org.organization_id)"
+      (click)="selectOrganization(org)"
+    >
+      <div class="org-row">
+        <div class="org-info">
+          <span class="org-badge">{{ orgBadge(org.organization.name) }}</span>
+          <span class="org-name">{{ org.organization.name }}</span>
+        </div>
+        @if (isCurrentOrg(org.organization_id)) {
+        <mat-icon class="org-check">check</mat-icon>
+        }
+      </div>
+    </button>
+    }
+  </mat-menu>
+</div>

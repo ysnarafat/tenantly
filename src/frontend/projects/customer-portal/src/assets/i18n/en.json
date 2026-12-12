@@ -1,0 +1,1458 @@
+{
+  "UNAUTHORIZED": {
+    "PAGE": {
+      "EYEBROW": "Error 403",
+      "TITLE": "This door needs a key",
+      "DESCRIPTION": "You do not have access to this page. If you think you should, contact your organization administrator.",
+      "LOGIN": "Go to login"
+    }
+  },
+  "NOT_FOUND": {
+    "PAGE": {
+      "EYEBROW": "Error 404",
+      "CARD_CAPTION": "Last seen somewhere on this floor.",
+      "CARD_STATUS": "Currently vacant",
+      "TITLE": "This page has moved out",
+      "DESCRIPTION": "We checked every floor, but this address is empty. It may have moved, or the link might have a typo.",
+      "HOME": "Go to homepage",
+      "DASHBOARD": "Go to dashboard",
+      "BACK": "Go back"
+    }
+  },
+  "COMMON": {
+    "BUTTONS": {
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "CREATE": "Create",
+      "UPDATE": "Update",
+      "DELETE": "Delete",
+      "EDIT": "Edit",
+      "CLOSE": "Close",
+      "RETRY": "Retry",
+      "ADD": "Add",
+      "GENERATE": "Generate",
+      "RESET": "Reset"
+    },
+    "START_DATE": "Start Date",
+    "END_DATE": "End Date",
+    "ALL": "All",
+    "ERRORS": {
+      "REQUIRED": "Required",
+      "MIN_VALUE": "Minimum value is",
+      "MAX_VALUE": "Maximum value is",
+      "MAX_LENGTH": "Maximum length is",
+      "MIN_LENGTH": "Minimum length is",
+      "PATTERN": "Invalid format"
+    },
+    "STATUS": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "LOADING": "Loading..."
+    },
+    "ACTIONS": {
+      "VIEW_DETAILS": "View Details",
+      "MORE": "More actions",
+      "CLEAR": "Clear"
+    },
+    "PAGINATION": {
+      "RESULT": "result",
+      "RESULTS": "results"
+    },
+    "EMPTY_STATE": {
+      "TRY_ADJUST": "Try adjusting your search or filters.",
+      "NO_ITEMS": "No items found"
+    },
+    "HINTS": {
+      "OPTIONAL": "Optional"
+    },
+    "CONFIRM_DELETE_DIALOG": {
+      "TITLE": "Delete {{entityLabel}}",
+      "WARNING": "This will permanently delete the {{entityLabel}} \"{{entityName}}\". This action cannot be undone.",
+      "LABEL": "Type \"{{entityName}}\" to confirm",
+      "PLACEHOLDER": "{{entityName}}",
+      "CONFIRM_BUTTON": "Delete {{entityLabel}}"
+    }
+  },
+  "INVITATION_ACTIVATION": {
+    "TITLE": "Activate your Tenantly account",
+    "VALIDATING": "Validating your invitation …",
+    "ERROR_INVALID": "This invitation link is invalid, expired, or already used.",
+    "GO_TO_LOGIN": "Go to sign in",
+    "INVITED_TO": "You have been invited to administer",
+    "FIRST_NAME": "First name",
+    "LAST_NAME": "Last name",
+    "REQUIRED": "This field is required.",
+    "PASSWORD": "Create password",
+    "PASSWORD_HELP": "Use 8–72 characters with uppercase, lowercase, a number, and a symbol.",
+    "PASSWORD_ERROR": "Password does not meet the requirements.",
+    "CONFIRM_PASSWORD": "Confirm password",
+    "PASSWORD_MISMATCH": "Passwords do not match.",
+    "SUBMITTING": "Activating account …",
+    "SUBMIT": "Create account",
+    "ERROR_SUBMIT": "We could not activate your account. Please try again."
+  },
+  "DUE_LIST": {
+    "PAGE_TITLE": "Rent Due List",
+    "REFRESH": "Refresh",
+    "LOADING": "Loading...",
+    "EMPTY_TITLE": "No rent due entries",
+    "EMPTY_DESCRIPTION": "The rent due list covers the current month.",
+    "TOTAL_DUE": "Total Due Amount",
+    "TENANTS_DUE": "Tenants Due",
+    "COLUMNS": {
+      "TENANT_NAME": "Tenant Name",
+      "PROPERTY": "Property",
+      "BUILDING": "Building",
+      "UNIT": "Unit",
+      "MONTHLY_RENT": "Monthly Rent",
+      "DAYS_OVERDUE": "Days Overdue"
+    },
+    "DAYS": "days",
+    "ERROR_LOADING": "Failed to load due list",
+    "RETRY": "Try again",
+    "TABLE_EMPTY": "No overdue payments"
+  },
+  "LEASE_LIST": {
+    "PAGE_TITLE": "Lease Management",
+    "SUBTITLE": "Track active agreements, renewals, rent, and tenant occupancy across your portfolio.",
+    "STATS": {
+      "TOTAL": "Total",
+      "ACTIVE": "Active",
+      "EXPIRING": "Expiring",
+      "EXPIRED": "Expired",
+      "INACTIVE": "Inactive"
+    },
+    "BUTTONS": {
+      "NEW_LEASE": "New Lease",
+      "EDIT_LEASE": "Edit Lease",
+      "RENEW": "Renew"
+    },
+    "FILTERS": {
+      "SEARCH_LABEL": "Search leases",
+      "SEARCH_PLACEHOLDER": "Tenant, unit, building or property...",
+      "STATUS_LABEL": "Status",
+      "TYPE_LABEL": "Type",
+      "RESIDENTIAL": "Residential",
+      "COMMERCIAL": "Commercial",
+      "ALL": "All"
+    },
+    "LOADING": "Loading leases...",
+    "TABLE": {
+      "UNIT": "Unit",
+      "TENANT": "Tenant",
+      "TYPE": "Type",
+      "MONTHLY_RENT": "Monthly Rent",
+      "DURATION": "Duration",
+      "DURATION_MONTHS": "months",
+      "STATUS": "Status",
+      "ACTIONS": "Actions"
+    },
+    "DETAIL": {
+      "PROPERTY": "Property",
+      "BUILDING": "Building",
+      "UNIT_TYPE": "Unit Type",
+      "SECURITY_DEPOSIT": "Security Deposit",
+      "LEASE_ID": "Lease ID",
+      "DAYS_REMAINING": "Days Remaining",
+      "DAYS": "days",
+      "EXPIRED": "Expired"
+    },
+    "TOOLTIPS": {
+      "COLLAPSE": "Collapse"
+    },
+    "EMPTY_STATE": {
+      "NO_MATCHING": "No matching leases",
+      "NO_LEASES": "No leases yet",
+      "CREATE_FIRST": "Create your first lease agreement to get started."
+    }
+  },
+  "TENANT_LIST": {
+    "PAGE_TITLE": "Tenants",
+    "PAGE_SUBTITLE": "Manage resident and commercial leasing records",
+    "STATS": {
+      "TOTAL": "Total",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "NEW_THIS_MONTH": "New this month",
+      "TENANTS": "tenants"
+    },
+    "BUTTONS": {
+      "ADD_TENANT": "Add Tenant",
+      "EXPORT": "Export List",
+      "APPLY_FILTERS": "Apply Filters"
+    },
+    "EXPORT": {
+      "EMAIL": "Email",
+      "PHONE": "Phone"
+    },
+    "FILTERS": {
+      "SEARCH_LABEL": "Search tenants",
+      "SEARCH_PLACEHOLDER": "Name, phone, email or NID...",
+      "STATUS_LABEL": "Status",
+      "TYPE_LABEL": "Type",
+      "ALL_TYPES": "All Types",
+      "ALL_STATUS": "All Status",
+      "INDIVIDUAL": "Individual",
+      "BUSINESS": "Business",
+      "ALL": "All"
+    },
+    "LOADING": "Loading tenants…",
+    "TABLE": {
+      "TENANT": "Tenant",
+      "TYPE": "Type",
+      "CONTACT": "Contact",
+      "NID": "NID / Reg. No.",
+      "JOINED": "Joined",
+      "EMPTY_VALUE": "—",
+      "STATUS": "Status",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "ACTIONS": "Actions"
+    },
+    "EMPTY_STATE": {
+      "NO_MATCHING": "No matching tenants",
+      "NO_TENANTS": "No tenants yet",
+      "ADD_FIRST": "Add your first tenant to get started."
+    },
+    "MASKING": {
+      "REVEAL": "Reveal",
+      "HIDE": "Hide",
+      "SHOW_ALL_NID": "Show all NID numbers",
+      "HIDE_ALL_NID": "Hide all NID numbers",
+      "SHOW_ALL_PHONE": "Show all phone numbers",
+      "HIDE_ALL_PHONE": "Hide all phone numbers",
+      "RESTRICTED_TOOLTIP": "You do not have access to view this field"
+    }
+  },
+  "DASHBOARD": {
+    "PAGE_TITLE": "Dashboard",
+    "STATS": {
+      "TOTAL_RENT_DUE": "Total Rent Due",
+      "COLLECTED_THIS_MONTH": "Collected This Month",
+      "PENDING_PAYMENTS": "Pending Payments",
+      "OVERDUE_SHOPS": "Overdue Shops",
+      "ACTIVE_LEASES": "Active Leases",
+      "EXPIRING_SOON": "Expiring Soon",
+      "TOTAL_ATTACHMENTS": "Total Attachments",
+      "RECENT_FILES": "Recent Files",
+      "EXPIRING_WITHIN_30_DAYS": "expiring within 30 days",
+      "TOTAL_DUE": "Total Rent Due",
+      "TOTAL_DUE_DESCRIPTION": "Across recorded payments",
+      "TOTAL_COLLECTED": "Collected This Month",
+      "TOTAL_COLLECTED_DESCRIPTION": "Paid against recorded payments",
+      "TOTAL_PENDING": "Pending Payments",
+      "OVERDUE": "Overdue this month",
+      "COLLECTION_EFFICIENCY": "Collection efficiency",
+      "OCCUPANCY_RATE": "Occupancy rate",
+      "UNITS_OCCUPIED": "units occupied",
+      "OCCUPIED": "occupied",
+      "CURRENT_MONTH": "For current month",
+      "PENDING_COUNT": "awaiting clearance",
+      "OVERDUE_UNITS": "units overdue",
+      "LEASES": "Leases",
+      "ACTIVE": "Active",
+      "NEEDS_RENEWAL": "Needs renewal",
+      "VACANT": "Vacant"
+    },
+    "SECTIONS": {
+      "NEEDS_ATTENTION": "Needs attention",
+      "EXPIRING_LEASES": "Leases Expiring Soon",
+      "RECENT_LEASES": "Recent Leases",
+      "RECENT_ATTACHMENTS": "Recent Documents",
+      "PORTFOLIO_OVERVIEW": "Portfolio Overview",
+      "ACTIVE_LEASES_BY_PROPERTY": "Active leases and monthly rent by property",
+      "ACTIVE_LEASE": "active lease",
+      "ACTIVE_LEASES": "active leases",
+      "OF_TOTAL_RENT": "of total rent",
+      "ACTIVE": "Active",
+      "EXPIRING_SOON": "Expiring soon",
+      "EXPIRING_DESCRIPTION": "Ending within the next 30 days",
+      "RECENT_LEASES_DESCRIPTION": "Latest activity across your properties",
+      "EXPIRED": "Expired",
+      "COLLECTION_TRENDS": "Monthly Collection Trends",
+      "COLLECTION_TRENDS_DESCRIPTION": "Compare billed rent with payments received",
+      "RECENT_COLLECTIONS": "Recent Collections & Transactions",
+      "RECENT_COLLECTIONS_DESCRIPTION": "Latest recorded payment transactions",
+      "ACTIVE_PROPERTIES": "Active Properties",
+      "BUILDINGS": "buildings"
+    },
+    "BUTTONS": {
+      "VIEW_ALL": "View All",
+      "VIEW_ALL_LEASES": "View All Leases",
+      "VIEW_OVERDUE_PAYMENTS": "View overdue payments",
+      "ALL_PAYMENTS": "All Payments",
+      "UPLOAD_DOCUMENT": "Upload New Document",
+      "DOWNLOAD_DOCUMENT": "Download {{name}}"
+    },
+    "TABLE": {
+      "TENANT_UNIT": "Tenant & Unit",
+      "PROPERTY": "Property",
+      "MONTHLY_RENT": "Monthly Rent",
+      "STATUS": "Status"
+    },
+    "TRANSACTIONS": {
+      "PAID_IN_FULL": "Paid In Full",
+      "PARTIAL": "Partial"
+    },
+    "SUFFIXES": {
+      "DAYS_LEFT": "days left",
+      "PER_MONTH": "/month"
+    },
+    "EMPTY_STATE": {
+      "NO_RECENT_LEASES": "No recent leases found.",
+      "NO_RECENT_ATTACHMENTS": "No recent attachments found.",
+      "NO_PROPERTY_DATA": "No active properties found.",
+      "NO_COLLECTION_DATA": "No payment data is available for this period.",
+      "NO_RECENT_COLLECTIONS": "No recent payment transactions found."
+    },
+    "CHART": {
+      "LAST_SIX_MONTHS": "Last 6 Months",
+      "YEAR_TO_DATE": "Year to Date",
+      "PERIOD_COLLECTED": "Collected in period",
+      "AVERAGE_EFFICIENCY": "Average collection",
+      "TOTAL_DUE": "Total due",
+      "COLLECTED": "Collected",
+      "PEAK_COLLECTION": "Peak collection",
+      "TARGET_NOTE": "Collection target: 90%",
+      "MONTH_OVER_MONTH": "MoM",
+      "LOWEST_COLLECTION": "Lowest month",
+      "OUTSTANDING_RECEIVABLES": "Outstanding receivables",
+      "FULL_BREAKDOWN": "View full collections breakdown",
+      "CURRENCY_NOTE": "All amounts in Bangladeshi Taka (à§³ BDT)"
+    },
+    "LOADING": "Loading dashboard data...",
+    "INTRO": "Welcome back, {{user}}. Overview of your property portfolio, rentals, and collections.",
+    "LIVE_PORTFOLIO": "Live Portfolio",
+    "RECORD_PAYMENT": "Record Payment",
+    "A11Y": {
+      "PORTFOLIO_SUMMARY": "Portfolio summary",
+      "VIEW_DOCUMENTS": "View all documents",
+      "CHART_PERIOD": "Collection chart period",
+      "COLLECTION_CHART": "Monthly billed and collected rent"
+    }
+  },
+  "CREATE_LEASE_DIALOG": {
+    "TITLE": "Create New Lease",
+    "LOADING": "Loading data...",
+    "FIELDS": {
+      "TENANT": "Tenant",
+      "PROPERTY": "Property",
+      "BUILDING": "Building",
+      "UNIT": "Unit",
+      "LEASE_TYPE": "Lease Type",
+      "START_DATE": "Start Date",
+      "DURATION_MONTHS": "Duration (Months)",
+      "MONTHLY_RENT": "Monthly Rent (BDT)",
+      "SECURITY_DEPOSIT": "Security Deposit (BDT) - Optional",
+      "TENANT_SEARCH_PLACEHOLDER": "Search by name, phone, or email"
+    },
+    "ERRORS": {
+      "NO_PHONE": "No phone",
+      "REQUIRED": "This field is required",
+      "MIN_VALUE": "Value must be positive",
+      "MAX_VALUE": "Value is too large",
+      "NOT_INTEGER": "Must be a whole number",
+      "FORM_INVALID": "Please fill all required fields",
+      "LOAD_PROPERTIES": "Error loading properties",
+      "LOAD_TENANTS": "Error loading tenants",
+      "LOAD_BUILDINGS": "Error loading buildings",
+      "LOAD_UNITS": "Error loading units",
+      "CREATE_FAILED": "Failed to create lease",
+      "NO_TENANTS_FOUND": "No matching tenants found",
+      "NO_PROPERTIES": "No active properties found",
+      "NO_BUILDINGS": "No buildings found for this property",
+      "NO_UNITS": "No available units in this building"
+    },
+    "INFO": {
+      "END_DATE": "End Date:",
+      "LOADING_BUILDINGS": "Loading buildings...",
+      "LOADING_UNITS": "Loading units..."
+    },
+    "BUTTONS": {
+      "CREATE": "Create Lease",
+      "CREATING": "Creating..."
+    },
+    "LEASE_TYPES": {
+      "RESIDENTIAL": "Residential",
+      "COMMERCIAL": "Commercial"
+    },
+    "SUCCESS": {
+      "CREATED": "Lease created successfully"
+    }
+  },
+  "EDIT_LEASE_DIALOG": {
+    "TITLE": "Edit Lease",
+    "CONTEXT": {
+      "UNIT": "Unit",
+      "TENANT": "Tenant",
+      "DURATION": "Duration"
+    },
+    "FIELDS": {
+      "LEASE_TYPE": "Lease Type",
+      "MONTHLY_RENT": "Monthly Rent (BDT)",
+      "SECURITY_DEPOSIT": "Security Deposit (BDT)"
+    },
+    "TOGGLE": {
+      "ACTIVE": "Lease is active",
+      "HINT": "Deactivating will mark this lease as inactive"
+    },
+    "BUTTONS": {
+      "SAVE": "Save Changes",
+      "SAVING": "Saving…"
+    }
+  },
+  "PROPERTY_FORM_DIALOG": {
+    "TITLE_CREATE": "Create Property",
+    "TITLE_EDIT": "Update Property",
+    "FIELDS": {
+      "PROPERTY_NAME": "Property Name",
+      "PROPERTY_CODE": "Property Code",
+      "PROPERTY_TYPE": "Property Type",
+      "ADDRESS": "Address",
+      "CITY": "City",
+      "POSTAL_CODE": "Postal Code"
+    },
+    "PLACEHOLDERS": {
+      "PROPERTY_NAME": "e.g., Sunset Apartments",
+      "PROPERTY_CODE": "e.g., PROP-001",
+      "ADDRESS": "e.g., 123 Main Street",
+      "CITY": "e.g., Dhaka",
+      "POSTAL_CODE": "e.g., 1212"
+    },
+    "HINTS": {
+      "PROPERTY_CODE": "Unique identifier for this property",
+      "POSTAL_CODE": "4-digit code"
+    },
+    "BUTTONS": {
+      "CREATE": "Create Property",
+      "UPDATE": "Update Property"
+    }
+  },
+  "TENANT_FORM_DIALOG": {
+    "TITLE_ADD": "Add Tenant",
+    "TITLE_EDIT": "Edit Tenant",
+    "TITLE_VIEW": "View Tenant",
+    "FIELDS": {
+      "NAME": "Full Name",
+      "TENANT_TYPE": "Tenant Type",
+      "NID": "NID / Registry No.",
+      "PHONE": "Phone Number",
+      "EMAIL": "Email Address",
+      "ADDRESS": "Address"
+    },
+    "PLACEHOLDERS": {
+      "NAME": "Enter tenant name",
+      "NID": "Enter NID",
+      "PHONE": "Enter phone",
+      "EMAIL": "example@mail.com",
+      "ADDRESS": "Enter full address"
+    },
+    "BUTTONS": {
+      "ADD": "Add Tenant",
+      "UPDATE": "Update Tenant"
+    }
+  },
+  "LOGIN": {
+    "TITLE": "Tenantly Login",
+    "EYEBROW": "Your account",
+    "WELCOME": "Welcome back",
+    "SUBTITLE": "Sign in to continue to Tenantly",
+    "USERNAME_REQUIRED": "Enter your username.",
+    "PASSWORD_REQUIRED": "Enter your password.",
+    "SHOW_PASSWORD": "Show password",
+    "HIDE_PASSWORD": "Hide password",
+    "SIGNING_IN": "Signing in?",
+    "ERROR_CREDENTIALS": "Incorrect username or password. Please try again.",
+    "ERROR_RATE_LIMIT": "Too many attempts. Please wait a moment and try again.",
+    "ERROR_UNAVAILABLE": "Unable to sign in right now. Check your connection and try again.",
+    "BACK_HOME": "Back to home",
+    "NEED_HELP": "Need help accessing your account?",
+    "CONTACT_US": "Contact us",
+    "FORGOT_PASSWORD": "Forgot password?",
+    "FIELDS": {
+      "USERNAME": "Username",
+      "PASSWORD": "Password"
+    },
+    "REMEMBER_ME": "Remember me",
+    "BUTTONS": {
+      "LOGIN": "Login"
+    },
+    "M3": {
+      "NAV": "Main navigation",
+      "PORTAL": "Landlord & Team Portal",
+      "HEADLINE": "Welcome back to your ledger.",
+      "INTRO": "Sign in to record cash, bank, bKash, or Nagad rent payments and send instant PDF receipts.",
+      "SIGN_IN": "Sign in to Tenantly",
+      "INSTRUCTIONS": "Use your registered username to access your account.",
+      "FORGOT": "Need password help?",
+      "NEW": "New to Tenantly?",
+      "GUIDED": "Request a guided demo",
+      "TAGLINE": "Tenantly · Property & rent management for Bangladesh"
+    }
+  },
+  "BUILDING_FORM_DIALOG": {
+    "TITLE_CREATE": "Add New Building",
+    "TITLE_EDIT": "Edit Building",
+    "FIELDS": {
+      "BUILDING_NAME": "Building Name",
+      "BUILDING_CODE": "Building Code",
+      "BUILDING_TYPE": "Building Type",
+      "TOTAL_FLOORS": "Total Floors",
+      "CONSTRUCTION_YEAR": "Construction Year",
+      "HAS_ELEVATOR": "Has Elevator"
+    },
+    "PLACEHOLDERS": {
+      "BUILDING_NAME": "e.g., Tower A",
+      "BUILDING_CODE": "e.g., BLD-001"
+    },
+    "HINTS": {
+      "BUILDING_CODE": "Unique identifier for this building",
+      "TOTAL_FLOORS": "Optional",
+      "CONSTRUCTION_YEAR": "Optional"
+    },
+    "ERRORS": {
+      "MIN_LENGTH": "Minimum length is",
+      "MAX_LENGTH": "Maximum length is",
+      "PATTERN": "Only uppercase letters, numbers, and hyphens allowed",
+      "MIN_VALUE": "Minimum value is",
+      "MAX_VALUE": "Maximum value is"
+    },
+    "BUTTONS": {
+      "CREATE": "Create Building",
+      "UPDATE": "Update Building"
+    }
+  },
+  "UNIT_FORM_DIALOG": {
+    "TITLE_CREATE": "Add New Unit",
+    "TITLE_EDIT": "Edit Unit",
+    "FIELDS": {
+      "UNIT_NUMBER": "Unit Number",
+      "UNIT_NAME": "Unit Name (Optional)",
+      "UNIT_TYPE": "Unit Type",
+      "FLOOR": "Floor",
+      "SECTION": "Section",
+      "MONTHLY_RENT": "Monthly Rent"
+    },
+    "PLACEHOLDERS": {
+      "UNIT_NUMBER": "e.g., 101, A-1, Shop-5",
+      "UNIT_NAME": "e.g., Corner Office, Master Suite",
+      "FLOOR": "e.g., 3",
+      "SECTION": "e.g., A, North Wing",
+      "MONTHLY_RENT": "e.g., 15000"
+    },
+    "HINTS": {
+      "UNIT_NUMBER": "Unique identifier for this unit",
+      "FLOOR": "Optional",
+      "SECTION": "Optional"
+    },
+    "ERRORS": {
+      "MAX_LENGTH": "Maximum length is",
+      "MIN_VALUE": "Minimum value is",
+      "MAX_VALUE": "Maximum value is"
+    },
+    "BUTTONS": {
+      "CREATE": "Create Unit",
+      "UPDATE": "Update Unit"
+    }
+  },
+  "BULK_UNIT_FORM_DIALOG": {
+    "TITLE": "Bulk Add Units",
+    "COMMON_FIELDS_LABEL": "Common to all units",
+    "FIELDS": {
+      "UNIT_TYPE": "Unit Type",
+      "FLOOR": "Floor",
+      "SECTION": "Section",
+      "ROW_COUNT": "Number of units"
+    },
+    "TABLE": {
+      "ROW_NUMBER": "#",
+      "UNIT_NUMBER": "Unit Number",
+      "UNIT_NAME": "Unit Name (Optional)"
+    },
+    "BUTTONS": {
+      "ADD_ROW": "Add Row",
+      "REMOVE_ROW": "Remove",
+      "CREATE": "Create {{count}} Units",
+      "CANCEL": "Cancel"
+    },
+    "ERRORS": {
+      "DUPLICATE_UNIT_NUMBER": "Duplicate unit number in this batch",
+      "REQUIRED_UNIT_NUMBER": "Unit number is required"
+    },
+    "SUMMARY": "{{count}} unit(s) will be created"
+  },
+  "PROPERTY_LIST": {
+    "PAGE_TITLE": "Properties",
+    "STATS": {
+      "TOTAL": "Total",
+      "ACTIVE": "Active"
+    },
+    "BUTTONS": {
+      "ADD_PROPERTY": "Add Property"
+    },
+    "FILTERS": {
+      "SEARCH_LABEL": "Search properties",
+      "SEARCH_PLACEHOLDER": "Property, building or unit...",
+      "TYPE_LABEL": "Property type",
+      "STATUS_LABEL": "Status",
+      "CITY_LABEL": "City",
+      "TUNE": "Tune"
+    },
+    "LOADING": "Loading properties...",
+    "EMPTY_STATE": {
+      "TITLE": "No Properties Yet",
+      "DESCRIPTION": "Get started by adding your first property",
+      "NO_MATCHING": "No matching properties"
+    },
+    "DIALOGS": {
+      "DELETE_PROPERTY": "Are you sure you want to delete",
+      "DELETE_BUILDING": "Are you sure you want to delete",
+      "DELETE_UNIT": "Are you sure you want to delete unit"
+    },
+    "INSIGHTS": {
+      "TITLE": "Portfolio Insights",
+      "DESCRIPTION": "Detailed breakdown of occupancy metrics and rental yields across all buildings in Dhaka region.",
+      "VIEW_REPORT": "View Detailed Report",
+      "PRIORITY": "High Priority",
+      "MAINTENANCE_TITLE": "Maintenance Requests",
+      "PENDING_COUNT": "4 Pending",
+      "REVIEW_TICKETS": "Review Tickets"
+    }
+  },
+  "PROPERTY_DETAIL": {
+    "BACK_TO_LIST": "Back to properties",
+    "LOADING": "Loading property...",
+    "LOADING_BUILDINGS": "Loading buildings...",
+    "LOADING_UNITS": "Loading units...",
+    "NO_BUILDINGS": "No buildings yet",
+    "NO_UNITS": "No units yet",
+    "VIEW_FULL_REPORT": "View full financial report",
+    "VIEW_FULL_DETAILS": "View full details",
+    "ADD_BUILDING": "Add Building",
+    "SEARCH_LABEL": "Search buildings",
+    "SEARCH_PLACEHOLDER": "Building name, code or type...",
+    "NO_MATCHING_BUILDINGS": "No matching buildings",
+    "NOT_FOUND": {
+      "TITLE": "Property not found",
+      "DESCRIPTION": "This property may have been deleted, or you may not have access to it."
+    },
+    "STATS": {
+      "BUILDINGS": "Buildings",
+      "UNITS": "Units",
+      "OCCUPANCY": "Occupancy",
+      "REVENUE": "Total Revenue"
+    },
+    "TABS": {
+      "BUILDINGS": "Buildings"
+    }
+  },
+  "BUILDING_DETAIL": {
+    "BACK_TO_PROPERTY": "Back to property",
+    "LOADING": "Loading building...",
+    "LOADING_UNITS": "Loading units...",
+    "NO_UNITS": "No units yet",
+    "VIEW_FULL_REPORT": "View full financial report",
+    "ADD_UNIT": "Add Unit",
+    "BULK_ADD_UNITS": "Bulk Add Units",
+    "SEARCH_LABEL": "Search units",
+    "SEARCH_PLACEHOLDER": "Unit number, name or type...",
+    "NO_MATCHING_UNITS": "No matching units",
+    "NOT_FOUND": {
+      "TITLE": "Building not found",
+      "DESCRIPTION": "This building may have been deleted, or you may not have access to it."
+    },
+    "STATS": {
+      "UNITS": "Units",
+      "OCCUPANCY": "Occupancy",
+      "REVENUE": "Total Revenue",
+      "COLLECTION_RATE": "Collection Rate"
+    },
+    "TABS": {
+      "UNITS": "Units"
+    },
+    "UNIT_STATUS": {
+      "OCCUPIED": "Occupied",
+      "VACANT": "Vacant"
+    }
+  },
+  "BILLING_RUN": {
+    "PAGE_TITLE": "Electricity bills",
+    "SUBTITLE": "Enter monthly electricity bills for one building and print its register.",
+    "PAYMENTS": "Payments",
+    "PROPERTY": "Property",
+    "SELECT_PROPERTY": "Select property",
+    "BUILDING": "Building",
+    "SELECT_BUILDING": "Select building",
+    "MONTH": "Month",
+    "YEAR": "Year",
+    "CREATE": "Create electricity register",
+    "PRINT_REGISTER": "Print register",
+    "FINALIZE": "Finalize register",
+    "CONFIRM_FINALIZE": "Finalize this building's electricity register? It will become read-only.",
+    "DRAFT": "Draft",
+    "FINALIZED": "Finalized",
+    "NO_UNITS": "This building has no active units.",
+    "UNIT": "Unit",
+    "METER_NUMBER": "Meter number",
+    "ELECTRICITY_AMOUNT": "Electricity bill (৳)",
+    "UNIT_TYPE": "Unit type",
+    "FLOOR": "Floor",
+    "SAVE": "Save",
+    "SAVING": "Saving...",
+    "BUILDING_TOTAL": "Building total",
+    "PRINT_TITLE": "Electricity bill register",
+    "PREPARED_DATE": "Prepared on",
+    "MONTHLY_BILLING_LINK": "Electricity bills",
+    "CREATE_MONTHLY_BILL": "Create electricity register",
+    "LOADING": "Loading...",
+    "YEAR_HINT": "Enter year between 2020 and 2030",
+    "ERRORS": {
+      "LOAD_PROPERTIES": "Unable to load properties.",
+      "LOAD_BUILDINGS": "Unable to load buildings.",
+      "LOAD_RUN": "Unable to load billing run.",
+      "CREATE_RUN": "Unable to create billing run.",
+      "SAVE_ELECTRICITY": "Unable to save electricity amount.",
+      "FINALIZE_RUN": "Unable to finalize electricity register.",
+      "INVALID_AMOUNT": "Enter a valid non-negative electricity amount.",
+      "MISSING_AMOUNTS": "Enter an electricity amount for every unit before printing or finalizing."
+    },
+    "FILTERS_LABEL": "Filters",
+    "UNITS_TOTAL": "units",
+    "TOTAL_AMOUNT_LABEL": "Total amount",
+    "COMPLETED_UNITS_LABEL": "Completed",
+    "BATCH_SAVE": "Save draft",
+    "DRAFT_SAVED": "Draft saved",
+    "REVIEW_MISSING": "Enter an amount for every unit before finalizing.",
+    "REVIEW_UNSAVED": "Save the draft before finalizing.",
+    "UNITS_ENTERED": "units entered"
+  },
+  "PAYMENT_LIST": {
+    "PAGE_TITLE": "Payments",
+    "PAGE_SUBTITLE": "Manage and track all income across your property portfolio.",
+    "A11Y": {
+      "FINANCIAL_SUMMARY": "Financial summary",
+      "PAYMENT_TRENDS": "Monthly billed and collected payments for the last six months"
+    },
+    "SUMMARY": {
+      "TOTAL_DUE": "Total Due",
+      "TOTAL_COLLECTED": "Total Collected",
+      "PENDING": "Pending",
+      "OVERDUE": "Overdue",
+      "COLLECTION_RATE": "Collection Rate",
+      "ALL_PERIODS": "Across all payment periods",
+      "REMAINING_BALANCE": "Outstanding balance",
+      "PAST_DUE_BALANCE": "Past-due balance"
+    },
+    "TABS": {
+      "ALL_PAYMENTS": "All Payments",
+      "BY_PROPERTY": "By Property",
+      "VIEW_SELECTOR": "Payment views"
+    },
+    "BUTTONS": {
+      "NEW_PAYMENT": "New Payment",
+      "APPLY": "Apply",
+      "CLEAR": "Clear",
+      "UPDATE": "Update",
+      "LOAD": "Load",
+      "GENERATE_MONTHLY": "Generate Monthly",
+      "COLLECT_PAYMENTS": "Record Payment",
+      "EXPORT_REPORT": "Export Report",
+      "GENERATE_TOOLTIP": "Generate due records for active leases",
+      "RECEIPT": "Receipt"
+    },
+    "FILTERS": {
+      "STATUS": "Status",
+      "MONTH": "Month",
+      "YEAR": "Year",
+      "PERIOD": "Period",
+      "ALL": "All",
+      "ALL_MONTHS": "All months",
+      "OPTIONS": "Filter options"
+    },
+    "TABLE": {
+      "TENANT_UNIT": "Tenant / Unit",
+      "PROPERTY": "Property",
+      "UNIT": "Unit",
+      "PERIOD": "Period",
+      "AMOUNT_DUE": "Due Amount",
+      "AMOUNT_PAID": "Paid Amount",
+      "STATUS": "Status",
+      "ACTIONS": "Actions"
+    },
+    "PAGINATION": {
+      "SHOWING": "Showing {{start}} to {{end}} of {{total}} transactions",
+      "NAVIGATION": "Payment pages",
+      "PREVIOUS": "Previous page",
+      "NEXT": "Next page"
+    },
+    "STATUS": {
+      "PAID": "Paid",
+      "DUE": "Due",
+      "PARTIAL": "Partial",
+      "OVERDUE": "Overdue"
+    },
+    "MONTHS": {
+      "JANUARY": "January",
+      "FEBRUARY": "February",
+      "MARCH": "March",
+      "APRIL": "April",
+      "MAY": "May",
+      "JUNE": "June",
+      "JULY": "July",
+      "AUGUST": "August",
+      "SEPTEMBER": "September",
+      "OCTOBER": "October",
+      "NOVEMBER": "November",
+      "DECEMBER": "December"
+    },
+    "TREE": {
+      "EMPTY_TITLE": "No payments to display",
+      "EMPTY_HINT": "Try adjusting the filters, or generate monthly payments first",
+      "LOADING": "Building tree...",
+      "PAYMENTS_SUFFIX": "payments",
+      "PROPERTY_TYPE": "Type",
+      "ALL_PROPERTIES": "All properties",
+      "RESIDENTIAL": "Residential",
+      "COMMERCIAL": "Commercial",
+      "MIXED": "Mixed",
+      "SORT_BY": "Sort",
+      "SORT_HIGHEST_DUE": "Highest due",
+      "SORT_COLLECTION_RATE": "Collection rate",
+      "SORT_ALPHABETICAL": "Alphabetical",
+      "BUILDINGS": "buildings",
+      "UNITS_WITH_PAYMENTS": "units with payments",
+      "COLLECTION": "Collection",
+      "VIEW_PROPERTY": "View property",
+      "MANAGED_PROPERTIES": "Managed properties",
+      "FULLY_COLLECTED": "Fully collected",
+      "ACTION_REQUIRED": "Action required",
+      "EXPORT_SUMMARY": "Export portfolio summary"
+    },
+    "INSIGHTS": {
+      "TRENDS_TITLE": "Payment Trends",
+      "TRENDS_DESCRIPTION": "Payments collected over the last six months",
+      "LAST_SIX_MONTHS": "Last 6 months",
+      "TOTAL_DUE": "Total due",
+      "TOTAL_COLLECTED": "Collected",
+      "LOADING_TRENDS": "Loading payment trends...",
+      "NO_TREND_DATA": "No payment data is available for this period.",
+      "PORTFOLIO_HEALTH": "Portfolio Health",
+      "HEALTH_DESCRIPTION": "Track collection progress and portfolio coverage.",
+      "COLLECTION_GOAL": "Collection goal",
+      "VIEW_DETAILS": "View Details",
+      "PROPERTIES": "properties",
+      "BUILDINGS": "buildings"
+    },
+    "EMPTY_STATE": "No payments found",
+    "LOADING": "Loading payments..."
+  },
+  "PAYMENT_COLLECT": {
+    "PAGE_TITLE": "Collect Payments",
+    "SUBTITLE": "Record payments for every outstanding tenant in one pass",
+    "MONTH_LABEL": "Month",
+    "YEAR_LABEL": "Year",
+    "GENERATE_BUTTON": "Generate Monthly Payments",
+    "SAVE_ALL_BUTTON": "Record payments",
+    "LOADING": "Loading outstanding payments...",
+    "METHOD_NONE": "None",
+    "STATS": {
+      "PENDING": "pending",
+      "SAVED": "saved",
+      "FAILED": "failed",
+      "OUTSTANDING": "outstanding"
+    },
+    "EMPTY_STATE": {
+      "TITLE": "No outstanding payments",
+      "DESCRIPTION": "Payments for this period may already be settled or may still need to be generated."
+    },
+    "LOAD_ERROR": {
+      "MESSAGE": "Outstanding payments could not be loaded for this period.",
+      "RETRY": "Try again"
+    },
+    "TABLE": {
+      "TENANT": "Tenant",
+      "UNIT": "Unit",
+      "BALANCE": "Remaining balance",
+      "PAYMENT_AMOUNT": "Payment to record",
+      "METHOD": "Method",
+      "DATE": "Date",
+      "STATUS": "Status",
+      "SKIP": "Skip"
+    },
+    "STATUS": {
+      "SAVING": "Saving…",
+      "SAVED": "Recorded",
+      "FAILED": "Save failed"
+    },
+    "TOOLTIPS": {
+      "SKIP": "Skip this tenant for now"
+    },
+    "MONTHS": {
+      "JAN": "January",
+      "FEB": "February",
+      "MAR": "March",
+      "APR": "April",
+      "MAY": "May",
+      "JUN": "June",
+      "JUL": "July",
+      "AUG": "August",
+      "SEP": "September",
+      "OCT": "October",
+      "NOV": "November",
+      "DEC": "December"
+    }
+  },
+  "CREATE_PAYMENT_DIALOG": {
+    "TITLE": "Create New Payment",
+    "FIELDS": {
+      "TENANT": "Tenant",
+      "UNIT": "Unit",
+      "BUILDING": "Building",
+      "PROPERTY": "Property",
+      "MONTH": "Month",
+      "YEAR": "Year",
+      "AMOUNT_DUE": "Amount Due (à§³)",
+      "DUE_DATE": "Due Date"
+    },
+    "ERRORS": {
+      "REQUIRED": "This field is required",
+      "INVALID_AMOUNT": "Please enter a valid amount",
+      "INVALID_DATE": "Please enter a valid date"
+    },
+    "BUTTONS": {
+      "CREATE": "Create",
+      "CANCEL": "Cancel"
+    }
+  },
+  "UPDATE_PAYMENT_DIALOG": {
+    "TITLE": "Update Payment",
+    "FIELDS": {
+      "AMOUNT_PAID": "Amount Paid (à§³)",
+      "STATUS": "Status",
+      "PAYMENT_METHOD": "Payment Method",
+      "PAYMENT_DATE": "Payment Date",
+      "NOTES": "Notes"
+    },
+    "ERRORS": {
+      "REQUIRED": "This field is required",
+      "INVALID_AMOUNT": "Please enter a valid amount"
+    },
+    "BUTTONS": {
+      "UPDATE": "Update",
+      "CANCEL": "Cancel"
+    }
+  },
+  "REPORTS": {
+    "OPEN_SETTINGS": "Configure report",
+    "ACCESS_REQUIRED": "Access required",
+    "METRIC_REVENUE": "Total revenue",
+    "METRIC_RATE": "Collection rate",
+    "METRIC_DUE": "Outstanding due",
+    "METRIC_PAYMENTS": "Total payments",
+    "PAGE_TITLE": "Reports & Analysis",
+    "SUBTITLE": "Generate comprehensive reports and analyze property performance",
+    "CATALOG": "Report Catalog",
+    "GENERATE": "Generate Report",
+    "ANALYTICS": "Analytics",
+    "CATEGORY_FINANCIAL": "Financial Reports",
+    "CATEGORY_OPERATIONAL": "Operational Reports",
+    "CATEGORY_COLLECTIONS": "Collections Reports",
+    "CATEGORY_TENANT": "Tenant Reports",
+    "REPORT_TYPE": "Select Report Type",
+    "REPORT_SETTINGS": "Report Settings",
+    "PROPERTY_FILTER": "Filter by Property",
+    "BUILDING_FILTER": "Filter by Building",
+    "EXPORT_FORMAT": "Export Format",
+    "GENERATE_REPORT": "Generate Report",
+    "GENERATING": "Generating...",
+    "PREVIEW": "Report Preview",
+    "REQUIREMENTS": "Requirements",
+    "SELECT_REPORT_HINT": "Select a report from the catalog to get started",
+    "COLLECTION_TREND": "Collection Trend (6 months)",
+    "REVENUE_BY_PROPERTY": "Revenue by Property",
+    "OCCUPANCY_RATE": "Occupancy Rate",
+    "PAYMENT_METHODS": "Payment Methods Distribution"
+  },
+  "USER_LIST": {
+    "PAGE_TITLE": "User Management",
+    "SUBTITLE": "Manage logins, roles, and access for everyone on your team.",
+    "STATS": {
+      "TOTAL": "Total",
+      "ACTIVE": "Active"
+    },
+    "BUTTONS": {
+      "CREATE_USER": "Create User",
+      "INVITE_USER": "Invite User"
+    },
+    "FILTERS": {
+      "SEARCH_LABEL": "Search users",
+      "SEARCH_PLACEHOLDER": "Search by name or email...",
+      "ROLE_LABEL": "Filter by role",
+      "ALL_ROLES": "All Roles",
+      "STATUS_LABEL": "Filter by status",
+      "ALL_STATUSES": "All statuses",
+      "RESET": "Reset filters",
+      "CLEAR": "Clear search"
+    },
+    "TABLE": {
+      "NAME": "User",
+      "EMAIL": "Email",
+      "ROLE": "Role",
+      "STATUS": "Status",
+      "CREATED": "Created",
+      "ACTIONS": "Actions"
+    },
+    "LOADING": "Loading users...",
+    "EMPTY_STATE": "No users found",
+    "EMPTY_SUBTITLE": "Try adjusting your search query or filter settings.",
+    "STATUS": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive"
+    },
+    "TOOLTIPS": {
+      "PROMOTE": "Promote/Demote",
+      "DEACTIVATE": "Deactivate",
+      "ACTIVATE": "Activate",
+      "RESET_PASSWORD": "Reset password",
+      "DELETE": "Delete"
+    }
+  },
+  "ORG_LIST": {
+    "PAGE_TITLE": "Organizations",
+    "BUTTONS": {
+      "NEW": "New Organization"
+    },
+    "FILTERS": {
+      "SEARCH_LABEL": "Search organizations",
+      "SEARCH_PLACEHOLDER": "Search by name or slug..."
+    },
+    "TABLE": {
+      "NAME": "Name",
+      "SLUG": "Slug",
+      "TIER": "Tier",
+      "MAX_USERS": "Max Users",
+      "ACTIVE": "Active",
+      "ACTIONS": "Actions"
+    },
+    "LOADING": "Loading organizations...",
+    "EMPTY_STATE": "No organizations found",
+    "TOOLTIPS": {
+      "VIEW": "View",
+      "EDIT": "Edit",
+      "DELETE": "Delete"
+    }
+  },
+  "ORG_CREATE": {
+    "PAGE_TITLE": "Create New Organization",
+    "FIELDS": {
+      "NAME": "Organization Name",
+      "SLUG": "Slug",
+      "SLUG_HINT": "Auto-generated from name",
+      "TIER": "Subscription Tier",
+      "MAX_USERS": "Max Users"
+    },
+    "TIERS": {
+      "BASIC": "Basic",
+      "PROFESSIONAL": "Professional",
+      "ENTERPRISE": "Enterprise"
+    },
+    "ERRORS": {
+      "NAME_REQUIRED": "Name is required",
+      "NAME_MIN": "Name must be at least 3 characters",
+      "SLUG_REQUIRED": "Slug is required",
+      "MAX_USERS_REQUIRED": "Max users is required",
+      "MAX_USERS_MIN": "Max users must be at least 1"
+    },
+    "BUTTONS": {
+      "CREATING": "Creating...",
+      "CREATE": "Create Organization",
+      "CANCEL": "Cancel"
+    }
+  },
+  "ATTACHMENT_LIST": {
+    "PAGE_TITLE": "Attachments",
+    "BUTTONS": {
+      "UPLOAD": "Upload File"
+    },
+    "FILTERS": {
+      "TYPE_LABEL": "Filter by Type",
+      "ALL_TYPES": "All Types",
+      "SEARCH_LABEL": "Search",
+      "SEARCH_PLACEHOLDER": "Search by filename, description, or tags"
+    },
+    "TABLE": {
+      "FILE": "File",
+      "TYPE": "Type",
+      "SIZE": "Size",
+      "DESCRIPTION": "Description",
+      "UPLOADED": "Uploaded",
+      "ACTIONS": "Actions"
+    },
+    "MENU": {
+      "VIEW": "View",
+      "DOWNLOAD": "Download",
+      "EDIT": "Edit",
+      "DELETE": "Delete"
+    },
+    "EMPTY": {
+      "TITLE": "No attachments found",
+      "TRY_ADJUST": "Try adjusting your filters or search terms.",
+      "START_UPLOAD": "Start by uploading your first file."
+    },
+    "LOADING": "Loading attachments...",
+    "NO_DESCRIPTION": "No description"
+  },
+  "SUPPORT_CENTER": {
+    "BACK_TO_TICKETS": "Back to my tickets",
+    "EYEBROW": "CUSTOMER SUPPORT",
+    "PAGE_TITLE": "Support Center",
+    "PAGE_SUBTITLE": "Find answers to common questions and get help from the Tenantly team.",
+    "GUIDES": {
+      "TITLE": "Common tasks"
+    },
+    "CONTACT": {
+      "TITLE": "Contact support",
+      "TICKETS": "Create or follow up on a ticket below. Include the page or record involved and what you expected to happen.",
+      "EMAIL": "Email the Tenantly team, or ask your organization admin to open a ticket for you."
+    },
+    "PROPERTIES": {
+      "TITLE": "Set up a property, building, and unit",
+      "ANSWER": "Open Properties and choose Add Property. Open the new property to add a building, then open the building to add rental units. Set up the units before creating leases.",
+      "OPEN": "Open Properties"
+    },
+    "TENANTS": {
+      "TITLE": "Add a tenant or manage a lease",
+      "ANSWER": "From Tenants, choose Add Tenant and save the tenant’s details. In Leases, choose New Lease, then select the tenant and unit and enter the dates and rent. Use the lease’s action menu to renew an existing agreement.",
+      "OPEN": "Open Tenants"
+    },
+    "PAYMENTS": {
+      "TITLE": "Record a rent payment or find a receipt",
+      "ANSWER": "Open Payments and choose Collect Payments to enter the amount, method, and date. For a partial payment, enter only the amount received. Use the receipt action on a payment to find its receipt.",
+      "OPEN": "Open Payments"
+    },
+    "REPORTS": {
+      "TITLE": "Generate a report or download a CSV",
+      "ANSWER": "Open Reports, choose a report from the catalog, and select Configure report. Set the available filters and generate the report. Use CSV in the report preview to download results when available.",
+      "OPEN": "Open Reports"
+    },
+    "ACCOUNT": {
+      "TITLE": "Switch organizations or change your password",
+      "ANSWER": "Use the organization selector in the top bar to switch workspaces. To change your password, open Settings from the navigation menu. If an organization is missing, ask its admin to check your access.",
+      "OPEN": "Open Settings"
+    },
+    "NEW_TICKET": "Create a support ticket",
+    "SUBJECT": "Subject",
+    "SUBJECT_PLACEHOLDER": "What do you need help with?",
+    "DESCRIPTION": "How can we help?",
+    "DESCRIPTION_PLACEHOLDER": "Describe the issue and any steps you've tried.",
+    "SUBMIT": "Submit ticket",
+    "SUBMITTING": "Submitting…",
+    "CASE_CREATED": "Support ticket created.",
+    "MY_TICKETS": "Your tickets",
+    "LOADING": "Loading tickets…",
+    "EMPTY_TICKETS": "You haven't created any support tickets yet.",
+    "LOADING_CONVERSATION": "Loading conversation…",
+    "YOU": "You",
+    "NO_REPLIES": "No replies yet. Our team will respond here.",
+    "REPLY": "Reply",
+    "REPLY_PLACEHOLDER": "Write a message to the support team…",
+    "SEND_REPLY": "Send reply",
+    "SELECT_TICKET": "Select a ticket",
+    "SELECT_TICKET_HINT": "Choose a ticket to view its status and conversation.",
+    "ERROR": "Unable to complete the support request. Please try again.",
+    "STATUS": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "WAITING": "Waiting",
+      "RESOLVED": "Resolved",
+      "CLOSED": "Closed"
+    }
+  },
+  "NAV": {
+    "MOBILE": {
+      "MENU": "Navigation menu",
+      "NOTIFICATIONS": "Notifications",
+      "ACCOUNT": "Account menu",
+      "PROFILE": "Profile",
+      "LIGHT_MODE": "Light mode",
+      "DARK_MODE": "Dark mode"
+    },
+    "SUBTITLE": "Property Management",
+    "SECTIONS": {
+      "WORKSPACE": "Workspace",
+      "ADMIN": "Admin"
+    },
+    "ITEMS": {
+      "DASHBOARD": "Dashboard",
+      "PROPERTIES": "Properties",
+      "TENANTS": "Tenants",
+      "LEASES": "Leases",
+      "RENT_DUE": "Rent due",
+      "PAYMENTS": "Payments",
+      "REPORTS": "Reports",
+      "DOCUMENTS": "Documents",
+      "SUPPORT": "Support Center",
+      "SETTINGS": "Settings",
+      "HELP_AND_SUPPORT": "Help & Support",
+      "ORGANIZATIONS": "Organizations",
+      "INVITATIONS": "Invitations",
+      "USERS": "Users"
+    },
+    "SUBMENU": {
+      "COLLECT_PAYMENTS": "Collect Payments",
+      "ELECTRICITY_BILLS": "Electricity Bills"
+    },
+    "USER_MENU": {
+      "LOGOUT": "Logout"
+    },
+    "TOOLTIPS": {
+      "LIGHT_MODE": "Switch to light mode",
+      "DARK_MODE": "Switch to dark mode"
+    }
+  },
+  "CONTACT_PAGE": {
+    "ERRORS": {
+      "NAME": "Enter your full name.",
+      "PHONE": "Enter your phone or WhatsApp number.",
+      "EMAIL_REQUIRED": "Enter your email address.",
+      "EMAIL_INVALID": "Enter a valid email address.",
+      "UNITS_REQUIRED": "Enter the number of rental units.",
+      "UNITS_INVALID": "Enter a whole number between 1 and 1,000,000.",
+      "TOPIC": "Choose a topic.",
+      "MESSAGE": "Enter your message."
+    },
+    "NEW": {
+      "EYEBROW": "Talk with our team",
+      "TITLE": "Contact Tenantly",
+      "SUBTITLE": "Questions about pricing, moving off paper rent-books, or setting up access for your team? Send us a message.",
+      "EMAIL_TITLE": "Email support",
+      "WALKTHROUGH": "Want a live walkthrough?",
+      "WALKTHROUGH_BODY": "Request a setup call with our team.",
+      "FORM_TITLE": "Send us a message",
+      "FORM_BODY": "Tell us about your units and what you would like help with.",
+      "NAME": "Full name",
+      "PHONE": "Phone or WhatsApp",
+      "TOPIC": "Topic",
+      "TOPIC_PRICING": "Pricing and plans",
+      "TOPIC_MIGRATION": "Moving from paper rent-books",
+      "TOPIC_TEAM": "Accountant and team access",
+      "TOPIC_SUPPORT": "Technical support",
+      "MESSAGE": "Message",
+      "VALIDATION": "Please complete all required fields with valid information.",
+      "SEND": "Send message"
+    },
+    "SEO": {
+      "TITLE": "Contact — Tenantly",
+      "DESCRIPTION": "Get in touch with the Tenantly team for setup help, account questions, or pricing."
+    },
+    "NAV": {
+      "HOME": "Home",
+      "LOGIN": "Log in"
+    },
+    "HERO": {
+      "EYEBROW": "Get in touch",
+      "TITLE": "Request a demo",
+      "SUBTITLE": "Tell us how many units you manage and we’ll follow up by email."
+    },
+    "EMAIL": {
+      "LABEL": "Email us",
+      "COPY": "Copy email",
+      "COPIED": "Copied!",
+      "OPEN": "Open email client",
+      "RESPONSE": "We typically reply within one business day."
+    },
+    "FOOTER": {
+      "TAGLINE": "Property and rent management for Bangladesh.",
+      "RIGHTS": "© {{ year }} Tenantly. All rights reserved."
+    },
+    "FORM": {
+      "PRICING_TITLE": "Get a quote for your portfolio",
+      "EMAIL": "Your email",
+      "UNITS": "How many rental units do you manage?",
+      "PLAN": "Plan",
+      "PLAN_UNDECIDED": "Help me choose",
+      "PLAN_basic": "Basic",
+      "PLAN_professional": "Professional",
+      "PLAN_enterprise": "Enterprise",
+      "SUBMIT": "Send inquiry",
+      "SENDING": "Sending…",
+      "RECEIVED": "Thanks. The Tenantly team will reply by email.",
+      "ERROR": "Your inquiry could not be sent. Try again or use the email address below.",
+      "EMAIL_ERROR": "Enter a valid email address.",
+      "UNITS_ERROR": "Enter a whole number from 1 to 1,000,000."
+    }
+  },
+  "HOMEPAGE": {
+    "SEO": {
+      "TITLE": "Tenantly - Property & Rent Management for Bangladesh",
+      "DESCRIPTION": "Tenantly is property and rent management built for Bangladesh — track units, tenants, and every cash, bank transfer, bKash, or Nagad payment, in English or Bengali."
+    },
+    "NAV": {
+      "PRICING": "Pricing",
+      "FAQ": "FAQ",
+      "CONTACT": "Contact",
+      "LOGIN": "Log in",
+      "MENU": "Open navigation menu",
+      "THEME_LIGHT": "Switch to light mode",
+      "THEME_DARK": "Switch to dark mode",
+      "VIEW_IN_BANGLA": "বাংলায় দেখুন",
+      "VIEW_IN_ENGLISH": "View in English"
+    },
+    "HERO": {
+      "EYEBROW": "For landlords in Bangladesh",
+      "TITLE_LINE1": "Your rent-book,",
+      "TITLE_LINE2": "minus the torn pages.",
+      "SUBTITLE": "One ledger for every unit, tenant, and payment — whether rent arrives in cash, by bank transfer, bKash, or Nagad.",
+      "CTA_CONTACT": "Request a demo",
+      "TOGGLE_LABEL": "Compare the paper rent book with Tenantly",
+      "TOGGLE_PAPER": "Paper book",
+      "TOGGLE_TENANTLY": "Tenantly",
+      "LEDGER_SCRIBBLE": "4B — Rahim — ৳12,000 — bKash ✓",
+      "LEDGER_SCRIBBLE_2": "5A — Karim — ৳15,000 — cash ✓",
+      "LEDGER_SCRIBBLE_3": "6C — Rumana — ৳9,500 — due",
+      "LEDGER_TITLE": "Rent ledger",
+      "LEDGER_ROW_LABEL": "Flat 4B",
+      "LEDGER_ROW_TENANT": "Rahim",
+      "LEDGER_ROW_AMOUNT": "৳12,000",
+      "LEDGER_ROW_METHOD": "bKash",
+      "LEDGER_ROW_STATUS": "Paid",
+      "LEDGER_ROW2_LABEL": "Flat 5A",
+      "LEDGER_ROW2_TENANT": "Karim",
+      "LEDGER_ROW2_AMOUNT": "৳15,000",
+      "LEDGER_ROW2_METHOD": "Cash",
+      "LEDGER_ROW2_STATUS": "Paid",
+      "LEDGER_ROW3_LABEL": "Flat 6C",
+      "LEDGER_ROW3_TENANT": "Rumana",
+      "LEDGER_ROW3_AMOUNT": "৳9,500",
+      "LEDGER_ROW3_STATUS": "Due",
+      "LEDGER_SUMMARY_COLLECTED": "Collected",
+      "LEDGER_SUMMARY_COLLECTED_VALUE": "৳27,000",
+      "LEDGER_SUMMARY_DUE": "Due",
+      "LEDGER_SUMMARY_DUE_VALUE": "৳9,500",
+      "REMINDER_LABEL": "Send a rent reminder for Rumana in Flat 6C — ৳9,500 due",
+      "REMINDER_LABEL_SENT": "Reminder sent to Rumana in Flat 6C — tap to undo",
+      "REMINDER_STATUS_SENT": "Reminded",
+      "REMINDER_SENT": "Sample SMS reminder sent",
+      "DEMO_TITLE": "Sample rent ledger"
+    },
+    "FEATURES": {
+      "EYEBROW": "Why Tenantly",
+      "TITLE": "Built for how rent actually gets collected here",
+      "RECEIPTS_TITLE": "A receipt for every taka",
+      "RECEIPTS_BODY": "Record rent paid in cash, by bank transfer, bKash, or Nagad, then text the tenant a link to a PDF receipt — no app or login needed.",
+      "PARTIAL_TITLE": "Part payments, tracked properly",
+      "PARTIAL_BODY": "When a tenant pays half now and the rest later, both instalments stay against the same month, so the outstanding balance is always obvious.",
+      "DEPOSITS_TITLE": "Advance, deposit, and utilities",
+      "DEPOSITS_BODY": "Track the security deposit, service charge, and recurring utility bills alongside rent — so move-out maths isn't guesswork.",
+      "REMINDERS_TITLE": "Reminders that send themselves",
+      "REMINDERS_BODY": "Once rent is overdue, Tenantly texts the tenant an automatic SMS nudge — the first reminder doesn't have to come from an awkward phone call.",
+      "BILINGUAL_TITLE": "Bilingual by design",
+      "BILINGUAL_BODY": "Switch the whole app between English and বাংলা any time — for you, and independently for everyone on your team.",
+      "SECURITY_TITLE": "Tenant data, locked down",
+      "SECURITY_BODY": "NID numbers are encrypted at rest, and revealing one requires a second verification step — a guessed password alone isn't enough.",
+      "ROLES_TITLE": "Your whole team, one system",
+      "ROLES_BODY": "Each teammate gets their own sign-in with the access their job needs — your accountant is read-only, your managers run day-to-day operations, and nobody shares a password.",
+      "REPORTS_TITLE": "Reports that actually answer things",
+      "REPORTS_BODY": "Collection summaries, dues, and receipts you can hand to your accountant directly — no spreadsheet detour required.",
+      "PORTFOLIO_TITLE": "Every building, every unit, in view",
+      "PORTFOLIO_BODY": "From a single house to a full apartment block, organize properties, buildings, and units the way you already think about them."
+    },
+    "TESTIMONIALS": {
+      "TITLE": "What early users tell us",
+      "T1_QUOTE": "Tenantly replaced our notebooks — cash, bKash, and Nagad payments all land in one ledger.",
+      "T1_NAME": "Property Manager",
+      "T1_PROPERTY": "Early access user",
+      "T2_QUOTE": "My whole team can work in Bangla or English without retraining, and the reports go straight to our accountant.",
+      "T2_NAME": "Accountant",
+      "T2_PROPERTY": "Early access user"
+    },
+    "PRICING": {
+      "EYEBROW": "Plans for every portfolio",
+      "TITLE": "Plans that fit your portfolio",
+      "SUBTITLE": "Pricing depends on how many properties and people you manage. Tell us what you're running and we'll put together a plan and a quote.",
+      "LOADING": "Loading plans…",
+      "ERROR": "Plans are temporarily unavailable. Please contact us for details.",
+      "EMPTY": "No plans are currently published. Contact us to discuss your portfolio.",
+      "POPULAR": "Recommended",
+      "CONTACT_PRICE": "Let's talk",
+      "PER_PERIOD": {
+        "monthly": "per month",
+        "yearly": "per year"
+      },
+      "CONTACT_CTA": "Request a quote"
+    },
+    "FAQ": {
+      "EYEBROW": "Questions, answered plainly",
+      "TITLE": "Is this actually easy to use?",
+      "Q1_Q": "Do I need to be good with computers to use this?",
+      "Q1_A": "No. If you can use WhatsApp or send a bKash payment, you already have the skills you need — add a property, add a tenant, record a payment. There's nothing to install; it runs in your browser.",
+      "Q2_Q": "Do I have to give up my paper rent-book on day one?",
+      "Q2_A": "No. Bring your records over at your own pace — add existing tenants and leases whenever you're ready. Nothing forces you to migrate everything at once.",
+      "Q3_Q": "What if my property manager or accountant isn't tech-savvy either?",
+      "Q3_A": "Each person gets their own simple login, scoped to their job. Your accountant gets read-only access to payments and reports; your property manager can run day-to-day operations without touching org settings. Less on the screen means less to learn.",
+      "Q4_Q": "Does it really work in বাংলা?",
+      "Q4_A": "Yes — every screen and label in the app switches between English and বাংলা with one tap, independently for each person on your team.",
+      "Q5_Q": "Is this a new payment method I have to learn?",
+      "Q5_A": "No new payment method to learn. Keep collecting rent exactly as you do now — cash, bank transfer, bKash, or Nagad — and record it in Tenantly so you and your accountant always know what's paid and what's due.",
+      "Q6_Q": "What happens when a tenant pays late?",
+      "Q6_A": "Tenantly sends the tenant an automatic SMS reminder once rent is overdue — the first nudge doesn't have to come from you.",
+      "Q7_Q": "Is my tenants' NID and personal information safe?",
+      "Q7_A": "Yes. National ID numbers are encrypted at rest, and sensitive actions require a second verification step, so a guessed password alone isn't enough to reach that data.",
+      "Q9_Q": "Can I control what my manager and accountant see?",
+      "Q9_A": "Yes. Managers can handle daily operations while accountants have read-only access to payments and reports.",
+      "Q8_Q": "What does it cost?",
+      "Q8_A": "Tenantly offers Basic, Professional, and Enterprise plans. See the plans above for what's included, and contact us for a quote that fits your portfolio."
+    },
+    "CTA": {
+      "TITLE": "See how Tenantly fits your properties",
+      "SUBTITLE": "Tell us about your portfolio and we’ll help you get started."
+    },
+    "FOOTER": {
+      "TAGLINE": "Property and rent management for Bangladesh.",
+      "NAV_LABEL": "Footer",
+      "RIGHTS": "© {{ year }} Tenantly. All rights reserved."
+    },
+    "M3": {
+      "BACK_TO_TOP": "Back to top",
+      "NAV_WORKFLOW": "How it works",
+      "NAV_FEATURES": "Features",
+      "TRUST_RECEIPTS": "PDF receipts",
+      "TRUST_ROLES": "Role-based team access",
+      "TRUST_HISTORY": "Payment history",
+      "TRUST_LANGUAGE": "English & বাংলা",
+      "WORKFLOW_EYEBROW": "Getting started",
+      "WORKFLOW_TITLE": "Move off paper rent-books, one step at a time",
+      "STEP": "Step",
+      "STEP1_TITLE": "Set up buildings & flats",
+      "STEP1_BODY": "Add your properties, units, tenants and lease details in one place.",
+      "STEP2_TITLE": "Record rent payments",
+      "STEP2_BODY": "Keep cash, bank and mobile payments together, including partial payments.",
+      "STEP3_TITLE": "Share receipts & reports",
+      "STEP3_BODY": "Keep tenants and your team informed with receipts and collection reports.",
+      "RECEIPT_TITLE": "Auto PDF receipt",
+      "RECEIPT_BODY": "Sent to Rahim (Flat 4B): ৳12,000 received via bKash. Download your PDF receipt.",
+      "REQUEST_DEMO": "Request a demo",
+      "CASH": "Cash",
+      "BANK": "Bank Transfer",
+      "SAMPLE": "Example payment",
+      "TOTAL": "Rent and utilities",
+      "INSTALLMENT": "Instalment paid",
+      "BALANCE": "Remaining balance",
+      "REMINDER_TITLE": "Example SMS reminder",
+      "REMINDER_SAMPLE": "A reminder helps tenants keep track of their outstanding rent.",
+      "CONTACT_SALES": "Contact sales",
+      "PAYMENT_TITLE": "Cash, bank & MFS",
+      "PAYMENT_BODY": "Full and partial payments stay linked to each unit and month.",
+      "COLLECTION": "Sample monthly collection",
+      "DELIVERED": "Delivered via SMS",
+      "PARTIAL_KICKER": "Part-payments & utilities",
+      "REMINDER_KICKER": "Automated nudges & receipts"
+    }
+  },
+  "LEASE_CHARGES": {
+    "SECTION_TITLE": "Recurring Charges"
+  },
+  "LEASE_CUSTOM_FIELDS": {
+    "SECTION_TITLE": "Custom Fields"
+  }
+}
