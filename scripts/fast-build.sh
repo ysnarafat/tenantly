@@ -20,7 +20,7 @@ if [ "$CI" = "true" ]; then
     
     # Pull latest images for cache
     echo "⬇️ Pulling latest images for cache..."
-    docker pull golang:1.25-alpine || true
+    docker pull golang:1.27.5-alpine || true
     docker pull node:25-alpine || true
     docker pull nginx:alpine || true
     docker pull mcr.microsoft.com/dotnet/sdk:8.0 || true
@@ -29,7 +29,7 @@ if [ "$CI" = "true" ]; then
     
     # Try to pull previous builds for cache
     docker pull tenantly-api:latest || true
-    docker pull tenantly-frontend:latest || true
+    docker pull tenantly-customer-portal:latest || true
     docker pull tenantly-notification-service:latest || true
 fi
 
@@ -81,7 +81,7 @@ fi
 if [ "$CI" = "true" ]; then
     echo "🏷️ Tagging images for cache..."
     docker tag tenantly-api:latest tenantly-api:cache || true
-    docker tag tenantly-frontend:latest tenantly-frontend:cache || true
+    docker tag tenantly-customer-portal:latest tenantly-customer-portal:cache || true
     docker tag tenantly-notification-service:latest tenantly-notification-service:cache || true
 fi
 

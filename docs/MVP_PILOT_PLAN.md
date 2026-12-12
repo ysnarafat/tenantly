@@ -85,6 +85,17 @@ Recommend **B** if pilot users are document-heavy, **A** if pilot is purely rent
 
 ---
 
+## Future pilot workflow
+
+Start with a small property management team in Bangladesh and follow one real collection cycle. Check how staff move from billing to collecting rent and answering tenant questions about the remaining balance.
+
+1. **Connect the work on the dashboard.** Link overdue balances and leases ending soon to filtered work lists. Evaluate surfacing bills waiting for review once the team has tested its billing routine.
+2. **Prototype mobile collection first.** Open a rent-due row, carry the unit and billing period into the payment form, record a partial payment, share the receipt, and confirm the updated balance. Reuse the existing collection and receipt tools.
+3. **Test a monthly unit statement.** Show rent, electricity, other charges, payments, and the remaining balance in a shareable Bangla or English statement.
+4. **Evaluate spreadsheet onboarding.** Preview units, tenants, current rents, and opening balances before saving. Flag duplicate units and missing required amounts so staff can check the result against their current rent roll.
+
+Measure time from opening the due list to sharing the receipt. Ask the manager to explain the remaining balance using the same flow and note where they need a separate screen or spreadsheet.
+
 ## OPEN QUESTIONS — answer below
 
 ### Q1. Pilot user profile
