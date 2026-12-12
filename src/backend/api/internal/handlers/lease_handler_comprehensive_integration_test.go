@@ -60,12 +60,7 @@ func (suite *LeaseIntegrationTestSuite) SetupSuite() {
 	nidKey := sha256.Sum256([]byte("lease-integration-test-key"))
 	nidProtector, err := appcrypto.NewNIDProtector(nidKey[:], []byte("lease-integration-test-pepper"))
 	require.NoError(suite.T(), err)
-
-	databaseURL, err := testutil.EnsureTestDatabase(handlersTestDB)
-	if err != nil {
-		suite.T().Skipf("Skipping integration test: PostgreSQL not available: %v", err)
-		return
-	}
+	databaseURL := testutil.IsolatedTestDatabase(suite.T(), handlersTestDB)
 
 	suite.config = &config.Config{
 		DatabaseURL:   databaseURL,
@@ -82,12 +77,7 @@ func (suite *LeaseIntegrationTestSuite) SetupSuite() {
 		return
 	}
 
-	// Reset rather than just migrate: this suite seeds fixed slugs, usernames,
-	// and property codes, which collide with whatever the previous run left
-	// behind. testutil resolves the migrations directory relative to the
-	// package under test; database.RunMigrations resolves it against the
-	// process working directory and so only works from the module root.
-	err = testutil.ResetSchema(suite.config.DatabaseURL)
+	err = testutil.RunMigrations(suite.config.DatabaseURL)
 	require.NoError(suite.T(), err, "Failed to run migrations")
 
 	// Initialize repositories

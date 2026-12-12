@@ -1,7 +1,10 @@
 package testutil
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
+	"net/url"
 	"os"
 	"sync/atomic"
 	"testing"
@@ -39,8 +42,8 @@ func (c *TestDBConfig) URL() string {
 		c.User, c.Password, c.Host, c.Port, c.DBName)
 }
 
-// DefaultTestDatabaseURL returns the connection string every DB-backed test
-// should use. TEST_DATABASE_URL overrides it; DATABASE_URL deliberately does not, because these suites run migrations and truncate tables — falling back to the app's own connection string would point them at the dev database.
+// DefaultTestDatabaseURL returns the configured test database URL. DATABASE_URL
+// is deliberately ignored so tests cannot silently target the app database.
 func DefaultTestDatabaseURL() string {
 	if url := os.Getenv("TEST_DATABASE_URL"); url != "" {
 		return url
@@ -107,64 +110,72 @@ func RunMigrations(connStr string) error {
 	return nil
 }
 
-// newMigrate and dropAllTables take a connection string rather than the shared *sqlx.DB on purpose: migrate.New opens and owns its own independent *sql.DB internally, so its Close() only ever closes that. Passing the shared connection through postgres.WithInstance instead (the previous approach) hands migrate.Migrate.Close() a reference to OUR db handle — its postgres driver's Close() unconditionally closes whatever *sql.DB it was given, which killed the connection every test needed for the rest of its body immediately after setup ("sql: database is closed").
+// newMigrate owns a separate connection so closing it does not close the test DB.
 func newMigrate(connStr string) (*migrate.Migrate, error) {
-	m, err := migrate.New("file://../../migrations", connStr)
-	if err != nil {
-		return nil, err
-	}
-
-	version, dirty, err := m.Version()
-	if err != nil && err != migrate.ErrNilVersion {
-		_, _ = m.Close()
-		return nil, err
-	}
-	if dirty {
-		if err := m.Force(int(version)); err != nil {
-			_, _ = m.Close()
-			return nil, fmt.Errorf("failed to clear dirty version %d: %w", version, err)
-		}
-	}
-
-	return m, nil
-}
-
-func dropAllTables(connStr string) error {
-	m, err := newMigrate(connStr)
-	if err != nil {
-		return err
-	}
-	defer func() { _, _ = m.Close() }()
-
-	if err := m.Down(); err != nil && err != migrate.ErrNoChange {
-		return err
-	}
-
-	return nil
-}
-
-// ResetSchema drops every table and re-applies the migrations, so a suite
-// starts from a known-empty schema. Suites that seed fixed data (a fixed
-// organization slug, username, or property code) otherwise fail on the second
-// run against the same database — including after a run that aborted before
-// its teardown.
-func ResetSchema(connStr string) error {
-	if err := dropAllTables(connStr); err != nil {
-		return fmt.Errorf("failed to drop tables: %w", err)
-	}
-	return RunMigrations(connStr)
+	return migrate.New("file://../../migrations", connStr)
 }
 
 // SetupTestDBWithConfig allows custom configuration
 func SetupTestDBWithConfig(t *testing.T, config *TestDBConfig) (*sqlx.DB, func()) {
-	return setupTestDBURL(t, config.URL())
+	return setupTestDBURL(t, isolatedTestSchema(t, config.URL()))
+}
+
+// IsolatedTestDatabase creates a unique schema in the configured test database.
+// Only the generated schema is removed; the supplied database is never reset.
+func IsolatedTestDatabase(t *testing.T, dbName string) string {
+	t.Helper()
+	connStr, err := EnsureTestDatabase(dbName)
+	if err != nil {
+		unavailable(t, err)
+	}
+	return isolatedTestSchema(t, connStr)
+}
+
+func unavailable(t *testing.T, err error) {
+	t.Helper()
+	if os.Getenv("CI") != "" || os.Getenv("TEST_DATABASE_URL") != "" {
+		t.Fatalf("PostgreSQL test database unavailable: %v", err)
+	}
+	t.Skipf("PostgreSQL test database unavailable: %v", err)
+}
+
+func isolatedTestSchema(t *testing.T, connStr string) string {
+	t.Helper()
+	parsed, err := url.Parse(connStr)
+	if err != nil || (parsed.Scheme != "postgres" && parsed.Scheme != "postgresql") || parsed.Host == "" {
+		t.Fatalf("TEST_DATABASE_URL must be a PostgreSQL URL")
+	}
+	admin, err := sqlx.Connect("postgres", connStr)
+	if err != nil {
+		unavailable(t, err)
+	}
+	var suffix [12]byte
+	if _, err := rand.Read(suffix[:]); err != nil {
+		_ = admin.Close()
+		t.Fatal(err)
+	}
+	schema := "tenantly_test_" + hex.EncodeToString(suffix[:])
+	if _, err := admin.Exec("CREATE SCHEMA " + pq.QuoteIdentifier(schema)); err != nil {
+		_ = admin.Close()
+		t.Fatalf("create isolated test schema: %v", err)
+	}
+	t.Cleanup(func() {
+		defer func() { _ = admin.Close() }()
+		if _, err := admin.Exec("DROP SCHEMA " + pq.QuoteIdentifier(schema) + " CASCADE"); err != nil {
+			t.Errorf("drop isolated test schema: %v", err)
+		}
+	})
+	query := parsed.Query()
+	query.Set("search_path", schema)
+	parsed.RawQuery = query.Encode()
+	return parsed.String()
 }
 
 func setupTestDBURL(t *testing.T, connStr string) (*sqlx.DB, func()) {
 	t.Helper()
 	db, err := sqlx.Connect("postgres", connStr)
 	if err != nil {
-		t.Skipf("Skipping test: Cannot connect to PostgreSQL: %v", err)
+		unavailable(t, err)
 		return nil, nil
 	}
 
@@ -174,9 +185,6 @@ func setupTestDBURL(t *testing.T, connStr string) (*sqlx.DB, func()) {
 	}
 
 	cleanup := func() {
-		if err := dropAllTables(connStr); err != nil {
-			t.Logf("Warning: Failed to cleanup database: %v", err)
-		}
 		_ = db.Close()
 	}
 
@@ -186,29 +194,12 @@ func setupTestDBURL(t *testing.T, connStr string) (*sqlx.DB, func()) {
 // SetupTestDB creates a test database connection and runs migrations
 // Returns the database connection and a cleanup function
 func SetupTestDB(t *testing.T) (*sqlx.DB, func()) {
-	return setupTestDBURL(t, DefaultTestDatabaseURL())
+	return setupTestDBURL(t, IsolatedTestDatabase(t, "tenantly_test"))
 }
 
-// SetupTestDBNamed is SetupTestDB against a database of its own, created on
-// first use. `go test ./internal/...` runs packages in parallel, and cleanup
-// here drops every table — so two packages sharing one database will tear down
-// each other's schema mid-run. Each package that needs a live database should
-// therefore claim its own name.
+// SetupTestDBNamed creates a fresh schema in the named test database.
 func SetupTestDBNamed(t *testing.T, dbName string) (*sqlx.DB, func()) {
-	connStr, err := EnsureTestDatabase(dbName)
-	if err != nil {
-		t.Skipf("Skipping test: Cannot reach test database %q: %v", dbName, err)
-		return nil, nil
-	}
-	// Reset first: a suite sharing this database may have left rows behind
-	// (soft deletes in particular survive their own teardown), and those
-	// collide with fixture codes here.
-	if err := ResetSchema(connStr); err != nil {
-		t.Fatalf("Cannot reset test database %q: %v", dbName, err)
-		return nil, nil
-	}
-
-	return setupTestDBURL(t, connStr)
+	return setupTestDBURL(t, IsolatedTestDatabase(t, dbName))
 }
 
 // CreateTestProperty is a helper to create a test property for repository tests

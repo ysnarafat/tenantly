@@ -26,6 +26,19 @@ For local development without Docker, see the component READMEs below.
 
 Seed test users (one per role) are documented in [src/backend/api/README.md](./src/backend/api/README.md#development-seed-users). Password for all: `Test@1234`.
 
+## Verification
+
+From the repository root, run the checks for a specific service or for all services:
+
+```bash
+node scripts/verify.mjs api
+node scripts/verify.mjs frontend
+node scripts/verify.mjs notification
+node scripts/verify.mjs all
+```
+
+Omitting the argument also runs all checks. The script stops at the first failure and requires Node.js, installed project dependencies, and the tools for the selected services. Frontend tests require ChromeHeadless; PostgreSQL-backed API tests require a dedicated test database as described in [AGENTS.md](./AGENTS.md#testing-prerequisites).
+
 ## Features
 
 - **Multi-Organisation** — Users belong to one or more organisations; login routes to an organisation picker when multiple are available, issuing organisation-scoped JWTs
