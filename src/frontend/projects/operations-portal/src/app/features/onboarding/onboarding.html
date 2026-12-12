@@ -1,0 +1,104 @@
+<section>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">CUSTOMER ONBOARDING</p>
+      <h1>New organization</h1>
+      <p class="muted">Create the organization and invite its first administrator.</p>
+    </div>
+  </div>
+  <form class="panel onboarding-form" (ngSubmit)="vm.onboardOrganization()">
+    <label
+      >Organization name
+      <input
+        name="organizationName"
+        [(ngModel)]="vm.newOrganization.name"
+        required
+        minlength="2"
+        maxlength="255"
+      />
+    </label>
+    <label
+      >Organization slug
+      <input
+        name="organizationSlug"
+        [(ngModel)]="vm.newOrganization.slug"
+        required
+        minlength="2"
+        maxlength="100"
+        pattern="[a-z0-9]+(-[a-z0-9]+)*"
+        placeholder="example-properties"
+      />
+    </label>
+    <label
+      >Subscription plan
+      <select name="planCode" [(ngModel)]="vm.newOrganization.plan_code" required>
+        @for (plan of vm.plans; track plan.code) { @if (plan.is_active) {
+        <option [value]="plan.code">{{ plan.name_en }}</option>
+        } }
+      </select>
+    </label>
+    <label
+      >First administrator email
+      <input
+        name="adminEmail"
+        type="email"
+        [(ngModel)]="vm.newOrganization.admin_email"
+        required
+        maxlength="100"
+        autocomplete="email"
+      />
+    </label>
+    <div class="panel-actions">
+      <span class="muted"
+        >The administrator will set their own password through a one-time email link.</span
+      >
+      <button class="primary" type="submit" [disabled]="vm.onboarding">
+        {{ vm.onboarding ? 'Creating…' : 'Create organization & invite admin' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="page-heading invitation-heading">
+    <div>
+      <p class="eyebrow">ACTIVATION</p>
+      <h2>Pending administrator invitations</h2>
+    </div>
+    <span class="count-pill">{{ vm.pendingInvitations.length }} pending</span>
+  </div>
+  <div class="invitation-list">
+    @for (invitation of vm.pendingInvitations; track invitation.id) {
+    <article class="panel invitation-card">
+      <div>
+        <strong>{{ invitation.email }}</strong>
+        <p class="muted">
+          {{ invitation.organization_name }} · expires {{ vm.formatDate(invitation.expires_at) }}
+        </p>
+        <span
+          class="delivery-status"
+          [class.failed]="invitation.email_delivery_status === 'failed'"
+        >
+          Email: {{ invitation.email_delivery_status }}
+        </span>
+      </div>
+      <div class="invitation-actions">
+        <button
+          class="secondary"
+          (click)="vm.resendOrganizationInvitation(invitation)"
+          [disabled]="vm.invitationActionID === invitation.id"
+        >
+          Resend
+        </button>
+        <button
+          class="danger"
+          (click)="vm.revokeOrganizationInvitation(invitation)"
+          [disabled]="vm.invitationActionID === invitation.id"
+        >
+          Revoke
+        </button>
+      </div>
+    </article>
+    } @empty {
+    <div class="panel empty">No pending administrator invitations.</div>
+    }
+  </div>
+</section>

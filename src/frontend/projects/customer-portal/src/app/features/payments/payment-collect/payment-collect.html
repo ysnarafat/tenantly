@@ -1,0 +1,226 @@
+<div class="payment-collect-container">
+  <div class="page-header">
+    <div class="header-left">
+      <h1>{{ 'PAYMENT_COLLECT.PAGE_TITLE' | translate }}</h1>
+      <p class="subtitle">{{ 'PAYMENT_COLLECT.SUBTITLE' | translate }}</p>
+    </div>
+  </div>
+
+  <mat-card class="period-card">
+    <mat-card-content>
+      <div class="period-row">
+        <mat-form-field appearance="outline" class="period-field">
+          <mat-label>{{ 'PAYMENT_COLLECT.MONTH_LABEL' | translate }}</mat-label>
+          <mat-select
+            [value]="month()"
+            (selectionChange)="month.set($event.value); onPeriodChange()"
+          >
+            @for (m of months; track m) {
+            <mat-option [value]="m"
+              >{{ 'PAYMENT_COLLECT.MONTHS.' + monthKeys[m - 1] | translate }}</mat-option
+            >
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="period-field">
+          <mat-label>{{ 'PAYMENT_COLLECT.YEAR_LABEL' | translate }}</mat-label>
+          <mat-select [value]="year()" (selectionChange)="year.set($event.value); onPeriodChange()">
+            @for (y of years; track y) {
+            <mat-option [value]="y">{{ y }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <a mat-button href="/billing-runs" class="billing-link">
+          <mat-icon>receipt_long</mat-icon>
+          {{ 'BILLING_RUN.MONTHLY_BILLING_LINK' | translate }}
+        </a>
+
+        @if (!loading() && !loadFailed() && rows().length > 0) {
+        <div class="stats-row" role="status">
+          <span class="stat-chip pending">
+            {{ pendingCount() }} {{ 'PAYMENT_COLLECT.STATS.PENDING' | translate }}
+          </span>
+          @if (savedCount() > 0) {
+          <span class="stat-chip saved">
+            {{ savedCount() }} {{ 'PAYMENT_COLLECT.STATS.SAVED' | translate }}
+          </span>
+          } @if (failedCount() > 0) {
+          <span class="stat-chip failed">
+            {{ failedCount() }} {{ 'PAYMENT_COLLECT.STATS.FAILED' | translate }}
+          </span>
+          }
+          <span class="stat-chip outstanding">
+            ৳{{ totalOutstanding() | number: '1.0-2' }} {{ 'PAYMENT_COLLECT.STATS.OUTSTANDING' |
+            translate }}
+          </span>
+        </div>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading()) {
+  <app-loading-spinner [message]="'PAYMENT_COLLECT.LOADING' | translate"></app-loading-spinner>
+  } @else if (loadFailed()) {
+  <div class="load-error">
+    <p role="alert">{{ 'PAYMENT_COLLECT.LOAD_ERROR.MESSAGE' | translate }}</p>
+    <button mat-stroked-button type="button" (click)="load()">
+      {{ 'PAYMENT_COLLECT.LOAD_ERROR.RETRY' | translate }}
+    </button>
+  </div>
+  } @else if (isEmpty()) {
+  <mat-card class="empty-state">
+    <mat-card-content>
+      <mat-icon>task_alt</mat-icon>
+      <h2>{{ 'PAYMENT_COLLECT.EMPTY_STATE.TITLE' | translate }}</h2>
+      <p>{{ 'PAYMENT_COLLECT.EMPTY_STATE.DESCRIPTION' | translate }}</p>
+      <a mat-flat-button color="primary" href="/billing-runs">
+        <mat-icon>receipt_long</mat-icon>
+        {{ 'BILLING_RUN.CREATE_MONTHLY_BILL' | translate }}
+      </a>
+    </mat-card-content>
+  </mat-card>
+  } @else if (rows().length > 0) {
+  <mat-card class="collect-table-card">
+    <mat-card-content>
+      <div class="collect-table-wrapper">
+        <table class="collect-table mobile-record-table" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader">{{ 'PAYMENT_COLLECT.TABLE.TENANT' | translate }}</th>
+              <th role="columnheader">{{ 'PAYMENT_COLLECT.TABLE.UNIT' | translate }}</th>
+              <th role="columnheader" class="amount-column">
+                {{ 'PAYMENT_COLLECT.TABLE.BALANCE' | translate }}
+              </th>
+              <th role="columnheader" class="amount-column">
+                {{ 'PAYMENT_COLLECT.TABLE.PAYMENT_AMOUNT' | translate }}
+              </th>
+              <th role="columnheader">{{ 'PAYMENT_COLLECT.TABLE.METHOD' | translate }}</th>
+              <th role="columnheader">{{ 'PAYMENT_COLLECT.TABLE.DATE' | translate }}</th>
+              <th role="columnheader" class="status-column">
+                {{ 'PAYMENT_COLLECT.TABLE.STATUS' | translate }}
+              </th>
+              <th role="columnheader" class="skip-column">
+                {{ 'PAYMENT_COLLECT.TABLE.SKIP' | translate }}
+              </th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            @for (row of rows(); track row.payment.id) {
+            <tr
+              role="row"
+              [class.is-saved]="row.saved"
+              [class.is-skipped]="row.skip"
+              [class.has-error]="!!row.error"
+            >
+              <td role="cell" [attr.data-label]="'PAYMENT_COLLECT.TABLE.TENANT' | translate">
+                <div class="tenant-cell">
+                  <span class="tenant-name">{{ row.payment.tenant_name }}</span>
+                  <span class="property-name">{{ row.payment.property_name }}</span>
+                </div>
+              </td>
+              <td role="cell" [attr.data-label]="'PAYMENT_COLLECT.TABLE.UNIT' | translate">
+                <span class="unit-info">
+                  {{ row.payment.unit_number }}
+                  <small>{{ row.payment.building_name }}</small>
+                </span>
+              </td>
+              <td
+                role="cell"
+                [attr.data-label]="'PAYMENT_COLLECT.TABLE.BALANCE' | translate"
+                class="amount-column"
+              >
+                <strong>৳{{ remainingDue(row) | number: '1.0-2' }}</strong>
+              </td>
+              <td
+                role="cell"
+                [attr.data-label]="'PAYMENT_COLLECT.TABLE.PAYMENT_AMOUNT' | translate"
+                class="amount-column"
+              >
+                <input
+                  [attr.aria-label]="'PAYMENT_COLLECT.TABLE.PAYMENT_AMOUNT' | translate"
+                  inputmode="decimal"
+                  matInput
+                  type="number"
+                  min="0"
+                  [max]="remainingDue(row)"
+                  step="0.01"
+                  class="amount-input"
+                  [ngModel]="row.amountPaid"
+                  (ngModelChange)="onAmountChange(row, $event)"
+                  [disabled]="row.saved || row.skip || row.saving"
+                />
+              </td>
+              <td role="cell" [attr.data-label]="'PAYMENT_COLLECT.TABLE.METHOD' | translate">
+                <select
+                  [attr.aria-label]="'PAYMENT_COLLECT.TABLE.METHOD' | translate"
+                  class="method-select"
+                  [ngModel]="row.paymentMethod"
+                  (ngModelChange)="row.paymentMethod = $event; touch()"
+                  [disabled]="row.saved || row.skip || row.saving"
+                >
+                  <option value="">{{ 'PAYMENT_COLLECT.METHOD_NONE' | translate }}</option>
+                  @for (pm of paymentMethods; track pm) {
+                  <option [value]="pm">{{ pm }}</option>
+                  }
+                </select>
+              </td>
+              <td role="cell" [attr.data-label]="'PAYMENT_COLLECT.TABLE.DATE' | translate">
+                <input
+                  [attr.aria-label]="'PAYMENT_COLLECT.TABLE.DATE' | translate"
+                  matInput
+                  type="date"
+                  class="date-input"
+                  [ngModel]="row.paymentDate"
+                  (ngModelChange)="row.paymentDate = $event; touch()"
+                  [disabled]="row.saved || row.skip || row.saving"
+                />
+              </td>
+              <td
+                role="cell"
+                [attr.data-label]="'PAYMENT_COLLECT.TABLE.STATUS' | translate"
+                class="status-column"
+              >
+                @if (row.saving) {
+                <span class="row-status">{{ 'PAYMENT_COLLECT.STATUS.SAVING' | translate }}</span>
+                } @else if (row.saved) {
+                <span class="row-status saved"
+                  >{{ 'PAYMENT_COLLECT.STATUS.SAVED' | translate }}</span
+                >
+                } @else if (row.error) {
+                <span class="row-status failed" [matTooltip]="row.error">
+                  {{ 'PAYMENT_COLLECT.STATUS.FAILED' | translate }}
+                </span>
+                }
+              </td>
+              <td
+                role="cell"
+                [attr.data-label]="'PAYMENT_COLLECT.TABLE.SKIP' | translate"
+                class="skip-column"
+              >
+                <mat-checkbox
+                  [aria-label]="'PAYMENT_COLLECT.TABLE.SKIP' | translate"
+                  [checked]="row.skip"
+                  (change)="toggleSkip(row)"
+                  [disabled]="row.saved || row.saving"
+                  [matTooltip]="'PAYMENT_COLLECT.TOOLTIPS.SKIP' | translate"
+                ></mat-checkbox>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="collect-actions" [class.has-payments-to-record]="saveCount() > 0 || saving()">
+    <button mat-flat-button color="primary" [disabled]="!canSaveAll()" (click)="saveAll()">
+      <mat-icon>save</mat-icon>
+      {{ 'PAYMENT_COLLECT.SAVE_ALL_BUTTON' | translate }} ({{ saveCount() }})
+    </button>
+  </div>
+  }
+</div>

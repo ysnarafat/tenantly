@@ -1,0 +1,86 @@
+<div class="login-page">
+  <app-public-header></app-public-header>
+
+  <main class="login-main">
+    <div class="login-card">
+      <section class="brand-panel">
+        <div>
+          <span class="portal-label"
+            ><mat-icon aria-hidden="true">verified_user</mat-icon>{{ 'LOGIN.M3.PORTAL' | translate
+            }}</span
+          >
+          <h1>{{ 'LOGIN.M3.HEADLINE' | translate }}</h1>
+          <p>{{ 'LOGIN.M3.INTRO' | translate }}</p>
+        </div>
+      </section>
+      <section class="form-panel">
+        <div>
+          <h2>{{ 'LOGIN.M3.SIGN_IN' | translate }}</h2>
+          <p class="subtitle">{{ 'LOGIN.M3.INSTRUCTIONS' | translate }}</p>
+        </div>
+        <form
+          [formGroup]="loginForm"
+          (ngSubmit)="onSubmit()"
+          novalidate
+          [attr.aria-busy]="loading()"
+        >
+          <mat-form-field appearance="outline" class="full-width"
+            ><mat-label>{{ 'LOGIN.FIELDS.USERNAME' | translate }}</mat-label
+            ><input
+              matInput
+              formControlName="username"
+              required
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+            /><mat-error>{{ 'LOGIN.USERNAME_REQUIRED' | translate }}</mat-error></mat-form-field
+          >
+          <mat-form-field appearance="outline" class="full-width"
+            ><mat-label>{{ 'LOGIN.FIELDS.PASSWORD' | translate }}</mat-label
+            ><input
+              matInput
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              required
+              autocomplete="current-password"
+            /><button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="showPassword = !showPassword"
+              [attr.aria-label]="(showPassword ? 'LOGIN.HIDE_PASSWORD' : 'LOGIN.SHOW_PASSWORD') | translate"
+              [attr.aria-pressed]="showPassword"
+            >
+              <mat-icon aria-hidden="true"
+                >{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon
+              ></button
+            ><mat-error>{{ 'LOGIN.PASSWORD_REQUIRED' | translate }}</mat-error></mat-form-field
+          >
+          <div class="form-meta">
+            <label class="remember"
+              ><input
+                type="checkbox"
+                [(ngModel)]="rememberMe"
+                [ngModelOptions]="{ standalone: true }"
+              /><span>{{ 'LOGIN.REMEMBER_ME' | translate }}</span></label
+            ><a routerLink="/contact">{{ 'LOGIN.M3.FORGOT' | translate }}</a>
+          </div>
+          @if (error()) {
+          <p class="error-msg" role="alert">{{ errorKey() | translate }}</p>
+          }
+          <button mat-flat-button type="submit" class="login-btn" [disabled]="loading()">
+            @if (loading()) { <mat-spinner diameter="20" aria-hidden="true"></mat-spinner
+            ><span>{{ 'LOGIN.SIGNING_IN' | translate }}</span> } @else {
+            <span>{{ 'LOGIN.BUTTONS.LOGIN' | translate }}</span
+            ><mat-icon iconPositionEnd aria-hidden="true">arrow_forward</mat-icon> }
+          </button>
+        </form>
+        <p class="signup-row">
+          {{ 'LOGIN.M3.NEW' | translate }}
+          <a routerLink="/request-demo">{{ 'LOGIN.M3.GUIDED' | translate }}</a>
+        </p>
+      </section>
+    </div>
+  </main>
+  <app-public-footer></app-public-footer>
+</div>

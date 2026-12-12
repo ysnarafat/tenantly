@@ -1,0 +1,47 @@
+<div class="not-found-page">
+  @if (authenticated) {
+  <header class="workspace-header">
+    <a routerLink="/dashboard" class="workspace-brand">
+      <mat-icon aria-hidden="true">domain_add</mat-icon><span>Tenantly</span>
+    </a>
+  </header>
+  } @else {
+  <app-public-header />
+  }
+  <main class="error-hero">
+    <div class="error-content">
+      <span class="eyebrow">{{ 'UNAUTHORIZED.PAGE.EYEBROW' | translate }}</span>
+      <h1>{{ 'UNAUTHORIZED.PAGE.TITLE' | translate }}</h1>
+      <p>{{ 'UNAUTHORIZED.PAGE.DESCRIPTION' | translate }}</p>
+      <div class="actions">
+        @if (authenticated) {
+        <a class="primary-action" routerLink="/dashboard"
+          >{{ 'NOT_FOUND.PAGE.DASHBOARD' | translate }}<mat-icon aria-hidden="true"
+            >arrow_forward</mat-icon
+          ></a
+        >
+        } @else {
+        <a class="primary-action" routerLink="/login"
+          >{{ 'UNAUTHORIZED.PAGE.LOGIN' | translate }}<mat-icon aria-hidden="true"
+            >arrow_forward</mat-icon
+          ></a
+        >
+        }
+        <button type="button" class="back-action" (click)="goBack()">
+          {{ 'NOT_FOUND.PAGE.BACK' | translate }}
+        </button>
+      </div>
+    </div>
+    <div class="error-visual" aria-hidden="true">
+      <div class="visual-card">
+        <span class="visual-icon"><mat-icon>home_work</mat-icon></span>
+        <span class="visual-code">403</span>
+        <span class="visual-line"></span><span class="visual-line short"></span>
+        <span class="visual-dot"><mat-icon>lock</mat-icon></span>
+      </div>
+    </div>
+  </main>
+  @if (!authenticated) {
+  <app-public-footer />
+  }
+</div>

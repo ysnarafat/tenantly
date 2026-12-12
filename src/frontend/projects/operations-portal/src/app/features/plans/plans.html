@@ -1,0 +1,75 @@
+<section>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">REVENUE CONFIGURATION</p>
+      <h1>Plans & pricing</h1>
+      <p class="muted">Control what prospects see on the Tenantly homepage.</p>
+    </div>
+  </div>
+  <div class="plan-list">
+    @for (plan of vm.plans; track plan.code) {
+    <article class="panel plan-editor">
+      <div class="plan-heading">
+        <div>
+          <span class="plan-code">{{ plan.code }}</span>
+          <h2>{{ plan.name_en }}</h2>
+        </div>
+        <div class="toggle-line">
+          <label><input type="checkbox" [(ngModel)]="plan.is_public" /> Public</label>
+          <label><input type="checkbox" [(ngModel)]="plan.is_active" /> Active</label>
+        </div>
+      </div>
+      <div class="form-grid">
+        <label>Plan name · English<input [(ngModel)]="plan.name_en" /></label>
+        <label>Plan name · বাংলা<input [(ngModel)]="plan.name_bn" /></label>
+        <label class="span-two"
+          >Description · English<textarea rows="2" [(ngModel)]="plan.description_en"></textarea>
+        </label>
+        <label class="span-two"
+          >Description · বাংলা<textarea rows="2" [(ngModel)]="plan.description_bn"></textarea>
+        </label>
+        <label
+          >Price (BDT, leave blank for contact)<input
+            type="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="plan.price_taka"
+        /></label>
+        <label
+          >Billing period
+          <select [(ngModel)]="plan.billing_period">
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </label>
+        <label>Team member limit<input type="number" min="1" [(ngModel)]="plan.max_users" /></label>
+        <label
+          >Property limit <small>(blank means unlimited)</small>
+          <input type="number" min="1" [(ngModel)]="plan.max_properties" />
+        </label>
+        <label class="span-two"
+          >Features · one per line (English)<textarea
+            rows="4"
+            [(ngModel)]="plan.features_en_text"
+          ></textarea>
+        </label>
+        <label class="span-two"
+          >Features · one per line (বাংলা)<textarea
+            rows="4"
+            [(ngModel)]="plan.features_bn_text"
+          ></textarea>
+        </label>
+        <label>Display order<input type="number" [(ngModel)]="plan.sort_order" /></label>
+      </div>
+      <div class="panel-actions">
+        <span class="muted">Plan code: {{ plan.code }} · price stored in paisa</span>
+        <button class="primary" (click)="vm.savePlan(plan)" [disabled]="plan.saving">
+          {{ plan.saving ? 'Saving…' : 'Save plan' }}
+        </button>
+      </div>
+    </article>
+    } @empty {
+    <div class="panel empty">No plans returned by the API.</div>
+    }
+  </div>
+</section>

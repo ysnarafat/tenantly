@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "tenantly-frontend": {
+    "customer-portal": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -17,30 +17,33 @@
           "standalone": true
         }
       },
-      "root": "",
-      "sourceRoot": "src",
+      "root": "projects/customer-portal",
+      "sourceRoot": "projects/customer-portal/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
             "outputPath": {
-              "base": "dist/tenantly-frontend"
+              "base": "dist/customer-portal"
             },
-            "index": "src/index.html",
+            "index": "projects/customer-portal/src/index.html",
             "polyfills": ["zone.js"],
-            "tsConfig": "tsconfig.app.json",
+            "tsConfig": "projects/customer-portal/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "src/favicon.ico",
-              "src/robots.txt",
-              "src/sitemap.xml",
-              "src/site.webmanifest",
-              "src/assets"
+              "projects/customer-portal/src/favicon.ico",
+              "projects/customer-portal/src/robots.txt",
+              "projects/customer-portal/src/sitemap.xml",
+              "projects/customer-portal/src/site.webmanifest",
+              "projects/customer-portal/src/assets"
             ],
-            "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.scss"],
+            "styles": [
+              "@angular/material/prebuilt-themes/azure-blue.css",
+              "projects/customer-portal/src/styles.scss"
+            ],
             "scripts": [],
-            "browser": "src/main.ts"
+            "browser": "projects/customer-portal/src/main.ts"
           },
           "configurations": {
             "production": {
@@ -53,15 +56,22 @@
                 {
                   "type": "anyComponentStyle",
                   "maximumWarning": "10kB",
-                  "maximumError": "20kB"
+                  "maximumError": "22kB"
                 }
               ],
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              },
               "outputHashing": "all",
               "fileReplacements": [
                 {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.prod.ts"
+                  "replace": "projects/customer-portal/src/environments/environment.ts",
+                  "with": "projects/customer-portal/src/environments/environment.prod.ts"
                 }
               ]
             },
@@ -77,8 +87,8 @@
               "outputHashing": "all",
               "fileReplacements": [
                 {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.prod.ts"
+                  "replace": "projects/customer-portal/src/environments/environment.ts",
+                  "with": "projects/customer-portal/src/environments/environment.prod.ts"
                 }
               ]
             }
@@ -89,10 +99,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "tenantly-frontend:build:production"
+              "buildTarget": "customer-portal:build:production"
             },
             "development": {
-              "buildTarget": "tenantly-frontend:build:development"
+              "buildTarget": "customer-portal:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -104,31 +114,37 @@
           "builder": "@angular/build:karma",
           "options": {
             "polyfills": ["zone.js", "zone.js/testing"],
-            "tsConfig": "tsconfig.spec.json",
+            "tsConfig": "projects/customer-portal/tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "src/favicon.ico",
-              "src/robots.txt",
-              "src/sitemap.xml",
-              "src/site.webmanifest",
-              "src/assets"
+              "projects/customer-portal/src/favicon.ico",
+              "projects/customer-portal/src/robots.txt",
+              "projects/customer-portal/src/sitemap.xml",
+              "projects/customer-portal/src/site.webmanifest",
+              "projects/customer-portal/src/assets"
             ],
-            "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.scss"],
+            "styles": [
+              "@angular/material/prebuilt-themes/azure-blue.css",
+              "projects/customer-portal/src/styles.scss"
+            ],
             "scripts": []
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+            "lintFilePatterns": [
+              "projects/customer-portal/src/**/*.ts",
+              "projects/customer-portal/src/**/*.html"
+            ]
           }
         }
       }
     },
     "operations-portal": {
       "projectType": "application",
-      "root": "operations-portal",
-      "sourceRoot": "operations-portal/src",
+      "root": "projects/operations-portal",
+      "sourceRoot": "projects/operations-portal/src",
       "prefix": "ops",
       "architect": {
         "build": {
@@ -137,22 +153,29 @@
             "outputPath": {
               "base": "dist/operations-portal"
             },
-            "index": "operations-portal/src/index.html",
+            "index": "projects/operations-portal/src/index.html",
             "polyfills": ["zone.js"],
-            "tsConfig": "operations-portal/tsconfig.app.json",
+            "tsConfig": "projects/operations-portal/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "styles": ["operations-portal/src/styles.scss"],
+            "styles": ["projects/operations-portal/src/styles.scss"],
             "scripts": [],
-            "browser": "operations-portal/src/main.ts"
+            "browser": "projects/operations-portal/src/main.ts"
           },
           "configurations": {
             "production": {
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              },
               "outputHashing": "all",
               "fileReplacements": [
                 {
-                  "replace": "operations-portal/src/environments/environment.ts",
-                  "with": "operations-portal/src/environments/environment.prod.ts"
+                  "replace": "projects/operations-portal/src/environments/environment.ts",
+                  "with": "projects/operations-portal/src/environments/environment.prod.ts"
                 }
               ]
             },
@@ -180,10 +203,19 @@
           "builder": "@angular/build:karma",
           "options": {
             "polyfills": ["zone.js", "zone.js/testing"],
-            "tsConfig": "operations-portal/tsconfig.spec.json",
+            "tsConfig": "projects/operations-portal/tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
-            "styles": ["operations-portal/src/styles.scss"],
+            "styles": ["projects/operations-portal/src/styles.scss"],
             "scripts": []
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/operations-portal/src/**/*.ts",
+              "projects/operations-portal/src/**/*.html"
+            ]
           }
         }
       }

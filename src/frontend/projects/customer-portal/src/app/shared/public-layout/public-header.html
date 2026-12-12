@@ -1,0 +1,61 @@
+﻿<header class="public-header">
+  <a class="brand" routerLink="/home"
+    ><mat-icon aria-hidden="true">domain_add</mat-icon><span>Tenantly</span></a
+  >
+  <nav class="section-nav" [attr.aria-label]="'HOMEPAGE.FOOTER.NAV_LABEL' | translate">
+    <a routerLink="/home" fragment="workflow">{{ 'HOMEPAGE.M3.NAV_WORKFLOW' | translate }}</a>
+    <a routerLink="/home" fragment="features">{{ 'HOMEPAGE.M3.NAV_FEATURES' | translate }}</a>
+    <a routerLink="/home" fragment="pricing">{{ 'HOMEPAGE.NAV.PRICING' | translate }}</a>
+    <a routerLink="/home" fragment="faq">{{ 'HOMEPAGE.NAV.FAQ' | translate }}</a>
+  </nav>
+  <div class="actions">
+    @if (themeService.darkModeEnabled) {
+    <button
+      mat-icon-button
+      type="button"
+      (click)="themeService.toggle()"
+      [attr.aria-label]="(themeService.isDark() ? 'HOMEPAGE.NAV.THEME_LIGHT' : 'HOMEPAGE.NAV.THEME_DARK') | translate"
+    >
+      <mat-icon>{{ themeService.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+    }
+    <button
+      mat-icon-button
+      type="button"
+      class="language"
+      (click)="languageService.toggle()"
+      [attr.aria-label]="(languageService.currentLang() === 'en' ? 'HOMEPAGE.NAV.VIEW_IN_BANGLA' : 'HOMEPAGE.NAV.VIEW_IN_ENGLISH') | translate"
+    >
+      <mat-icon>translate</mat-icon
+      ><span>{{ languageService.currentLang() === 'en' ? 'বাংলা' : 'EN' }}</span>
+    </button>
+    <a mat-button class="login" routerLink="/login">{{ 'HOMEPAGE.NAV.LOGIN' | translate }}</a>
+    <a mat-flat-button class="demo" routerLink="/request-demo"
+      >{{ 'HOMEPAGE.M3.REQUEST_DEMO' | translate }}</a
+    >
+    <button
+      mat-icon-button
+      type="button"
+      class="menu"
+      [matMenuTriggerFor]="mobileNav"
+      [attr.aria-label]="'HOMEPAGE.NAV.MENU' | translate"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+  </div>
+  <mat-menu #mobileNav="matMenu" xPosition="before">
+    <a mat-menu-item routerLink="/home" fragment="workflow"
+      >{{ 'HOMEPAGE.M3.NAV_WORKFLOW' | translate }}</a
+    >
+    <a mat-menu-item routerLink="/home" fragment="features"
+      >{{ 'HOMEPAGE.M3.NAV_FEATURES' | translate }}</a
+    >
+    <a mat-menu-item routerLink="/home" fragment="pricing"
+      >{{ 'HOMEPAGE.NAV.PRICING' | translate }}</a
+    >
+    <a mat-menu-item routerLink="/home" fragment="faq">{{ 'HOMEPAGE.NAV.FAQ' | translate }}</a>
+    <a mat-menu-item routerLink="/contact">{{ 'HOMEPAGE.NAV.CONTACT' | translate }}</a>
+    <a mat-menu-item routerLink="/request-demo">{{ 'HOMEPAGE.M3.REQUEST_DEMO' | translate }}</a>
+    <a mat-menu-item routerLink="/login">{{ 'HOMEPAGE.NAV.LOGIN' | translate }}</a>
+  </mat-menu>
+</header>

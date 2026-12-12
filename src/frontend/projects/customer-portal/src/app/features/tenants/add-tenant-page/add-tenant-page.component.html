@@ -1,0 +1,325 @@
+<div class="add-tenant-page">
+  <!-- ======================================================== -->
+  <!-- 1. PAGE BREADCRUMB & HEADER                              -->
+  <!-- ======================================================== -->
+  <div class="page-header-block">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/tenants" class="breadcrumb-link">Tenants</a>
+      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+      <span class="breadcrumb-current">Add New Tenant</span>
+    </nav>
+
+    <div class="page-title-row">
+      <a mat-icon-button routerLink="/tenants" class="back-btn" aria-label="Back to Tenants">
+        <mat-icon>arrow_back</mat-icon>
+      </a>
+
+      <div class="header-icon-box">
+        <mat-icon class="header-icon icon-filled">person_add</mat-icon>
+      </div>
+
+      <div class="header-text">
+        <h1 class="page-title">Add New Tenant</h1>
+        <p class="page-subtitle">Register a new individual or corporate leaseholder record.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 2. SECTIONED FORM CARDS                                  -->
+  <!-- ======================================================== -->
+  <form [formGroup]="tenantForm" (ngSubmit)="onSubmit()" class="page-form">
+    <!-- CARD 1: Tenant Classification (M3 Outlined Selection Cards) -->
+    <section class="m3-section-card">
+      <span class="section-eyebrow">Tenant Classification</span>
+
+      <div class="classification-grid" role="radiogroup" aria-label="Tenant Classification">
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="!isBusiness"
+          class="classification-card"
+          [class.is-selected]="!isBusiness"
+          (click)="selectTenantType('Individual')"
+        >
+          <div class="card-icon">
+            <mat-icon>person</mat-icon>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <span class="card-title">Individual</span>
+              @if (!isBusiness) {
+                <mat-icon class="card-check icon-filled">check_circle</mat-icon>
+              }
+            </div>
+            <p class="card-desc">Private resident / personal leaseholder</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="isBusiness"
+          class="classification-card"
+          [class.is-selected]="isBusiness"
+          (click)="selectTenantType('Business')"
+        >
+          <div class="card-icon">
+            <mat-icon>business</mat-icon>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <span class="card-title">Business</span>
+              @if (isBusiness) {
+                <mat-icon class="card-check icon-filled">check_circle</mat-icon>
+              }
+            </div>
+            <p class="card-desc">Registered company / commercial</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- CARD 2: Identity & Contact Information -->
+    <section class="m3-section-card">
+      <span class="section-eyebrow">Identity &amp; Contact Information</span>
+
+      <div class="form-grid-2">
+        <!-- Full Legal Name (span 2) -->
+        <mat-form-field appearance="outline" class="col-span-2" subscriptSizing="dynamic">
+          <mat-label>{{
+            isBusiness ? 'Primary Contact Person / Representative' : 'Full Legal Name'
+          }}</mat-label>
+          <mat-icon matPrefix>badge</mat-icon>
+          <input
+            matInput
+            formControlName="name"
+            placeholder="e.g. Yeasin Arafat or Rahman &amp; Associates"
+            required
+          />
+          @if (tenantForm.get('name')?.hasError('required')) {
+            <mat-error> Name is required. </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Business-specific: Company Name -->
+        @if (isBusiness) {
+          <mat-form-field appearance="outline" class="col-span-1" subscriptSizing="dynamic">
+            <mat-label>Company / Organization Name</mat-label>
+            <mat-icon matPrefix>apartment</mat-icon>
+            <input
+              matInput
+              formControlName="companyName"
+              placeholder="e.g. Bengal Cyber Systems Ltd"
+              required
+            />
+            @if (tenantForm.get('companyName')?.hasError('required')) {
+              <mat-error> Company name is required for business accounts. </mat-error>
+            }
+          </mat-form-field>
+        }
+
+        <!-- Business-specific: Trade License No. -->
+        @if (isBusiness) {
+          <mat-form-field appearance="outline" class="col-span-1" subscriptSizing="dynamic">
+            <mat-label>Trade License / Reg. No.</mat-label>
+            <mat-icon matPrefix>receipt_long</mat-icon>
+            <input
+              matInput
+              formControlName="tradeLicenseNo"
+              placeholder="e.g. TRAD/DNCC/024859/2022"
+              required
+            />
+            @if (tenantForm.get('tradeLicenseNo')?.hasError('required')) {
+              <mat-error> Trade license registration is required. </mat-error>
+            }
+          </mat-form-field>
+        }
+
+        <!-- Bangladesh NID (span 1) -->
+        <mat-form-field appearance="outline" class="col-span-1" subscriptSizing="dynamic">
+          <mat-label>Bangladesh NID</mat-label>
+          <mat-icon matPrefix>fingerprint</mat-icon>
+          <input
+            matInput
+            formControlName="nid"
+            placeholder="10, 13, or 17 digit NID"
+            maxlength="17"
+            required
+          />
+          <mat-hint>Smart NID (10 digits) or Old NID (13/17 digits)</mat-hint>
+          @if (tenantForm.get('nid')?.hasError('required')) {
+            <mat-error> National ID is required. </mat-error>
+          }
+          @if (tenantForm.get('nid')?.hasError('pattern')) {
+            <mat-error> Enter valid 10, 13, or 17 digit NID. </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Mobile Phone (span 1) -->
+        <mat-form-field appearance="outline" class="col-span-1" subscriptSizing="dynamic">
+          <mat-label>Mobile Phone</mat-label>
+          <mat-icon matPrefix>call</mat-icon>
+          <input
+            matInput
+            type="tel"
+            formControlName="phone"
+            placeholder="+880 1819-876543"
+            required
+          />
+          <mat-hint>SMS alerts &amp; rent reminder channel</mat-hint>
+          @if (tenantForm.get('phone')?.hasError('required')) {
+            <mat-error> Phone number is required. </mat-error>
+          }
+          @if (tenantForm.get('phone')?.hasError('pattern')) {
+            <mat-error> Enter valid Bangladeshi mobile (e.g. +88018XXXXXXXX). </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Email Address (span 2) -->
+        <mat-form-field appearance="outline" class="col-span-2" subscriptSizing="dynamic">
+          <mat-label>Email Address</mat-label>
+          <mat-icon matPrefix>mail_outline</mat-icon>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            placeholder="yeasin.arafat@gmail.com"
+          />
+          @if (tenantForm.get('email')?.hasError('email')) {
+            <mat-error> Please enter a valid email address. </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Address (span 2) -->
+        <mat-form-field appearance="outline" class="col-span-2" subscriptSizing="dynamic">
+          <mat-label>Address</mat-label>
+          <mat-icon matPrefix>location_on</mat-icon>
+          <input
+            matInput
+            formControlName="address"
+            placeholder="e.g. House 14, Road 71, Gulshan-2, Dhaka 1212"
+          />
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- CARD 3: Emergency Contact & Remarks -->
+    <section class="m3-section-card">
+      <span class="section-eyebrow">Emergency Contact &amp; Remarks</span>
+
+      <div class="form-grid-12">
+        <!-- Row 1: Contact Person (7 cols) & Relation (5 cols) -->
+        <mat-form-field appearance="outline" class="col-span-7" subscriptSizing="dynamic">
+          <mat-label>Emergency Contact Person</mat-label>
+          <mat-icon matPrefix>contact_phone</mat-icon>
+          <input
+            matInput
+            formControlName="emergencyContactName"
+            placeholder="e.g. Mrs. Nusrat Jahan"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="col-span-5" subscriptSizing="dynamic">
+          <mat-label>Relation</mat-label>
+          <mat-select
+            formControlName="emergencyContactRelation"
+            aria-label="Emergency Contact Relation"
+          >
+            @for (rel of relationOptions; track rel) {
+              <mat-option [value]="rel.value">
+                {{ rel.label }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Row 2: Contact Phone (6 cols) & Contact Email (6 cols) -->
+        <mat-form-field appearance="outline" class="col-span-6" subscriptSizing="dynamic">
+          <mat-label>Emergency Contact Phone</mat-label>
+          <mat-icon matPrefix>phone_in_talk</mat-icon>
+          <input
+            matInput
+            type="tel"
+            formControlName="emergencyContactPhone"
+            placeholder="+880 1712-998877"
+          />
+          @if (tenantForm.get('emergencyContactPhone')?.hasError('pattern')) {
+            <mat-error> Enter valid Bangladeshi mobile number. </mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="col-span-6" subscriptSizing="dynamic">
+          <mat-label>Emergency Contact Email</mat-label>
+          <mat-icon matPrefix>mail_outline</mat-icon>
+          <input
+            matInput
+            type="email"
+            formControlName="emergencyContactEmail"
+            placeholder="e.g. nusrat.jahan@gmail.com"
+          />
+          @if (tenantForm.get('emergencyContactEmail')?.hasError('email')) {
+            <mat-error> Please enter a valid email address. </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Row 3: Emergency Contact Address (12 cols) -->
+        <mat-form-field appearance="outline" class="col-span-12" subscriptSizing="dynamic">
+          <mat-label>Emergency Contact Address</mat-label>
+          <mat-icon matPrefix>location_on</mat-icon>
+          <input
+            matInput
+            formControlName="emergencyContactAddress"
+            placeholder="e.g. House 22, Road 11, Banani, Dhaka 1213"
+          />
+        </mat-form-field>
+
+        <!-- Row 4: Remarks (12 cols) -->
+        <mat-form-field appearance="outline" class="col-span-12" subscriptSizing="dynamic">
+          <mat-label>Remarks</mat-label>
+          <textarea
+            matInput
+            rows="2"
+            formControlName="notes"
+            placeholder="Move-in schedule, parking bay request, special verification notes..."
+          ></textarea>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- 3. PAGE ACTION BAR                                       -->
+    <!-- ======================================================== -->
+    <div class="page-actions-bar">
+      <div class="draft-status">
+        <mat-icon class="draft-icon">info</mat-icon>
+        <span>Draft auto-saved securely</span>
+      </div>
+
+      <div class="action-buttons">
+        <button
+          type="button"
+          mat-button
+          class="m3-page-btn m3-page-btn--cancel"
+          (click)="onCancel()"
+          [disabled]="isSubmitting"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          mat-flat-button
+          color="primary"
+          class="m3-page-btn m3-page-btn--submit"
+          [disabled]="tenantForm.invalid || isSubmitting"
+        >
+          @if (!isSubmitting) {
+            <mat-icon class="icon-filled">check_circle</mat-icon>
+          }
+          <span>{{ isSubmitting ? 'Saving Tenant...' : 'Create Tenant Record' }}</span>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

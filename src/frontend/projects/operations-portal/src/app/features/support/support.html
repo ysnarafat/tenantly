@@ -1,0 +1,211 @@
+<section>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">CUSTOMER SUCCESS</p>
+      <h1>Support queue</h1>
+      <p class="muted">Internal organization-linked cases and staff-only notes.</p>
+    </div>
+  </div>
+  <div class="support-layout" [class.show-detail]="detailOpen">
+    <div class="support-column">
+      <details class="new-case-container">
+        <summary class="secondary">Open a support case</summary>
+        <form class="panel new-case" (ngSubmit)="vm.createCase()">
+          <h2>Open a support case</h2>
+          <label
+            >Organization
+            <select name="organization" [(ngModel)]="vm.newCase.organization_id" required>
+              <option [ngValue]="0" disabled>Select an organization</option>
+              @for (organization of vm.organizations; track organization.id) {
+              <option [ngValue]="organization.id">{{ organization.name }}</option>
+              }
+            </select>
+          </label>
+          <label
+            >Subject<input name="subject" [(ngModel)]="vm.newCase.subject" required maxlength="200"
+          /></label>
+          <label
+            >Details<textarea
+              name="description"
+              rows="3"
+              [(ngModel)]="vm.newCase.description"
+              required
+            ></textarea>
+          </label>
+          <label
+            >Priority
+            <select name="priority" [(ngModel)]="vm.newCase.priority">
+              <option value="low">Low</option>
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </label>
+          <button class="primary wide" type="submit">Create case</button>
+        </form>
+      </details>
+      <div class="triage-filters panel">
+        <label
+          >Search cases<input
+            type="search"
+            [(ngModel)]="search"
+            placeholder="Case number, organization or subject"
+        /></label>
+        <label
+          >Status<select [(ngModel)]="status">
+            <option value="active">Active cases</option>
+            <option value="">All statuses</option>
+            <option value="open">Open</option>
+            <option value="in_progress">In progress</option>
+            <option value="waiting">Waiting</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select></label
+        >
+        <label
+          >Priority<select [(ngModel)]="priority">
+            <option value="">All priorities</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="normal">Normal</option>
+            <option value="low">Low</option>
+          </select></label
+        >
+        <label
+          >Assigned to<select [(ngModel)]="assignee">
+            <option value="">Anyone</option>
+            <option value="unassigned">Unassigned</option>
+            @for (agent of vm.agents; track agent.id) {
+            <option [value]="agent.id">{{ agent.name }}</option>
+            }
+          </select></label
+        >
+      </div>
+      <p class="results-count" aria-live="polite">{{ filteredCases.length }} cases</p>
+      <div class="case-list" #caseList tabindex="-1" aria-label="Support cases">
+        @for (supportCase of filteredCases; track supportCase.id) {
+        <button
+          class="case-row"
+          [class.selected]="vm.selectedCase?.id === supportCase.id"
+          (click)="openCase(supportCase, caseDetail)"
+        >
+          <span class="case-priority" [class]="'case-priority ' + supportCase.priority"></span>
+          <span class="case-summary">
+            <strong>{{ supportCase.subject }}</strong>
+            <small
+              >#{{ supportCase.id }} - {{ supportCase.priority }} - {{ supportCase.organization }} ·
+              {{ vm.formatDate(supportCase.updated_at) }}</small
+            >
+          </span>
+          <span class="status-tag" [class]="'status-tag ' + supportCase.status"
+            >{{ supportCase.status.replace('_', ' ') }}</span
+          >
+        </button>
+        } @empty {
+        <div class="panel empty">No cases match these filters.</div>
+        }
+      </div>
+    </div>
+    <article class="panel case-detail" #caseDetail tabindex="-1" aria-label="Case details">
+      @if (vm.selectedCase; as activeCase) {
+      <button type="button" class="secondary back-to-cases" (click)="backToCases(caseList)">
+        Back to support cases
+      </button>
+      <div class="case-detail-header">
+        <div>
+          <p class="eyebrow">{{ activeCase.organization }} · CASE #{{ activeCase.id }}</p>
+          <h2>{{ activeCase.subject }}</h2>
+        </div>
+        <div class="case-controls">
+          <label>
+            Status
+            <select
+              [ngModel]="activeCase.status"
+              (ngModelChange)="vm.changeCaseStatus(activeCase, $event)"
+            >
+              <option value="open">Open</option>
+              <option value="in_progress">In progress</option>
+              <option value="waiting">Waiting</option>
+              <option value="resolved">Resolved</option>
+              <option value="closed">Closed</option>
+            </select>
+          </label>
+          <label>
+            Assigned to
+            <select
+              [ngModel]="activeCase.assigned_to ?? ''"
+              (ngModelChange)="vm.assignCase(activeCase, $event)"
+            >
+              <option value="">Unassigned</option>
+              @for (agent of vm.agents; track agent.id) {
+              <option [ngValue]="agent.id">{{ agent.name }}</option>
+              }
+            </select>
+          </label>
+        </div>
+      </div>
+      <h3>Customer conversation</h3>
+      <div class="note-list">
+        <div class="note customer-message">
+          <div>
+            <strong>Original ticket</strong><time>{{ vm.formatDate(activeCase.created_at) }}</time>
+          </div>
+          <p>{{ activeCase.description }}</p>
+        </div>
+        @for (message of vm.caseMessages; track message.id) {
+        <div class="note customer-message">
+          <div>
+            <strong>{{ message.author }}</strong
+            ><time>{{ vm.formatDate(message.created_at) }}</time>
+          </div>
+          <p>{{ message.body }}</p>
+        </div>
+        } @empty {
+        <p class="muted">No replies yet.</p>
+        }
+      </div>
+      <form class="add-note" (ngSubmit)="vm.addMessage()">
+        <textarea
+          name="message"
+          rows="3"
+          [(ngModel)]="vm.messageBody"
+          placeholder="Reply to the customer…"
+          required
+        ></textarea>
+        <button class="primary" type="submit" [disabled]="!vm.messageBody.trim()">
+          Send reply
+        </button>
+      </form>
+      <h3>Internal notes</h3>
+      <div class="note-list">
+        @for (note of vm.caseNotes; track note.id) {
+        <div class="note">
+          <div>
+            <strong>{{ note.author }}</strong><time>{{ vm.formatDate(note.created_at) }}</time>
+          </div>
+          <p>{{ note.body }}</p>
+        </div>
+        } @empty {
+        <p class="muted">No internal notes yet.</p>
+        }
+      </div>
+      <form class="add-note" (ngSubmit)="vm.addNote()">
+        <textarea
+          name="note"
+          rows="3"
+          [(ngModel)]="vm.noteBody"
+          placeholder="Add a staff-only note…"
+          required
+        ></textarea>
+        <button class="primary" type="submit" [disabled]="!vm.noteBody.trim()">Add note</button>
+      </form>
+      } @else {
+      <div class="detail-empty">
+        <span>◷</span>
+        <h2>Select a support case</h2>
+        <p class="muted">Case details and internal notes will appear here.</p>
+      </div>
+      }
+    </article>
+  </div>
+</section>
