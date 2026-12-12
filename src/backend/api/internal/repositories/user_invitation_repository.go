@@ -76,19 +76,7 @@ func (r *UserInvitationRepository) GetByID(id int) (*models.UserInvitation, erro
 	`
 
 	invitation := &models.UserInvitation{}
-	err := r.db.QueryRow(query, id).Scan(
-		&invitation.ID,
-		&invitation.OrganizationID,
-		&invitation.Email,
-		&invitation.Role,
-		&invitation.InvitationToken,
-		&invitation.ExpiresAt,
-		&invitation.AcceptedAt,
-		&invitation.AcceptedByUserID,
-		&invitation.InvitedByUserID,
-		&invitation.CreatedAt,
-		&invitation.UpdatedAt,
-	)
+	err := r.db.Get(invitation, query, id)
 
 	if err == sql.ErrNoRows {
 		return nil, fmt.Errorf("user invitation not found")
@@ -109,19 +97,7 @@ func (r *UserInvitationRepository) GetByToken(token string) (*models.UserInvitat
 	`
 
 	invitation := &models.UserInvitation{}
-	err := r.db.QueryRow(query, token).Scan(
-		&invitation.ID,
-		&invitation.OrganizationID,
-		&invitation.Email,
-		&invitation.Role,
-		&invitation.InvitationToken,
-		&invitation.ExpiresAt,
-		&invitation.AcceptedAt,
-		&invitation.AcceptedByUserID,
-		&invitation.InvitedByUserID,
-		&invitation.CreatedAt,
-		&invitation.UpdatedAt,
-	)
+	err := r.db.Get(invitation, query, token)
 
 	if err == sql.ErrNoRows {
 		return nil, fmt.Errorf("invitation with token not found")
@@ -144,19 +120,7 @@ func (r *UserInvitationRepository) GetByEmailAndOrg(email string, orgID int) (*m
 	`
 
 	invitation := &models.UserInvitation{}
-	err := r.db.QueryRow(query, email, orgID).Scan(
-		&invitation.ID,
-		&invitation.OrganizationID,
-		&invitation.Email,
-		&invitation.Role,
-		&invitation.InvitationToken,
-		&invitation.ExpiresAt,
-		&invitation.AcceptedAt,
-		&invitation.AcceptedByUserID,
-		&invitation.InvitedByUserID,
-		&invitation.CreatedAt,
-		&invitation.UpdatedAt,
-	)
+	err := r.db.Get(invitation, query, email, orgID)
 
 	if err == sql.ErrNoRows {
 		return nil, fmt.Errorf("invitation not found")
@@ -177,36 +141,9 @@ func (r *UserInvitationRepository) GetPendingByOrganization(orgID int) ([]*model
 		ORDER BY created_at DESC
 	`
 
-	rows, err := r.db.Query(query, orgID)
-	if err != nil {
-		return nil, fmt.Errorf("failed to query pending invitations: %w", err)
-	}
-	defer func() { _ = rows.Close() }()
-
 	var invitations []*models.UserInvitation
-	for rows.Next() {
-		invitation := &models.UserInvitation{}
-		err := rows.Scan(
-			&invitation.ID,
-			&invitation.OrganizationID,
-			&invitation.Email,
-			&invitation.Role,
-			&invitation.InvitationToken,
-			&invitation.ExpiresAt,
-			&invitation.AcceptedAt,
-			&invitation.AcceptedByUserID,
-			&invitation.InvitedByUserID,
-			&invitation.CreatedAt,
-			&invitation.UpdatedAt,
-		)
-		if err != nil {
-			return nil, fmt.Errorf("failed to scan invitation: %w", err)
-		}
-		invitations = append(invitations, invitation)
-	}
-
-	if err = rows.Err(); err != nil {
-		return nil, fmt.Errorf("error iterating invitations: %w", err)
+	if err := r.db.Select(&invitations, query, orgID); err != nil {
+		return nil, fmt.Errorf("failed to query pending invitations: %w", err)
 	}
 
 	return invitations, nil
@@ -293,36 +230,9 @@ func (r *UserInvitationRepository) GetByOrganization(orgID int) ([]*models.UserI
 		ORDER BY created_at DESC
 	`
 
-	rows, err := r.db.Query(query, orgID)
-	if err != nil {
-		return nil, fmt.Errorf("failed to query invitations: %w", err)
-	}
-	defer func() { _ = rows.Close() }()
-
 	var invitations []*models.UserInvitation
-	for rows.Next() {
-		invitation := &models.UserInvitation{}
-		err := rows.Scan(
-			&invitation.ID,
-			&invitation.OrganizationID,
-			&invitation.Email,
-			&invitation.Role,
-			&invitation.InvitationToken,
-			&invitation.ExpiresAt,
-			&invitation.AcceptedAt,
-			&invitation.AcceptedByUserID,
-			&invitation.InvitedByUserID,
-			&invitation.CreatedAt,
-			&invitation.UpdatedAt,
-		)
-		if err != nil {
-			return nil, fmt.Errorf("failed to scan invitation: %w", err)
-		}
-		invitations = append(invitations, invitation)
-	}
-
-	if err = rows.Err(); err != nil {
-		return nil, fmt.Errorf("error iterating invitations: %w", err)
+	if err := r.db.Select(&invitations, query, orgID); err != nil {
+		return nil, fmt.Errorf("failed to query invitations: %w", err)
 	}
 
 	return invitations, nil

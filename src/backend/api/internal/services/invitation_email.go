@@ -45,14 +45,6 @@ func (s *SMTPInvitationEmailSender) SendInvitation(email, organizationName, toke
 	if token == "" {
 		return fmt.Errorf("invitation token is required")
 	}
-	from, err := mail.ParseAddress(s.from)
-	if err != nil {
-		return fmt.Errorf("invalid invitation sender address")
-	}
-	to, err := mail.ParseAddress(email)
-	if err != nil {
-		return fmt.Errorf("invalid invitation recipient address")
-	}
 	link, err := s.invitationURL(token)
 	if err != nil {
 		return err
@@ -67,19 +59,41 @@ func (s *SMTPInvitationEmailSender) SendInvitation(email, organizationName, toke
 		"This invitation expires in 7 days. If you did not expect this message, you can ignore it.",
 		"",
 	}, "\r\n")
+	return s.send(email, "Tenantly organization invitation", body)
+}
+
+func (s *SMTPInvitationEmailSender) SendSalesInquiry(email string, units int, intent, plan, source, name, phone, topic, message string) error {
+	body := fmt.Sprintf("Reply to: %s\r\nName: %s\r\nPhone: %s\r\nRental units: %d\r\nInquiry: %s\r\nTopic: %s\r\nPlan: %s\r\nVisitor source: %s\r\n\r\nMessage:\r\n%s\r\n",
+		email, name, phone, units, intent, topic, plan, source, message)
+	return s.send("hello@tenantly.com", "New Tenantly sales inquiry", body)
+}
+
+func (s *SMTPInvitationEmailSender) send(recipient, subject, body string) error {
+	if s.host == "" || s.port < 1 || s.username == "" || s.password == "" || s.from == "" {
+		return fmt.Errorf("email configuration is incomplete")
+	}
+	from, err := mail.ParseAddress(s.from)
+	if err != nil {
+		return fmt.Errorf("invalid sender address")
+	}
+	to, err := mail.ParseAddress(recipient)
+	if err != nil {
+		return fmt.Errorf("invalid recipient address")
+	}
+
 	var encodedBody strings.Builder
 	encoder := quotedprintable.NewWriter(&encodedBody)
 	if _, err := io.WriteString(encoder, body); err != nil {
-		return fmt.Errorf("encode invitation email: %w", err)
+		return fmt.Errorf("encode email: %w", err)
 	}
 	if err := encoder.Close(); err != nil {
-		return fmt.Errorf("finish encoding invitation email: %w", err)
+		return fmt.Errorf("finish encoding email: %w", err)
 	}
 
 	message := strings.Join([]string{
 		"From: " + from.String(),
 		"To: " + to.String(),
-		"Subject: Tenantly organization invitation",
+		"Subject: " + subject,
 		"MIME-Version: 1.0",
 		"Content-Type: text/plain; charset=UTF-8",
 		"Content-Transfer-Encoding: quoted-printable",

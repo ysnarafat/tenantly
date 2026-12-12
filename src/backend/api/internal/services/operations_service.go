@@ -68,7 +68,8 @@ func (s *OperationsService) OnboardOrganization(
 		deliveryStatus = "sent"
 	}
 	if err := s.repo.UpdateOrganizationInvitationDeliveryStatus(onboarding.Invitation.ID, deliveryStatus); err != nil {
-		return nil, fmt.Errorf("update initial admin invitation delivery status: %w", err)
+		log.Printf("update initial admin invitation delivery status for %d: %v", onboarding.Invitation.ID, err)
+		return onboarding, nil
 	}
 	onboarding.Invitation.EmailDeliveryStatus = deliveryStatus
 	if deliveryStatus == "sent" {

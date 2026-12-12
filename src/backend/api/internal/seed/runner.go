@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/jmoiron/sqlx"
 	appcrypto "github.com/ysnarafat/tenantly/internal/crypto"
@@ -104,8 +105,6 @@ type unitGenConfig struct {
 	RentPerUnit   float64 `json:"rent_per_unit"`
 	AreaBaseSqft  int     `json:"area_base_sqft"`
 	AreaPerUnit   int     `json:"area_per_unit"`
-	LeaseStart    string  `json:"lease_start"`
-	LeaseEnd      string  `json:"lease_end"`
 	LeaseMonths   int     `json:"lease_months"`
 	LeaseType     string  `json:"lease_type"`
 }
@@ -273,6 +272,7 @@ func (r *Runner) seedBuildings(
 	}
 
 	tenantIdx := 0
+	seedDate := time.Now()
 	for _, b := range buildings {
 		org := orgsBySlug[b.OrgSlug]
 		prop := propsByCode[b.PropertyCode]
@@ -312,7 +312,7 @@ func (r *Runner) seedBuildings(
 		cfg := b.GenerateUnits
 		for floor := 1; floor <= cfg.Floors; floor++ {
 			for unitNum := 1; unitNum <= cfg.UnitsPerFloor; unitNum++ {
-				if err := r.seedUnit(bldg, prop, org, cfg, floor, unitNum, tenantIdx, names); err != nil {
+				if err := r.seedUnit(bldg, prop, org, cfg, floor, unitNum, tenantIdx, names, seedDate); err != nil {
 					return err
 				}
 				tenantIdx++
@@ -330,6 +330,7 @@ func (r *Runner) seedUnit(
 	cfg *unitGenConfig,
 	floor, unitNum, tenantIdx int,
 	names *tenantNames,
+	seedDate time.Time,
 ) error {
 	unitNumber := fmt.Sprintf("%d%02d", floor, unitNum)
 	unitName := fmt.Sprintf("Flat %d-%02d", floor, unitNum)
@@ -375,12 +376,12 @@ func (r *Runner) seedUnit(
 		return fmt.Errorf("create tenant %s: %w", email, err)
 	}
 
-	endDate := cfg.LeaseEnd
+	startDate, endDate := seedLeaseDates(seedDate, tenantIdx, cfg.LeaseMonths)
 	leaseReq := &models.CreateLeaseRequest{
 		UnitID:          unit.ID,
 		TenantID:        tenant.ID,
 		LeaseType:       models.LeaseType(cfg.LeaseType),
-		StartDate:       cfg.LeaseStart,
+		StartDate:       startDate,
 		EndDate:         &endDate,
 		DurationMonths:  cfg.LeaseMonths,
 		MonthlyRent:     rent,
@@ -394,6 +395,15 @@ func (r *Runner) seedUnit(
 
 	log.Printf("[seed]   unit %s | %s | rent=%.0f | lease=%d", unitNumber, fullName, rent, lease.ID)
 	return nil
+}
+
+// seedLeaseDates gives each generated lease a repeatable status relative to the seed date.
+func seedLeaseDates(today time.Time, index, months int) (string, string) {
+	// Two expired, two expiring within 30 days, and six active leases per cycle.
+	offsets := [...]int{-60, -15, 10, 25, 60, 90, 120, 180, 270, 365}
+	end := today.AddDate(0, 0, offsets[index%len(offsets)])
+	start := end.AddDate(0, -months, 0)
+	return start.Format("2006-01-02"), end.Format("2006-01-02")
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

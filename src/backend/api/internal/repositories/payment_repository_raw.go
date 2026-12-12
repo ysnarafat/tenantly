@@ -230,7 +230,7 @@ func (r *PaymentRepository) GetActiveLeasesForPeriod(orgID, month, year int, bui
 			l.id AS lease_id,
 			COALESCE(t.id, 0) AS tenant_id,
 			COALESCE(t.name, '') AS tenant_name,
-			COALESCE(t.phone_number, '') AS tenant_phone,
+			COALESCE(pii.phone_number, '') AS tenant_phone,
 			COALESCE(u.property_id, 0) AS property_id,
 			COALESCE(pr.property_name, '') AS property_name,
 			COALESCE(u.building_id, 0) AS building_id,
@@ -246,6 +246,7 @@ func (r *PaymentRepository) GetActiveLeasesForPeriod(orgID, month, year int, bui
 			COALESCE((SELECT SUM(amount) FROM lease_charges WHERE lease_id = l.id AND active = true), 0) AS charges_total
 		FROM leases l
 		LEFT JOIN tenants t ON l.tenant_id = t.id
+		LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
 		LEFT JOIN units u ON l.unit_id = u.id
 		LEFT JOIN buildings b ON u.building_id = b.id
 		LEFT JOIN properties pr ON u.property_id = pr.id
@@ -292,8 +293,8 @@ func (r *PaymentRepository) GetTenantPaymentSummary(orgID int) ([]*models.Tenant
 		SELECT
 			t.id,
 			t.name,
-			COALESCE(t.phone_number, '')     AS phone_number,
-			COALESCE(t.email, '')            AS email,
+			COALESCE(pii.phone_number, '')     AS phone_number,
+			COALESCE(pii.email, '')            AS email,
 			COALESCE(MIN(u.unit_number), '') AS unit_number,
 			COALESCE(MIN(b.building_name), '') AS building_name,
 			COALESCE(MIN(pr.property_name), '') AS property_name,
@@ -304,13 +305,14 @@ func (r *PaymentRepository) GetTenantPaymentSummary(orgID int) ([]*models.Tenant
 			COALESCE(SUM(p.amount_due), 0)   AS total_due,
 			COALESCE(SUM(p.amount_paid), 0)  AS total_paid
 		FROM tenants t
+		LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
 		LEFT JOIN leases l  ON l.tenant_id = t.id AND l.active = true
 		LEFT JOIN units u   ON l.unit_id = u.id
 		LEFT JOIN buildings b  ON u.building_id = b.id
 		LEFT JOIN properties pr ON u.property_id = pr.id
 		LEFT JOIN payments p ON p.tenant_id = t.id AND p.organization_id = $1
 		WHERE t.organization_id = $1
-		GROUP BY t.id, t.name, t.phone_number, t.email
+		GROUP BY t.id, t.name, pii.phone_number, pii.email
 		ORDER BY t.name`
 
 	rows, err := r.db.Query(query, orgID)
