@@ -55,12 +55,7 @@ func (s *UnitIntegrationTestSuite) SetupSuite() {
 	nidKey := sha256.Sum256([]byte("unit-integration-test-key"))
 	nidProtector, err := appcrypto.NewNIDProtector(nidKey[:], []byte("unit-integration-test-pepper"))
 	require.NoError(s.T(), err)
-
-	dbURL, err := testutil.EnsureTestDatabase(handlersTestDB)
-	if err != nil {
-		s.T().Skipf("Skipping: PostgreSQL not available: %v", err)
-		return
-	}
+	dbURL := testutil.IsolatedTestDatabase(s.T(), handlersTestDB)
 
 	s.cfg = &config.Config{
 		DatabaseURL:   dbURL,
@@ -76,7 +71,7 @@ func (s *UnitIntegrationTestSuite) SetupSuite() {
 		return
 	}
 
-	require.NoError(s.T(), testutil.ResetSchema(s.cfg.DatabaseURL))
+	require.NoError(s.T(), testutil.RunMigrations(s.cfg.DatabaseURL))
 
 	s.orgRepo = repositories.NewOrganizationRepository(s.db)
 	s.userRepo = repositories.NewUserRepository(s.db)

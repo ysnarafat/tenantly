@@ -76,6 +76,27 @@ func onboardingPostgresDB(t *testing.T) *sqlx.DB {
 	return db
 }
 
+func TestUpdateSubscriptionReturnsSnapshot(t *testing.T) {
+	db := onboardingPostgresDB(t)
+	repo := NewOperationsRepository(db)
+	var orgID, staffID int
+	if err := db.Get(&orgID, `SELECT id FROM organizations ORDER BY id LIMIT 1`); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Get(&staffID, `SELECT id FROM users WHERE username = 'superadmin'`); err != nil {
+		t.Fatal(err)
+	}
+	subscription, err := repo.UpdateSubscription(orgID, &models.UpdateSubscriptionRequest{
+		PlanCode: "basic", Status: "active",
+	}, staffID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if subscription.PlanCode != "basic" || subscription.Status != "active" || subscription.Currency != "BDT" {
+		t.Fatalf("unexpected subscription snapshot: %+v", subscription)
+	}
+}
+
 func TestOnboardingAndInvitationPostgres(t *testing.T) {
 	db := onboardingPostgresDB(t)
 	ops := NewOperationsRepository(db)
