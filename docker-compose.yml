@@ -48,16 +48,43 @@ services:
       retries: 10
       start_period: 10s
 
-  # Angular Frontend
-  frontend:
+  # Customer portal
+  customer-portal:
     build:
       context: ./src/frontend
       dockerfile: Dockerfile
       args:
         BUILDKIT_INLINE_CACHE: 1
-    container_name: tenantly-frontend
+        ANGULAR_PROJECT: customer-portal
+    container_name: tenantly-customer-portal
     expose:
       - "8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - tenantly-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # Operations portal (separate frontend and port)
+  operations-portal:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile
+      args:
+        BUILDKIT_INLINE_CACHE: 1
+        ANGULAR_PROJECT: operations-portal
+    container_name: tenantly-operations-portal
+    expose:
+      - "8080"
+    ports:
+      - "${OPERATIONS_PORT:-8082}:8080"
     depends_on:
       api:
         condition: service_healthy
@@ -80,7 +107,7 @@ services:
     depends_on:
       api:
         condition: service_healthy
-      frontend:
+      customer-portal:
         condition: service_healthy
     networks:
       - tenantly-network

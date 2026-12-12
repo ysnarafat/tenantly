@@ -10,13 +10,16 @@ on:
 jobs:
   deploy-dev:
     runs-on: ubuntu-latest
-    environment: dev 
+    environment: dev
+    env:
+      SSHPASS: ${{ secrets.DEV_PASSWORD }}
+      DEPLOY_USER: ${{ secrets.DEV_USER }}
+      DEPLOY_HOST: ${{ secrets.DEV_HOST }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
 
       - name: Copy files to dev server
         run: |
@@ -24,15 +27,14 @@ jobs:
             --exclude '.env' \
             --exclude 'notification-logs' \
             --exclude '.git' \
-            -e "ssh -o StrictHostKeyChecking=no" \
+            -e "sshpass -e ssh -o StrictHostKeyChecking=no -o PreferredAuthentications=password -o PubkeyAuthentication=no" \
             ./ \
-            ${{ secrets.DEV_USER }}@${{ secrets.DEV_HOST }}:/home/${{ secrets.DEV_USER }}/tenantly-dev/ \
-            --rsync-path="mkdir -p /home/${{ secrets.DEV_USER }}/tenantly-dev && rsync"
+            "${DEPLOY_USER}@${DEPLOY_HOST}:/home/${DEPLOY_USER}/tenantly-dev/" \
+            --rsync-path="mkdir -p /home/${DEPLOY_USER}/tenantly-dev && rsync"
 
       - name: Deploy with Docker Compose
         run: |
-          ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=5 ${{ secrets.DEV_USER }}@${{ secrets.DEV_HOST }} "
-            cd /home/${{ secrets.DEV_USER }}/tenantly-dev &&
-            docker compose -f docker-compose.yml -f docker-compose.dev.yml pull &&
-            docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
-          "
+          sshpass -e ssh -o StrictHostKeyChecking=no -o PreferredAuthentications=password -o PubkeyAuthentication=no \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=5 \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "cd /home/${DEPLOY_USER}/tenantly-dev && sh scripts/deploy-compose.sh dev"

@@ -26,12 +26,6 @@ export class OperationsStore {
   readonly tokenKey = OPERATIONS_TOKEN_KEY;
 
   constructor() {
-    const pending = sessionStorage.getItem('operations_onboarding_request');
-    if (pending) {
-      try {
-        this.newOrganization = JSON.parse(pending).body;
-      } catch {}
-    }
     inject(OperationsSession)
       .expired$.pipe(takeUntilDestroyed())
       .subscribe(() => {

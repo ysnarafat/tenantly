@@ -26,11 +26,14 @@ services:
       NID_HASH_PEPPER: ${NID_HASH_PEPPER:?Set NID_HASH_PEPPER to a secret value}
     restart: always
 
-  # Angular Frontend (Production)
-  frontend:
+  # Customer portal (Production)
+  customer-portal:
     build:
       args:
         BUILD_CONFIGURATION: production
+    restart: always
+
+  operations-portal:
     restart: always
 
   nginx:
