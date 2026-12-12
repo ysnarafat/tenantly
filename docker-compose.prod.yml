@@ -24,18 +24,31 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Set CORS_ALLOWED_ORIGINS to your production frontend origin(s)}
       NID_ENCRYPTION_KEY: ${NID_ENCRYPTION_KEY:?Set NID_ENCRYPTION_KEY (base64-encoded 32 bytes, openssl rand -base64 32)}
       NID_HASH_PEPPER: ${NID_HASH_PEPPER:?Set NID_HASH_PEPPER to a secret value}
+      INVITATION_APP_URL: ${INVITATION_APP_URL:?Set INVITATION_APP_URL to the HTTPS customer portal origin}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST for invitation delivery}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:?Set SMTP_USERNAME for invitation delivery}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Set SMTP_PASSWORD for invitation delivery}
+      FROM_EMAIL: ${FROM_EMAIL:?Set FROM_EMAIL for invitation delivery}
     restart: always
 
-  # Angular Frontend (Production)
-  frontend:
+  # Customer portal (Production)
+  customer-portal:
     build:
       args:
         BUILD_CONFIGURATION: production
     restart: always
 
+  operations-portal:
+    # A host reverse proxy must provide HTTPS and forward to this port.
+    ports: !override
+      - "127.0.0.1:${OPERATIONS_PORT:-8082}:8080"
+    restart: always
+
   nginx:
-    ports:
-      - "8080:80"  
+    # Bind locally so HTTP cannot bypass the host's HTTPS reverse proxy.
+    ports: !override
+      - "127.0.0.1:8080:80"
 
 # NO DATABASE ADMINISTRATION SERVICES IN PRODUCTION
 # For secure database access, use one of these methods:

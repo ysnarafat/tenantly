@@ -8,6 +8,9 @@ on:
 jobs:
   deploy-prod:
     runs-on: ubuntu-latest
+    env:
+      DEPLOY_USER: ${{ secrets.PROD_USER }}
+      DEPLOY_HOST: ${{ secrets.PROD_HOST }}
     steps:
       - uses: actions/checkout@v4
 
@@ -17,12 +20,11 @@ jobs:
 
       - name: Copy files to prod server
         run: |
-          rsync -avz -e "ssh -o StrictHostKeyChecking=no" ./ ${{ secrets.PROD_USER }}@${{ secrets.PROD_HOST }}:/home/${{ secrets.PROD_USER }}/tenantly/
+          rsync -avz --exclude '.env' --exclude '.git' --exclude 'notification-logs' \
+            -e 'ssh -o StrictHostKeyChecking=yes -o BatchMode=yes' ./ \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:/home/${DEPLOY_USER}/tenantly/"
 
       - name: Deploy with Docker Compose
         run: |
-          ssh ${{ secrets.PROD_USER }}@${{ secrets.PROD_HOST }} "
-            cd /home/${{ secrets.PROD_USER }}/tenantly &&
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml pull &&
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
-          "
+          ssh -o StrictHostKeyChecking=yes -o BatchMode=yes "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "cd /home/${DEPLOY_USER}/tenantly && sh scripts/deploy-compose.sh prod"

@@ -14,7 +14,7 @@ if "%CI%"=="true" (
     
     REM Pull latest images for cache
     echo ⬇️ Pulling latest images for cache...
-    docker pull golang:1.25-alpine 2>nul || echo "Could not pull golang image"
+    docker pull golang:1.27.5-alpine 2>nul || echo "Could not pull golang image"
     docker pull node:25-alpine 2>nul || echo "Could not pull node image"
     docker pull nginx:alpine 2>nul || echo "Could not pull nginx image"
     docker pull mcr.microsoft.com/dotnet/sdk:8.0 2>nul || echo "Could not pull dotnet sdk image"
@@ -23,7 +23,7 @@ if "%CI%"=="true" (
     
     REM Try to pull previous builds for cache
     docker pull tenantly-api:latest 2>nul || echo "No previous api image found"
-    docker pull tenantly-frontend:latest 2>nul || echo "No previous frontend image found"
+    docker pull tenantly-customer-portal:latest 2>nul || echo "No previous customer portal image found"
     docker pull tenantly-notification-service:latest 2>nul || echo "No previous notification service image found"
 )
 
@@ -78,7 +78,7 @@ REM Tag images for caching in next build
 if "%CI%"=="true" (
     echo 🏷️ Tagging images for cache...
     docker tag tenantly-api:latest tenantly-api:cache 2>nul || echo "Could not tag api image"
-    docker tag tenantly-frontend:latest tenantly-frontend:cache 2>nul || echo "Could not tag frontend image"
+    docker tag tenantly-customer-portal:latest tenantly-customer-portal:cache 2>nul || echo "Could not tag customer portal image"
     docker tag tenantly-notification-service:latest tenantly-notification-service:cache 2>nul || echo "Could not tag notification service image"
 )
 

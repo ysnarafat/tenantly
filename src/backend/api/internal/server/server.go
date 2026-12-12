@@ -4,6 +4,7 @@ import (
 	"crypto/tls"
 	"fmt"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -447,7 +448,10 @@ func (s *Server) Start(addr string) error {
 	// Check if TLS is configured
 	certFile, keyFile := s.getTLSCertificates()
 
-	if certFile == "" || keyFile == "" {
+	if (certFile == "") != (keyFile == "") {
+		return fmt.Errorf("TLS_CERT_FILE and TLS_KEY_FILE must both be set")
+	}
+	if certFile == "" {
 		// No TLS - run plain HTTP
 		fmt.Println("⚠️  WARNING: Running without TLS/HTTPS. This is NOT recommended for production.")
 		fmt.Println("   Set TLS_CERT_FILE and TLS_KEY_FILE environment variables to enable HTTPS.")
@@ -482,10 +486,5 @@ func (s *Server) getTLSCertificates() (string, string) {
 	// These would be set via environment variables in production
 	// Example: export TLS_CERT_FILE=/etc/ssl/certs/server.crt
 	// Example: export TLS_KEY_FILE=/etc/ssl/private/server.key
-	certFile := ""
-	keyFile := ""
-
-	// In production, these should come from environment variables or config
-	// For now, returning empty strings will fall back to HTTP
-	return certFile, keyFile
+	return os.Getenv("TLS_CERT_FILE"), os.Getenv("TLS_KEY_FILE")
 }

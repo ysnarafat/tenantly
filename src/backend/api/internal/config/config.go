@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -105,6 +106,13 @@ func Load() (*Config, error) {
 	jwtExpiration, _ := time.ParseDuration(getEnv("JWT_EXPIRATION", "8h"))
 	smtpPort, _ := strconv.Atoi(getEnv("SMTP_PORT", "587"))
 	environment := getEnv("ENVIRONMENT", "development")
+	if environment == "production" {
+		invitationURL, err := url.Parse(os.Getenv("INVITATION_APP_URL"))
+		if err != nil || invitationURL.Scheme != "https" || invitationURL.Hostname() == "" ||
+			strings.EqualFold(invitationURL.Hostname(), "localhost") || invitationURL.User != nil {
+			return nil, fmt.Errorf("CRITICAL: INVITATION_APP_URL must be a public HTTPS customer portal URL in production")
+		}
+	}
 
 	// Load and validate database URL — same no-insecure-default-in-prod pattern as JWT_SECRET.
 	databaseURL := os.Getenv("DATABASE_URL")
