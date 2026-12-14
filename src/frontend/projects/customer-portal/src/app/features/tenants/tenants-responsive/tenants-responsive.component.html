@@ -248,6 +248,9 @@
                 <mat-icon>more_vert</mat-icon>
               </button>
               <mat-menu #tenantMenu="matMenu" xPosition="before">
+                <button mat-menu-item (click)="openAttachments(row.id)">
+                  <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.LABELS.TITLE' | translate }}
+                </button>
                 <button mat-menu-item (click)="viewProfile(row)">
                   <mat-icon>badge</mat-icon>
                   <span>View Profile & Leases</span>
@@ -383,6 +386,9 @@
         </mat-card>
 
         <mat-menu #mobileMenu="matMenu" xPosition="before">
+          <button mat-menu-item (click)="openAttachments(tenant.id)">
+            <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.LABELS.TITLE' | translate }}
+          </button>
           <button mat-menu-item (click)="viewProfile(tenant)">
             <mat-icon>badge</mat-icon>
             <span>View Profile & Leases</span>

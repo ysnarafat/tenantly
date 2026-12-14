@@ -1,8 +1,10 @@
 package handlers
 
 import (
-	"fmt"
+	"context"
+	"errors"
 	"io"
+	"mime"
 	"net/http"
 	"strconv"
 
@@ -13,12 +15,17 @@ import (
 
 // TenantHandler handles HTTP requests for tenant operations
 type TenantHandler struct {
-	tenantService interfaces.TenantServiceInterface
+	tenantService    interfaces.TenantServiceInterface
+	attachmentOpener AttachmentOpener
 }
 
 // NewTenantHandler creates a new TenantHandler
-func NewTenantHandler(tenantService interfaces.TenantServiceInterface) *TenantHandler {
-	return &TenantHandler{tenantService: tenantService}
+func NewTenantHandler(tenantService interfaces.TenantServiceInterface, openers ...AttachmentOpener) *TenantHandler {
+	h := &TenantHandler{tenantService: tenantService}
+	if len(openers) > 0 {
+		h.attachmentOpener = openers[0]
+	}
+	return h
 }
 
 // CreateTenant handles tenant creation
@@ -181,6 +188,12 @@ func (h *TenantHandler) UploadTenantAttachment(c *gin.Context) {
 		return
 	}
 
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, models.MaxAttachmentFileSize+1024*1024)
+	defer func() {
+		if c.Request.MultipartForm != nil {
+			_ = c.Request.MultipartForm.RemoveAll()
+		}
+	}()
 	file, err := c.FormFile("file")
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "UPLOAD_ATTACHMENT_INVALID_BODY", "No file provided", err)
@@ -195,20 +208,48 @@ func (h *TenantHandler) UploadTenantAttachment(c *gin.Context) {
 	}
 	defer func() { _ = data.Close() }()
 
-	dataBytes, err := io.ReadAll(data)
+	dataBytes, err := io.ReadAll(io.LimitReader(data, models.MaxAttachmentFileSize+1))
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "UPLOAD_ATTACHMENT_READ_FAILED", "Failed to read uploaded file", err)
 		return
 	}
 
 	// Handle attachment upload
-	attachment, err := h.tenantService.UploadTenantAttachment(id, file.Filename, dataBytes, userID, orgID)
+	requestKey := c.GetHeader("Idempotency-Key")
+	if len(requestKey) > 128 {
+		respondError(c, http.StatusBadRequest, "INVALID_UPLOAD_KEY", "Upload identifier is too long", nil)
+		return
+	}
+	var attachment *models.Attachment
+	if uploader, ok := h.tenantService.(interface {
+		UploadTenantAttachmentWithKey(context.Context, int, string, []byte, int, int, string) (*models.Attachment, error)
+	}); ok {
+		attachment, err = uploader.UploadTenantAttachmentWithKey(c.Request.Context(), id, file.Filename, dataBytes, userID, orgID, requestKey)
+	} else {
+		attachment, err = h.tenantService.UploadTenantAttachment(id, file.Filename, dataBytes, userID, orgID)
+	}
 	if err != nil {
+		if errors.Is(err, models.ErrAttachmentRequestConflict) {
+			respondError(c, http.StatusConflict, "UPLOAD_KEY_CONFLICT", "This upload identifier belongs to a different file", err)
+			return
+		}
+		if errors.Is(err, models.ErrAttachmentUploadRemoved) {
+			respondError(c, http.StatusGone, "UPLOAD_REMOVED", "The original upload was removed. Reload the attachment list", err)
+			return
+		}
+		if errors.Is(err, models.ErrAttachmentDuplicate) {
+			respondError(c, http.StatusConflict, "ATTACHMENT_DUPLICATE", "An attachment with this filename already exists", err)
+			return
+		}
 		respondError(c, http.StatusBadRequest, "UPLOAD_ATTACHMENT_FAILED", "Failed to upload attachment", err)
 		return
 	}
 
-	c.JSON(http.StatusCreated, attachment)
+	status := http.StatusCreated
+	if attachment.Replayed {
+		status = http.StatusOK
+	}
+	c.JSON(status, attachment)
 }
 
 // GetTenantAttachments lists all attachments for a tenant
@@ -246,13 +287,18 @@ func (h *TenantHandler) GetTenantAttachmentFile(c *gin.Context) {
 
 	orgID := c.GetInt("org_id")
 
+	if h.attachmentOpener != nil {
+		streamAttachment(c, h.attachmentOpener, "tenant", id, attachmentID)
+		return
+	}
+
 	data, fileName, contentType, err := h.tenantService.GetTenantAttachmentFile(id, attachmentID, orgID)
 	if err != nil {
 		respondError(c, http.StatusNotFound, "GET_TENANT_ATTACHMENT_FAILED", "Attachment not found", err)
 		return
 	}
 
-	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%q", fileName))
+	c.Header("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": fileName}))
 	c.Data(http.StatusOK, contentType, data)
 }
 

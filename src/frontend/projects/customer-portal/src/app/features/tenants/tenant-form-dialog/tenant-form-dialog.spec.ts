@@ -1,3 +1,4 @@
+import { AttachmentService } from '../../../core/services/attachment.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TenantFormDialogComponent } from './tenant-form-dialog';
@@ -44,6 +45,7 @@ describe('TenantFormDialogComponent', () => {
         MatDialogModule,
       ],
       providers: [
+        { provide: AttachmentService, useValue: { listEntityFiles: () => of([]) } },
         FormBuilder,
         {
           provide: PermissionService,
@@ -88,6 +90,7 @@ describe('TenantFormDialogComponent', () => {
         MatDialogModule,
       ],
       providers: [
+        { provide: AttachmentService, useValue: { listEntityFiles: () => of([]) } },
         FormBuilder,
         {
           provide: PermissionService,

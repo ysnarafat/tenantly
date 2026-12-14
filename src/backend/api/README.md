@@ -23,6 +23,12 @@ go run cmd/server/main.go       # or: air
 
 API is available at `http://localhost:8080/api/v1`.
 
+### Testing attachment uploads locally
+
+Follow the attachment storage guide to start MinIO, configure the API, and test
+tenant and lease uploads, previews, downloads, and removal.
+[Local attachment testing instructions](../../../docs/attachment-storage.md#test-uploads-locally)
+
 ### Installing `air` (hot reload)
 
 `air` isn't bundled with Go — install it once per machine:

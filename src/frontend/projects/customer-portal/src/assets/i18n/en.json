@@ -1454,5 +1454,35 @@
   },
   "LEASE_CUSTOM_FIELDS": {
     "SECTION_TITLE": "Custom Fields"
+  },
+  "ATTACHMENTS": {
+    "LABELS": {
+      "TITLE": "Attachments"
+    },
+    "ACTIONS": {
+      "UPLOAD": "Upload files",
+      "PREVIEW": "Preview",
+      "DOWNLOAD": "Download",
+      "REMOVE": "Remove",
+      "CONFIRM_REMOVE": "Remove this attachment from this record?",
+      "RELOAD": "Reload files",
+      "RETRY": "Retry upload"
+    },
+    "STATUS": {
+      "SAVE_FIRST": "Save the record before attaching files.",
+      "LIMITS": "Up to 10 files, 10 MiB each. PDF and images supported.",
+      "EMPTY": "No attachments yet.",
+      "UPLOADING": "Uploading…",
+      "SAVING": "Saving file…"
+    },
+    "ERRORS": {
+      "COUNT": "A record can have up to 10 attachments.",
+      "FILE": "Choose a non-empty PDF or supported image up to 10 MiB.",
+      "LOAD": "Unable to load attachments. Please retry.",
+      "UPLOAD": "Upload could not be confirmed. Retry this upload or reload the file list.",
+      "REMOVE": "Unable to remove this attachment. Please retry.",
+      "DOWNLOAD": "Unable to download this file. Please retry.",
+      "DUPLICATE": "An attachment with this filename already exists."
+    }
   }
 }

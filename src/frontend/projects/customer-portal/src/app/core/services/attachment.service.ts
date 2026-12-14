@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export enum AttachmentType {
@@ -62,6 +62,7 @@ export interface UpdateAttachmentRequest {
 export class AttachmentService {
   private http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/attachments`;
+  private readonly entityApiUrl = environment.apiUrl;
 
   getAllAttachments(): Observable<Attachment[]> {
     return this.http.get<Attachment[]>(this.apiUrl);
@@ -73,7 +74,9 @@ export class AttachmentService {
 
   // Tenant attachment endpoints
   getAttachmentsByTenant(tenantId: number): Observable<Attachment[]> {
-    return this.http.get<Attachment[]>(`${this.apiUrl}/tenants/${tenantId}/attachments`);
+    return this.http
+      .get<{ attachments: Attachment[] }>(`${this.entityApiUrl}/tenants/${tenantId}/attachments`)
+      .pipe(map((response) => response.attachments));
   }
 
   uploadTenantAttachment(file: File, tenantId: number): Observable<Attachment> {
@@ -81,24 +84,29 @@ export class AttachmentService {
     formData.append('file', file);
     formData.append('tenant_id', tenantId.toString());
 
-    return this.http.post<Attachment>(`${this.apiUrl}/tenants/${tenantId}/attachments`, formData);
+    return this.http.post<Attachment>(
+      `${this.entityApiUrl}/tenants/${tenantId}/attachments`,
+      formData
+    );
   }
 
   deleteTenantAttachment(attachmentId: number, tenantId: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(
-      `${this.apiUrl}/tenants/${tenantId}/attachments/${attachmentId}`
+      `${this.entityApiUrl}/tenants/${tenantId}/attachments/${attachmentId}`
     );
   }
 
   downloadTenantAttachment(attachmentId: number, tenantId: number): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/tenants/${tenantId}/attachments/${attachmentId}`, {
+    return this.http.get(`${this.entityApiUrl}/tenants/${tenantId}/attachments/${attachmentId}`, {
       responseType: 'blob',
     });
   }
 
   // Lease attachment endpoints
   getAttachmentsByLease(leaseId: number): Observable<Attachment[]> {
-    return this.http.get<Attachment[]>(`${this.apiUrl}/leases/${leaseId}/attachments`);
+    return this.http
+      .get<{ attachments: Attachment[] }>(`${this.entityApiUrl}/leases/${leaseId}/attachments`)
+      .pipe(map((response) => response.attachments));
   }
 
   uploadLeaseAttachment(file: File, leaseId: number): Observable<Attachment> {
@@ -106,19 +114,48 @@ export class AttachmentService {
     formData.append('file', file);
     formData.append('lease_id', leaseId.toString());
 
-    return this.http.post<Attachment>(`${this.apiUrl}/leases/${leaseId}/attachments`, formData);
+    return this.http.post<Attachment>(
+      `${this.entityApiUrl}/leases/${leaseId}/attachments`,
+      formData
+    );
   }
 
   deleteLeaseAttachment(attachmentId: number, leaseId: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(
-      `${this.apiUrl}/leases/${leaseId}/attachments/${attachmentId}`
+      `${this.entityApiUrl}/leases/${leaseId}/attachments/${attachmentId}`
     );
   }
 
   downloadLeaseAttachment(attachmentId: number, leaseId: number): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/leases/${leaseId}/attachments/${attachmentId}`, {
+    return this.http.get(`${this.entityApiUrl}/leases/${leaseId}/attachments/${attachmentId}`, {
       responseType: 'blob',
     });
+  }
+
+  listEntityFiles(kind: 'tenant' | 'lease', id: number): Observable<EntityAttachment[]> {
+    return this.http
+      .get<{ attachments: EntityAttachment[] }>(`${this.entityApiUrl}/${kind}s/${id}/attachments`)
+      .pipe(map((response) => response.attachments));
+  }
+
+  uploadEntityFile(kind: 'tenant' | 'lease', id: number, file: File, requestKey = newUploadKey()) {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<EntityAttachment>(
+      `${this.entityApiUrl}/${kind}s/${id}/attachments`,
+      body,
+      { observe: 'events', reportProgress: true, headers: { 'Idempotency-Key': requestKey } }
+    );
+  }
+
+  downloadEntityFile(kind: 'tenant' | 'lease', id: number, attachmentId: number) {
+    return this.http.get(`${this.entityApiUrl}/${kind}s/${id}/attachments/${attachmentId}`, {
+      responseType: 'blob',
+    });
+  }
+
+  removeEntityFile(kind: 'tenant' | 'lease', id: number, attachmentId: number) {
+    return this.http.delete(`${this.entityApiUrl}/${kind}s/${id}/attachments/${attachmentId}`);
   }
 
   // Generic method for attachment lists that routes to specific endpoints
@@ -169,4 +206,18 @@ export class AttachmentService {
   searchAttachments(query: string): Observable<Attachment[]> {
     return this.http.get<Attachment[]>(`${this.apiUrl}?search=${encodeURIComponent(query)}`);
   }
+}
+
+export interface EntityAttachment {
+  id: number;
+  file_name: string;
+  content_type: string;
+  file_size: number;
+  uploaded_at: string;
+}
+
+// getRandomValues also supports development over a local network HTTP origin.
+export function newUploadKey(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }

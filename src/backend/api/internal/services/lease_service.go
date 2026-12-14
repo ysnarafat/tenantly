@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"slices"
@@ -485,6 +486,10 @@ func (s *LeaseService) GetDueSummary(orgID int) (*models.DueSummary, error) {
 
 // UploadLeaseAttachment uploads an attachment for a lease
 func (s *LeaseService) UploadLeaseAttachment(leaseID int, fileName string, data []byte, userID, orgID int) (*models.Attachment, error) {
+	return s.UploadLeaseAttachmentWithKey(context.Background(), leaseID, fileName, data, userID, orgID, "")
+}
+
+func (s *LeaseService) UploadLeaseAttachmentWithKey(ctx context.Context, leaseID int, fileName string, data []byte, userID, orgID int, requestKey string) (*models.Attachment, error) {
 	// Verify lease exists and belongs to org
 	lease, err := s.leaseRepo.GetByID(leaseID)
 	if err != nil {
@@ -511,18 +516,30 @@ func (s *LeaseService) UploadLeaseAttachment(leaseID int, fileName string, data 
 		fileName = "attachment"
 	}
 
-	attachment, err := s.attachmentRepo.CreateLeaseAttachment(leaseID, fileName, detectedType, len(data), data)
+	var attachment *models.Attachment
+	if shared, ok := s.attachmentRepo.(interfaces.AttachmentRequestUploaderInterface); ok {
+		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		defer cancel()
+		attachment, err = shared.UploadWithKey(ctx, "lease", leaseID, fileName, data, userID, requestKey)
+	} else {
+		if requestKey != "" {
+			return nil, fmt.Errorf("upload identifiers are unsupported by this storage implementation")
+		}
+		attachment, err = s.attachmentRepo.CreateLeaseAttachment(leaseID, fileName, detectedType, len(data), data)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("failed to store attachment: %w", err)
 	}
 
 	attachmentID := int(attachment.ID)
-	_ = s.auditService.LogUserAction(userID, "UPLOAD_LEASE_ATTACHMENT", "lease_attachments", &attachmentID, nil, map[string]interface{}{
-		"lease_id":     leaseID,
-		"file_name":    fileName,
-		"file_size":    len(data),
-		"content_type": detectedType,
-	})
+	if !attachment.Replayed {
+		_ = s.auditService.LogUserAction(userID, "UPLOAD_LEASE_ATTACHMENT", "lease_attachments", &attachmentID, nil, map[string]interface{}{
+			"lease_id":     leaseID,
+			"file_name":    fileName,
+			"file_size":    len(data),
+			"content_type": detectedType,
+		})
+	}
 
 	return attachment, nil
 }

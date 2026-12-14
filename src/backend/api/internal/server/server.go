@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/ysnarafat/tenantly/internal/config"
 	"github.com/ysnarafat/tenantly/internal/database"
+	"github.com/ysnarafat/tenantly/internal/filestorage"
 	"github.com/ysnarafat/tenantly/internal/handlers"
 	"github.com/ysnarafat/tenantly/internal/middleware"
 	"github.com/ysnarafat/tenantly/internal/repositories"
@@ -18,9 +20,10 @@ import (
 )
 
 type Server struct {
-	config *config.Config
-	db     *sqlx.DB
-	router *gin.Engine
+	config            *config.Config
+	db                *sqlx.DB
+	router            *gin.Engine
+	attachmentService *services.AttachmentService
 }
 
 func New(cfg *config.Config, db *sqlx.DB) *Server {
@@ -100,7 +103,12 @@ func (s *Server) setupRoutes() {
 	metadataValidator := services.NewBuildingMetadataValidator()
 
 	// Initialize services
-	attachmentRepo := repositories.NewAttachmentRepository(s.db)
+	storage, err := filestorage.Load(context.Background())
+	if err != nil {
+		panic(fmt.Sprintf("invalid attachment storage configuration: %v", err))
+	}
+	attachmentRepo := services.NewAttachmentService(repositories.NewSharedAttachmentRepository(s.db), storage)
+	s.attachmentService = attachmentRepo
 	invitationEmailSender := services.NewSMTPInvitationEmailSender(
 		s.config.EmailProvider.SMTPHost,
 		s.config.EmailProvider.SMTPPort,
@@ -126,9 +134,9 @@ func (s *Server) setupRoutes() {
 	propertyHandler := handlers.NewPropertyHandler(propertyService)
 	buildingHandler := handlers.NewBuildingHandler(buildingService)
 	unitHandler := handlers.NewUnitHandler(unitService)
-	tenantHandler := handlers.NewTenantHandler(tenantService)
+	tenantHandler := handlers.NewTenantHandler(tenantService, attachmentRepo)
 	mfaHandler := handlers.NewMFAHandler(mfaService)
-	leaseHandler := handlers.NewLeaseHandler(leaseService)
+	leaseHandler := handlers.NewLeaseHandler(leaseService, attachmentRepo)
 	paymentHandler := handlers.NewPaymentHandler(paymentService)
 	billingRunHandler := handlers.NewBillingRunHandler(billingRunService)
 	organizationHandler := handlers.NewOrganizationHandler(organizationService)
@@ -450,6 +458,11 @@ func (s *Server) Start(addr string) error {
 
 	if (certFile == "") != (keyFile == "") {
 		return fmt.Errorf("TLS_CERT_FILE and TLS_KEY_FILE must both be set")
+	}
+	if s.attachmentService != nil {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		go s.attachmentService.RunCleanup(ctx)
 	}
 	if certFile == "" {
 		// No TLS - run plain HTTP

@@ -1,8 +1,10 @@
 package handlers
 
 import (
-	"fmt"
+	"context"
+	"errors"
 	"io"
+	"mime"
 	"net/http"
 	"strconv"
 
@@ -13,12 +15,17 @@ import (
 
 // LeaseHandler handles HTTP requests for lease operations
 type LeaseHandler struct {
-	leaseService interfaces.LeaseServiceInterface
+	leaseService     interfaces.LeaseServiceInterface
+	attachmentOpener AttachmentOpener
 }
 
 // NewLeaseHandler creates a new LeaseHandler
-func NewLeaseHandler(leaseService interfaces.LeaseServiceInterface) *LeaseHandler {
-	return &LeaseHandler{leaseService: leaseService}
+func NewLeaseHandler(leaseService interfaces.LeaseServiceInterface, openers ...AttachmentOpener) *LeaseHandler {
+	h := &LeaseHandler{leaseService: leaseService}
+	if len(openers) > 0 {
+		h.attachmentOpener = openers[0]
+	}
+	return h
 }
 
 // CreateLease handles lease creation
@@ -377,6 +384,12 @@ func (h *LeaseHandler) UploadLeaseAttachment(c *gin.Context) {
 		return
 	}
 
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, models.MaxAttachmentFileSize+1024*1024)
+	defer func() {
+		if c.Request.MultipartForm != nil {
+			_ = c.Request.MultipartForm.RemoveAll()
+		}
+	}()
 	file, err := c.FormFile("file")
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "UPLOAD_ATTACHMENT_INVALID_BODY", "No file provided", err)
@@ -391,20 +404,48 @@ func (h *LeaseHandler) UploadLeaseAttachment(c *gin.Context) {
 	}
 	defer func() { _ = data.Close() }()
 
-	dataBytes, err := io.ReadAll(data)
+	dataBytes, err := io.ReadAll(io.LimitReader(data, models.MaxAttachmentFileSize+1))
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "UPLOAD_ATTACHMENT_READ_FAILED", "Failed to read uploaded file", err)
 		return
 	}
 
 	// Handle attachment upload
-	attachment, err := h.leaseService.UploadLeaseAttachment(id, file.Filename, dataBytes, userID, orgID)
+	requestKey := c.GetHeader("Idempotency-Key")
+	if len(requestKey) > 128 {
+		respondError(c, http.StatusBadRequest, "INVALID_UPLOAD_KEY", "Upload identifier is too long", nil)
+		return
+	}
+	var attachment *models.Attachment
+	if uploader, ok := h.leaseService.(interface {
+		UploadLeaseAttachmentWithKey(context.Context, int, string, []byte, int, int, string) (*models.Attachment, error)
+	}); ok {
+		attachment, err = uploader.UploadLeaseAttachmentWithKey(c.Request.Context(), id, file.Filename, dataBytes, userID, orgID, requestKey)
+	} else {
+		attachment, err = h.leaseService.UploadLeaseAttachment(id, file.Filename, dataBytes, userID, orgID)
+	}
 	if err != nil {
+		if errors.Is(err, models.ErrAttachmentRequestConflict) {
+			respondError(c, http.StatusConflict, "UPLOAD_KEY_CONFLICT", "This upload identifier belongs to a different file", err)
+			return
+		}
+		if errors.Is(err, models.ErrAttachmentUploadRemoved) {
+			respondError(c, http.StatusGone, "UPLOAD_REMOVED", "The original upload was removed. Reload the attachment list", err)
+			return
+		}
+		if errors.Is(err, models.ErrAttachmentDuplicate) {
+			respondError(c, http.StatusConflict, "ATTACHMENT_DUPLICATE", "An attachment with this filename already exists", err)
+			return
+		}
 		respondError(c, http.StatusBadRequest, "UPLOAD_ATTACHMENT_FAILED", "Failed to upload attachment", err)
 		return
 	}
 
-	c.JSON(http.StatusCreated, attachment)
+	status := http.StatusCreated
+	if attachment.Replayed {
+		status = http.StatusOK
+	}
+	c.JSON(status, attachment)
 }
 
 // GetLeaseAttachments lists all attachments for a lease
@@ -442,13 +483,18 @@ func (h *LeaseHandler) GetLeaseAttachmentFile(c *gin.Context) {
 
 	orgID := c.GetInt("org_id")
 
+	if h.attachmentOpener != nil {
+		streamAttachment(c, h.attachmentOpener, "lease", id, attachmentID)
+		return
+	}
+
 	data, fileName, contentType, err := h.leaseService.GetLeaseAttachmentFile(id, attachmentID, orgID)
 	if err != nil {
 		respondError(c, http.StatusNotFound, "GET_LEASE_ATTACHMENT_FAILED", "Attachment not found", err)
 		return
 	}
 
-	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%q", fileName))
+	c.Header("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": fileName}))
 	c.Data(http.StatusOK, contentType, data)
 }
 

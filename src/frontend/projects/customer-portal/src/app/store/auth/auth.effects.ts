@@ -3,16 +3,16 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
-import { map, exhaustMap, catchError, tap } from 'rxjs/operators';
+import { map, exhaustMap, catchError, tap, timeout } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import * as AuthActions from './auth.actions';
-import { LoginResponse } from '../../core/services/auth.service';
+import { LoginResponse, AUTH_REFRESH_TIMEOUT_MS } from '../../core/services/auth.service';
 import { SetOrganizationResponse } from '../../core/models/organization.model';
 import { authStorage } from '../../shared/utils/auth-storage.utils';
 
 function toSerializableError(error: HttpErrorResponse): { status: number; message: string } {
   return {
-    status: error.status,
+    status: error.status ?? 0,
     message: error.error?.error ?? error.message ?? 'Request failed',
   };
 }
@@ -179,6 +179,7 @@ export class AuthEffects {
         this.http
           .post<LoginResponse>(`${environment.apiUrl}/auth/refresh`, {}, { withCredentials: true })
           .pipe(
+            timeout({ first: AUTH_REFRESH_TIMEOUT_MS }),
             map((response) => AuthActions.refreshTokenSuccess({ response })),
             catchError((error: HttpErrorResponse) =>
               of(AuthActions.refreshTokenFailure({ error: toSerializableError(error) }))

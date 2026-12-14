@@ -1,68 +1,89 @@
-<div class="attachment-section">
-  <mat-card appearance="outlined" class="attachment-card">
-    <div class="card-header">
-      <h3 mat-card-title>Attachments</h3>
-      <p mat-card-subtitle>
-        Upload supporting documents ({{ attachments.length }}/{{ MAX_ATTACHMENT_COUNT }})
-      </p>
-    </div>
-
-    <!-- Upload Area -->
-    <div
-      class="upload-area"
-      [class.disabled]="isUploading"
-      (drop)="handleFileUpload($event)"
-      (dragover)="onDragOver($event)"
-      (dragleave)="onDragLeave($event)"
-    >
-      <input #fileInput type="file" multiple (change)="handleFileUpload($event)" />
-      <mat-icon matTooltip="Click or drag files here">insert_drive_file</mat-icon>
-      <span>or</span>
-      <button mat-raised-button color="primary" (click)="fileInput.click()">Browse Files</button>
-      <small class="hint"
-        >Max {{ MAX_ATTACHMENT_COUNT }} files per entity, 10MB each, images and PDFs only</small
-      >
-    </div>
-
-    <!-- Uploaded Attachments -->
-    @if (attachments.length > 0) {
-      <div class="attachments-list">
-        @for (attachment of attachments; track attachment.id) {
-          <div class="attachment-item">
-            <div class="attachment-icon">
-              <mat-icon>{{ getIconForAttachmentType(attachment.content_type) }}</mat-icon>
-            </div>
-            <div class="attachment-info">
-              <div class="name">{{ attachment.file_name }}</div>
-              <div class="meta">
-                @if (attachment.content_type.startsWith('image/')) {
-                  <span>{{ formatContentType(attachment.content_type) }}</span>
-                }
-                @if (attachment.content_type === 'application/pdf') {
-                  <span>{{ formatContentType(attachment.content_type) }}</span>
-                }
-                <span>{{ formatFileSize(attachment.file_size) }}</span>
-              </div>
-            </div>
-            <button mat-icon-button (click)="removeAttachment(attachment.id)" class="remove-btn">
-              <mat-icon>close</mat-icon>
-            </button>
+<section class="attachment-section">
+  @if (!entityId) {
+    <p>{{ 'ATTACHMENTS.STATUS.SAVE_FIRST' | translate }}</p>
+  } @else {
+    @if (canManage) {
+      <div class="upload-area">
+        <input
+          #fileInput
+          type="file"
+          hidden
+          multiple
+          accept="application/pdf,image/jpeg,image/png,image/gif,image/webp"
+          [disabled]="isUploading || loading"
+          (change)="handleFileUpload($event)"
+        />
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="isUploading || loading"
+          (click)="fileInput.click()"
+        >
+          <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.ACTIONS.UPLOAD' | translate }}
+        </button>
+        <p>{{ 'ATTACHMENTS.STATUS.LIMITS' | translate }}</p>
+      </div>
+    }
+    @if (loading) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @if (isUploading) {
+      <mat-progress-bar
+        [mode]="uploadPhase === 'uploading' && progress !== null ? 'determinate' : 'indeterminate'"
+        [value]="progress ?? 0"
+      />
+      @if (uploadPhase) {
+        <p role="status" aria-live="polite">
+          {{
+            (uploadPhase === 'saving'
+              ? 'ATTACHMENTS.STATUS.SAVING'
+              : 'ATTACHMENTS.STATUS.UPLOADING'
+            ) | translate
+          }}
+        </p>
+      }
+    }
+    <div class="attachments-list">
+      @for (file of attachments; track file.id) {
+        <div class="attachment-item">
+          <div class="attachment-info">
+            <div class="name">{{ file.file_name }}</div>
+            <div class="meta">{{ (file.file_size / 1024).toFixed(1) }} KB</div>
           </div>
+          <button mat-button type="button" (click)="download(file, true)">
+            {{ 'ATTACHMENTS.ACTIONS.PREVIEW' | translate }}
+          </button>
+          <button mat-button type="button" (click)="download(file)">
+            {{ 'ATTACHMENTS.ACTIONS.DOWNLOAD' | translate }}
+          </button>
+          @if (canManage) {
+            <button
+              mat-button
+              type="button"
+              [disabled]="isUploading"
+              (click)="removeAttachment(file.id)"
+            >
+              {{ 'ATTACHMENTS.ACTIONS.REMOVE' | translate }}
+            </button>
+          }
+        </div>
+      } @empty {
+        @if (!loading) {
+          <p>{{ 'ATTACHMENTS.STATUS.EMPTY' | translate }}</p>
         }
-
-        <!-- Progress Bar when uploading -->
-        @if (isUploading) {
-          <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
-        }
-      </div>
-    }
-
-    <!-- Error Message -->
+      }
+    </div>
     @if (errorMessage) {
-      <div class="error-message">
-        <mat-icon>error</mat-icon>
-        {{ errorMessage }}
-      </div>
+      <p class="error-message" role="alert">{{ errorMessage }}</p>
+
+      <button mat-button type="button" [disabled]="isUploading" (click)="load()">
+        {{ 'ATTACHMENTS.ACTIONS.RELOAD' | translate }}
+      </button>
     }
-  </mat-card>
-</div>
+    @if (failedUpload) {
+      <button mat-button type="button" [disabled]="isUploading" (click)="retryUpload()">
+        {{ 'ATTACHMENTS.ACTIONS.RETRY' | translate }}
+      </button>
+    }
+  }
+</section>
