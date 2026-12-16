@@ -51,6 +51,20 @@ describe('Document attachment workflows', () => {
     component.entityId = 8;
   });
 
+  it('ignores an old record list that returns after the record changes', async () => {
+    const oldList = new Subject<EntityAttachment[]>();
+    const newList = new Subject<EntityAttachment[]>();
+    service.listEntityFiles.and.returnValues(oldList, newList);
+    const first = component.load();
+    component.entityId = 9;
+    const second = component.load();
+    newList.next([attachment]);
+    await second;
+    oldList.next([]);
+    await first;
+    expect(component.attachments).toEqual([attachment]);
+  });
+
   it('loads persisted files for the selected record', async () => {
     service.listEntityFiles.and.returnValue(of([attachment]));
     await component.load();

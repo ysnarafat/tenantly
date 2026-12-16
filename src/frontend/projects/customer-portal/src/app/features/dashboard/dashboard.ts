@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,7 +16,7 @@ import { Property, PropertyWithStats } from '../../core/models/property.model';
 import { PropertyService } from '../../core/services/property.service';
 import { PermissionService } from '../../core/services/permission.service';
 import { Permission } from '../../core/models/role.model';
-import { AttachmentService, Attachment } from '../../core/services/attachment.service';
+import { AttachmentService, AttachmentDocument } from '../../core/services/attachment.service';
 import { AuthService } from '../../core/services/auth.service';
 import { AppState } from '../../store';
 import * as AuthSelectors from '../../store/auth/auth.selectors';
@@ -114,7 +115,9 @@ export class Dashboard implements OnInit {
 
   recentLeases: LeaseWithDetails[] = [];
   expiringLeases: LeaseWithDetails[] = [];
-  recentAttachments: Attachment[] = [];
+  recentAttachments: AttachmentDocument[] = [];
+  private destroyRef = inject(DestroyRef);
+  documentAlerts?: { upcoming: number; overdue: number };
   propertySummaries: PropertyLeaseSummary[] = [];
   private activeLeaseData: LeaseWithDetails[] = [];
   private propertyData: PropertyWithStats[] = [];
@@ -158,13 +161,22 @@ export class Dashboard implements OnInit {
       error: (error) => console.error('Error loading leases:', safeErrorMessage(error)),
     });
 
+    forkJoin({
+      upcoming: this.attachmentService.listDocuments({ expiry: 'upcoming', page_size: 1 }),
+      overdue: this.attachmentService.listDocuments({ expiry: 'overdue', page_size: 1 }),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.documentAlerts = { upcoming: result.upcoming.total, overdue: result.overdue.total };
+        },
+        error: (error) => console.error('Error loading document alerts:', safeErrorMessage(error)),
+      });
     // Load attachments data
-    this.attachmentService.getAllAttachments().subscribe({
-      next: (attachments) => {
-        this.processAttachmentData(attachments);
-        this.recentAttachments = attachments
-          .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-          .slice(0, 5);
+    this.attachmentService.listDocuments({ page_size: 5 }).subscribe({
+      next: (result) => {
+        this.stats.totalAttachments = result.total;
+        this.recentAttachments = result.attachments;
         this.loading = false;
       },
       error: (error) => {
@@ -441,12 +453,8 @@ export class Dashboard implements OnInit {
     });
   }
 
-  processAttachmentData(attachments: Attachment[]) {
-    this.stats.totalAttachments = attachments.length;
-  }
-
-  downloadAttachment(attachment: Attachment): void {
-    this.attachmentService.downloadAttachment(attachment.id).subscribe({
+  downloadAttachment(attachment: AttachmentDocument): void {
+    this.attachmentService.downloadDocument(attachment.id).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');

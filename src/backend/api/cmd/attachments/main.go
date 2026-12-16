@@ -11,6 +11,7 @@ import (
 
 	"github.com/joho/godotenv"
 	"github.com/ysnarafat/tenantly/internal/database"
+	"github.com/ysnarafat/tenantly/internal/filesafety"
 	"github.com/ysnarafat/tenantly/internal/filestorage"
 	"github.com/ysnarafat/tenantly/internal/repositories"
 	"github.com/ysnarafat/tenantly/internal/services"
@@ -34,7 +35,11 @@ func main() {
 		log.Fatal(err)
 	}
 	defer db.Close()
-	service := services.NewAttachmentService(repositories.NewSharedAttachmentRepository(db), storage)
+	scanner, err := filesafety.Load(os.Getenv("ENVIRONMENT") == "production")
+	if err != nil {
+		log.Fatal(err)
+	}
+	service := services.NewAttachmentService(repositories.NewSharedAttachmentRepository(db), storage).WithScanner(scanner)
 	if err = service.Migrate(ctx, *target); err != nil {
 		log.Fatal(err)
 	}

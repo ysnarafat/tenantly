@@ -183,7 +183,7 @@ export const routes: Routes = [
       import('./features/attachments/attachment-list/attachment-list').then(
         (m) => m.AttachmentList
       ),
-    canActivate: [AuthGuard, permissionGuard(Permission.MANAGE_DOCUMENTS)],
+    canActivate: [AuthGuard, permissionGuard(Permission.VIEW_DOCUMENTS)],
   },
   {
     path: 'users',

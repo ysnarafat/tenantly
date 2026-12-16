@@ -1,3 +1,4 @@
+import { AttachmentChecklistComponent } from './attachment-checklist.component';
 import {
   Component,
   EventEmitter,
@@ -9,13 +10,15 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { firstValueFrom, Subject, takeUntil, filter } from 'rxjs';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { DocumentPickerDialog } from './document-picker-dialog';
 import { Router, NavigationEnd } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
+  AttachmentEntityType,
   AttachmentService,
   EntityAttachment,
   newUploadKey,
@@ -26,7 +29,7 @@ import { safeErrorMessage } from '../../utils/error.utils';
 interface UploadAttempt {
   file: File;
   key: string;
-  entityType: 'tenant' | 'lease';
+  entityType: AttachmentEntityType;
   entityId: number;
 }
 export type DocumentAttachment = EntityAttachment;
@@ -37,12 +40,19 @@ export interface AttachmentsChangeEvent {
 @Component({
   selector: 'app-document-attachments',
   standalone: true,
-  imports: [MatButtonModule, MatIconModule, MatProgressBarModule, TranslateModule],
+  imports: [
+    AttachmentChecklistComponent,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule,
+    TranslateModule,
+  ],
   templateUrl: './document-attachments.component.html',
   styleUrl: './document-attachments.component.scss',
 })
 export class DocumentAttachmentsComponent implements OnChanges, OnDestroy {
   private service = inject(AttachmentService);
+  private dialog = inject(MatDialog);
   private dialogRef = inject(MatDialogRef, { optional: true });
   private router = inject(Router, { optional: true });
   private permissions = inject(PermissionService);
@@ -50,8 +60,9 @@ export class DocumentAttachmentsComponent implements OnChanges, OnDestroy {
   private previewUrls: string[] = [];
   private destroyed = false;
   private destroyed$ = new Subject<void>();
+  private loadGeneration = 0;
   failedUpload: UploadAttempt | null = null;
-  @Input() entityType: 'tenant' | 'lease' = 'tenant';
+  @Input() entityType: AttachmentEntityType = 'tenant';
   @Input() entityId?: number;
   @Input() attachments: DocumentAttachment[] = [];
   @Input() isUploading = false;
@@ -95,6 +106,7 @@ export class DocumentAttachmentsComponent implements OnChanges, OnDestroy {
   }
   async load(): Promise<void> {
     if (!this.entityId || this.destroyed) return;
+    const generation = ++this.loadGeneration;
     this.loading = true;
     this.errorMessage = '';
     try {
@@ -103,14 +115,29 @@ export class DocumentAttachmentsComponent implements OnChanges, OnDestroy {
           .listEntityFiles(this.entityType, this.entityId)
           .pipe(takeUntil(this.destroyed$))
       );
-      if (this.destroyed) return;
+      if (this.destroyed || generation !== this.loadGeneration) return;
       this.attachments = attachments;
       this.attachmentsChange.emit({ value: this.attachments });
     } catch (error) {
-      if (!this.destroyed) this.errorMessage = this.message(error, 'LOAD');
+      if (!this.destroyed && generation === this.loadGeneration)
+        this.errorMessage = this.message(error, 'LOAD');
     } finally {
-      this.loading = false;
+      if (generation === this.loadGeneration) this.loading = false;
     }
+  }
+  attachExisting(): void {
+    if (!this.entityId || !this.canManage || this.isUploading || this.destroyed) return;
+    this.dialog
+      .open(DocumentPickerDialog, {
+        width: '680px',
+        maxWidth: '95vw',
+        data: { entityType: this.entityType, entityId: this.entityId },
+      })
+      .afterClosed()
+      .pipe(takeUntil(this.destroyed$))
+      .subscribe((changed) => {
+        if (changed) void this.load();
+      });
   }
   async handleFileUpload(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
@@ -233,6 +260,8 @@ export class DocumentAttachmentsComponent implements OnChanges, OnDestroy {
   private message(error: unknown, fallback: string): string {
     if (!(error instanceof HttpErrorResponse)) return safeErrorMessage(error);
     const code = error.error?.code;
+    if (code === 'UNSAFE_FILE') return this.translate.instant('ATTACHMENTS.ERRORS.UNSAFE');
+    if (code === 'SCAN_REQUIRED') return this.translate.instant('ATTACHMENTS.ERRORS.SCAN_REQUIRED');
     return this.translate.instant(
       code === 'ATTACHMENT_DUPLICATE'
         ? 'ATTACHMENTS.ERRORS.DUPLICATE'

@@ -25,9 +25,14 @@ API is available at `http://localhost:8080/api/v1`.
 
 ### Testing attachment uploads locally
 
-Follow the attachment storage guide to start MinIO, configure the API, and test
-tenant and lease uploads, previews, downloads, and removal.
+Follow the attachment storage guide to start local RustFS, configure the API, and
+test uploads, shared document links, tenant/lease paperwork checklists, expiry
+alerts, and private downloads. The guide also covers production antivirus scanning
+and storage backup/restore drills.
 [Local attachment testing instructions](../../../docs/attachment-storage.md#test-uploads-locally)
+
+[Next attachment implementation sequence](../../../docs/attachment-roadmap.md):
+version history, document review, then time-limited tenant upload requests.
 
 ### Installing `air` (hot reload)
 

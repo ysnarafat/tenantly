@@ -1,0 +1,24 @@
+# Optional private antivirus service. No host ports are published.
+services:
+  api:
+    environment:
+      ATTACHMENT_SCAN_ADDRESS: attachment-scanner:3310
+    depends_on:
+      attachment-scanner:
+        condition: service_healthy
+  attachment-scanner:
+    image: clamav/clamav:1.5_base
+    restart: unless-stopped
+    mem_limit: 4g
+    volumes:
+      - attachment_scan_signatures:/var/lib/clamav
+    networks:
+      - tenantly-network
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 180s
+volumes:
+  attachment_scan_signatures:

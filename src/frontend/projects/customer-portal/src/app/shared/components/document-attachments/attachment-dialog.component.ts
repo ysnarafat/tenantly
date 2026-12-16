@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslateModule } from '@ngx-translate/core';
+import { AttachmentEntityType } from '../../../core/services/attachment.service';
 import { DocumentAttachmentsComponent } from './document-attachments.component';
 
 @Component({
@@ -20,5 +21,5 @@ import { DocumentAttachmentsComponent } from './document-attachments.component';
   `,
 })
 export class AttachmentDialogComponent {
-  readonly data = inject<{ entityType: 'tenant' | 'lease'; entityId: number }>(MAT_DIALOG_DATA);
+  readonly data = inject<{ entityType: AttachmentEntityType; entityId: number }>(MAT_DIALOG_DATA);
 }

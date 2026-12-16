@@ -1,0 +1,20 @@
+.paperwork-checklist {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border-color, #888);
+  border-radius: 8px;
+}
+.checklist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  mat-form-field {
+    min-width: min(260px, 100%);
+    max-width: 100%;
+  }
+  p {
+    margin-block: 0.25rem;
+  }
+}

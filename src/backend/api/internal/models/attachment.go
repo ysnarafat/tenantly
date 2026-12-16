@@ -7,9 +7,10 @@ import (
 
 // Attachment represents a document attachment uploaded by users
 type Attachment struct {
+	UploadedBy  *int      `json:"uploaded_by,omitempty"`
 	Replayed    bool      `json:"-"`
-	EntityType  string    `json:"-"`
-	EntityID    int       `json:"-"`
+	EntityType  string    `json:"entity_type,omitempty"`
+	EntityID    int       `json:"entity_id,omitempty"`
 	StorageID   int64     `json:"-"`
 	ID          int64     `json:"id"`
 	TenantID    *int64    `json:"tenant_id,omitempty"` // Nullable - either TenantID or LeaseID will be set
@@ -39,3 +40,6 @@ var ErrAttachmentDuplicate = errors.New("an attachment with this filename alread
 
 var ErrAttachmentRequestConflict = errors.New("upload identifier was already used for another file")
 var ErrAttachmentUploadRemoved = errors.New("the original upload was removed")
+
+var ErrAttachmentBusy = errors.New("attachment operation is already in progress")
+var ErrAttachmentNotFound = errors.New("attachment not found")

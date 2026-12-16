@@ -1,18 +1,19 @@
 # Optional local object storage. Run with the base Compose file.
 services:
   attachment-storage:
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
-    command: server /data --console-address ':9001'
+    image: rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    command: /data
     environment:
-      MINIO_ROOT_USER: ${LOCAL_STORAGE_ACCESS_KEY:-tenantly-local}
-      MINIO_ROOT_PASSWORD: ${LOCAL_STORAGE_SECRET_KEY:-tenantly-local-development}
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${LOCAL_STORAGE_ACCESS_KEY:-tenantly-local}
+      RUSTFS_SECRET_KEY: ${LOCAL_STORAGE_SECRET_KEY:-tenantly-local-development}
     ports:
       - '127.0.0.1:9000:9000'
       - '127.0.0.1:9001:9001'
     volumes:
-      - attachment_storage_data:/data
+      - attachment_storage_rustfs_data:/data
     networks:
       - tenantly-network
 
 volumes:
-  attachment_storage_data:
+  attachment_storage_rustfs_data:

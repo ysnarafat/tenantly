@@ -4,6 +4,7 @@ package filestorage
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -14,6 +15,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 )
+
+var ErrUnavailable = errors.New("attachment storage unavailable")
 
 type Store interface {
 	Put(context.Context, string, io.Reader, int64, string) error
@@ -89,7 +92,7 @@ func Load(ctx context.Context) (*Registry, error) {
 
 func (r *Registry) Resolve(location string) (Store, error) {
 	if r == nil || r.Stores[location] == nil {
-		return nil, fmt.Errorf("attachment storage location %q is unavailable", location)
+		return nil, fmt.Errorf("%w: location %q", ErrUnavailable, location)
 	}
 	return r.Stores[location], nil
 }

@@ -1,107 +1,36 @@
-.attachment-list-container {
+.attachment-list {
   padding: 24px;
-  max-width: 1400px;
-  margin: 0 auto;
-
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-
-    h1 {
-      margin: 0;
-      color: var(--text-primary);
-    }
-  }
-
-  .filters {
-    display: flex;
-    gap: 16px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-
-    mat-form-field {
-      min-width: 200px;
-      flex: 1;
-    }
-  }
-
-  .file-info {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    .file-icon {
-      color: var(--text-muted);
-    }
-
-    .file-details {
-      .file-name {
-        font-weight: 500;
-        margin-bottom: 4px;
-      }
-
-      .content-type {
-        font-size: 0.875rem;
-        color: var(--text-muted);
-      }
-    }
-  }
-
-  .description {
-    margin-bottom: 8px;
-    max-width: 300px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .tags {
-    mat-chip-listbox {
-      mat-chip {
-        font-size: 0.75rem;
-        height: 24px;
-        margin: 2px;
-      }
-    }
-  }
-
-  .delete-action {
-    color: #f44336 !important;
-  }
 }
-
-@media (max-width: 768px) {
-  .attachment-list-container {
-    padding: 16px;
-
-    .header {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 16px;
-
-      h1 {
-        text-align: center;
-      }
-    }
-
-    .filters {
-      flex-direction: column;
-
-      mat-form-field {
-        min-width: unset;
-      }
-    }
-
-    .description {
-      max-width: 200px;
-    }
-  }
+.page-header,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
 }
-
-@media (max-width: 480px) {
-  .attachment-list-container {
+.page-header {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.page-header h1 {
+  margin: 0;
+}
+.document-table {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+}
+td p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+  max-width: 320px;
+}
+td small {
+  color: var(--text-muted);
+}
+@media (max-width: 600px) {
+  .attachment-list {
     padding: 12px;
   }
 }

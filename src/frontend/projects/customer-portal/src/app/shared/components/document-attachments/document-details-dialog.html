@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>{{ 'ATTACHMENTS.ACTIONS.EDIT' | translate }}</h2>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    <p>{{ document.file_name }}</p>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'ATTACHMENTS.LABELS.CATEGORY' | translate }}</mat-label>
+      <mat-select formControlName="attachment_type">
+        @for (type of types; track type) {
+        <mat-option [value]="type">{{ ('ATTACHMENTS.TYPES.' + type) | translate }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'ATTACHMENTS.LABELS.DESCRIPTION' | translate }}</mat-label>
+      <textarea matInput formControlName="description" maxlength="2000" rows="3"></textarea>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'ATTACHMENTS.LABELS.TAGS' | translate }}</mat-label>
+      <input matInput formControlName="tags" maxlength="1000" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'ATTACHMENTS.LABELS.EXPIRY_DATE' | translate }}</mat-label>
+      <input matInput type="date" formControlName="expiry_date" />
+      <mat-hint>{{ 'ATTACHMENTS.LABELS.EXPIRY_HINT' | translate }}</mat-hint>
+    </mat-form-field>
+    @if (failed) {
+    <p role="alert">{{ 'ATTACHMENTS.ERRORS.OPERATION' | translate }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>
+      {{ 'COMMON.BUTTONS.CANCEL' | translate }}
+    </button>
+    <button mat-flat-button type="submit" [disabled]="form.invalid || saving">
+      {{ 'COMMON.BUTTONS.SAVE' | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

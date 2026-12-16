@@ -1457,7 +1457,21 @@
   },
   "ATTACHMENTS": {
     "LABELS": {
-      "TITLE": "Attachments"
+      "TITLE": "Attachments",
+      "SEARCH": "Search documents",
+      "RECORD_TYPE": "Record type",
+      "SEARCH_RECORDS": "Search records",
+      "RECORD": "Record",
+      "CATEGORY": "Category",
+      "DESCRIPTION": "Description",
+      "TAGS": "Tags, separated by commas",
+      "ALL_CATEGORIES": "All categories",
+      "FILE": "File",
+      "RECORDS": "Linked records",
+      "UPLOADED": "Uploaded",
+      "ACTIONS": "Actions",
+      "EXPIRY_DATE": "Expiry date",
+      "EXPIRY_HINT": "Optional. Upcoming alerts cover the next 30 days. Dates use UTC."
     },
     "ACTIONS": {
       "UPLOAD": "Upload files",
@@ -1466,14 +1480,27 @@
       "REMOVE": "Remove",
       "CONFIRM_REMOVE": "Remove this attachment from this record?",
       "RELOAD": "Reload files",
-      "RETRY": "Retry upload"
+      "RETRY": "Retry upload",
+      "ATTACH_EXISTING": "Attach existing file",
+      "ATTACH": "Attach",
+      "SEARCH": "Search",
+      "EDIT": "Edit details",
+      "LINK_RECORD": "Link to a record",
+      "DELETE_FILE": "Delete file",
+      "CONFIRM_DELETE": "Delete \"{{name}}\" from every linked record?",
+      "SHOW_ALL": "Show all documents"
     },
     "STATUS": {
       "SAVE_FIRST": "Save the record before attaching files.",
       "LIMITS": "Up to 10 files, 10 MiB each. PDF and images supported.",
       "EMPTY": "No attachments yet.",
       "UPLOADING": "Uploading…",
-      "SAVING": "Saving file…"
+      "SAVING": "Saving file…",
+      "ATTACHED": "Attached",
+      "OVERDUE": "Expired",
+      "UPCOMING": "Expiring within 30 days",
+      "OVERDUE_COUNT": "{{count}} expired documents",
+      "UPCOMING_COUNT": "{{count}} documents expiring within 30 days"
     },
     "ERRORS": {
       "COUNT": "A record can have up to 10 attachments.",
@@ -1482,7 +1509,57 @@
       "UPLOAD": "Upload could not be confirmed. Retry this upload or reload the file list.",
       "REMOVE": "Unable to remove this attachment. Please retry.",
       "DOWNLOAD": "Unable to download this file. Please retry.",
-      "DUPLICATE": "An attachment with this filename already exists."
+      "DUPLICATE": "An attachment with this filename already exists.",
+      "OPERATION": "Unable to complete this operation. Reload and try again.",
+      "UNSAFE": "This file failed its security scan.",
+      "SCAN_REQUIRED": "This file must pass a security scan before downloading."
+    },
+    "ENTITIES": {
+      "tenant": "Tenant",
+      "lease": "Lease",
+      "property": "Property",
+      "building": "Building",
+      "unit": "Unit",
+      "payment_transaction": "Payment transaction"
+    },
+    "TYPES": {
+      "CONTRACT": "Agreement",
+      "RECEIPT": "Receipt",
+      "INVOICE": "Invoice",
+      "PHOTO": "Photo",
+      "DOCUMENT": "Document",
+      "OTHER": "Other"
+    }
+  },
+  "CHECKLIST": {
+    "LABELS": {
+      "TITLE": "Paperwork checklist",
+      "EXPLANATION": "Select an attached file for each item. Provided means a current file is linked; it does not mean its contents have been reviewed or approved.",
+      "CHOOSE_FILE": "File for {{name}}",
+      "CONFIG_HELP": "Choose the paperwork your organization requires for every tenant or lease. Start with the items you actually need, such as identity evidence or a signed agreement. Changes apply to all records of the selected type.",
+      "NAME": "Requirement name",
+      "NEW_REQUIREMENT": "New requirement",
+      "LIMIT": "Up to 20 requirements per record type."
+    },
+    "ACTIONS": {
+      "CONFIGURE": "Paperwork checklists",
+      "ADD": "Add requirement",
+      "CONFIRM_REMOVE": "Remove “{{name}}” from the checklist for every record of this type? Uploaded files will be preserved."
+    },
+    "STATUS": {
+      "NOT_CONFIGURED": "No checklist is configured for this record type. An administrator can add requirements in Documents → Paperwork checklists.",
+      "COUNT": "{{provided}} of {{required}} items provided",
+      "COMPLETE": "Complete",
+      "INCOMPLETE": "Needs attention",
+      "MISSING": "Not provided",
+      "EXPIRED": "Expired — select a current file",
+      "NEEDS_SCAN": "Security scan required",
+      "PROVIDED": "Provided"
+    },
+    "ERRORS": {
+      "OPERATION": "Unable to update or load the checklist. Reload and try again.",
+      "DUPLICATE": "A requirement with this name already exists.",
+      "LIMIT": "This record type already has 20 requirements."
     }
   }
 }

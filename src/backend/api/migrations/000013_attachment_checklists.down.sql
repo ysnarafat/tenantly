@@ -1,0 +1,3 @@
+DROP TABLE attachment_requirement_assignments;
+ALTER TABLE attachment_links DROP CONSTRAINT attachment_links_checklist_target;
+DROP TABLE attachment_requirements;

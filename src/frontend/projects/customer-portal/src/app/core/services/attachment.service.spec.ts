@@ -30,4 +30,22 @@ describe('Entity attachment API', () => {
     expect((request.request.body as FormData).get('file')).toBe(file);
     request.flush({ id: 45 });
   });
+  it('uses the catalog IDs and safely encodes search/filter parameters', () => {
+    service
+      .listDocuments({ search: 'identity & agreement', expiry: 'overdue', page: 2 })
+      .subscribe();
+    const request = http.expectOne((req) => req.url === `${environment.apiUrl}/attachments`);
+    expect(request.request.params.get('search')).toBe('identity & agreement');
+    expect(request.request.params.get('expiry')).toBe('overdue');
+    expect(request.request.params.get('page')).toBe('2');
+    request.flush({ attachments: [], total: 0, page: 2, page_size: 20 });
+  });
+
+  it('links a file through metadata rather than reuploading it', () => {
+    service.linkDocument(77, 'property', 9).subscribe();
+    const request = http.expectOne(`${environment.apiUrl}/attachments/77/links`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ entity_type: 'property', entity_id: 9 });
+    request.flush({ id: 101 });
+  });
 });

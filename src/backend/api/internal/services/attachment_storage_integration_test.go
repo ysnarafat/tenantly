@@ -5,10 +5,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/ysnarafat/tenantly/internal/filesafety"
 	"io"
 	"os"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 	"github.com/ysnarafat/tenantly/internal/filestorage"
@@ -173,6 +175,18 @@ func TestSharedAttachmentLifecycle(t *testing.T) {
 func TestSharedAttachmentLegacyMigration(t *testing.T) {
 	db, cleanup := testutil.SetupTestDB(t)
 	defer cleanup()
+	checklistDown, err := os.ReadFile("../../migrations/000013_attachment_checklists.down.sql")
+	require.NoError(t, err)
+	_, err = db.Exec(string(checklistDown))
+	require.NoError(t, err)
+	expiryDown, err := os.ReadFile("../../migrations/000012_attachment_expiry.down.sql")
+	require.NoError(t, err)
+	_, err = db.Exec(string(expiryDown))
+	require.NoError(t, err)
+	catalogDown, err := os.ReadFile("../../migrations/000011_attachment_catalog.down.sql")
+	require.NoError(t, err)
+	_, err = db.Exec(string(catalogDown))
+	require.NoError(t, err)
 	requestsDown, err := os.ReadFile("../../migrations/000010_attachment_upload_requests.down.sql")
 	require.NoError(t, err)
 	_, err = db.Exec(string(requestsDown))
@@ -205,13 +219,34 @@ func TestSharedAttachmentLegacyMigration(t *testing.T) {
 	require.NoError(t, err)
 	_, err = db.Exec(string(requestsUp))
 	require.NoError(t, err)
+
+	var payment, transaction int
+	require.NoError(t, db.QueryRow(`INSERT INTO payments (unit_id,tenant_id,building_id,property_id,month,year,amount_due,organization_id) VALUES ($1,$2,$3,$4,1,2026,10000,$5) RETURNING id`, unit, tenant, building, property, org).Scan(&payment))
+	require.NoError(t, db.QueryRow(`INSERT INTO payment_transactions (payment_id,amount,payment_date) VALUES ($1,100,CURRENT_DATE) RETURNING id`, payment).Scan(&transaction))
+	_, err = db.Exec(`INSERT INTO payment_transaction_attachments (id,payment_transaction_id,file_name,content_type,file_size,file_data) VALUES (100,$1,'legacy.pdf','application/pdf',$2,$3)`, transaction, len(data), data)
+	require.NoError(t, err)
+	catalogUp, err := os.ReadFile("../../migrations/000011_attachment_catalog.up.sql")
+	require.NoError(t, err)
+	_, err = db.Exec(string(catalogUp))
+	require.NoError(t, err)
+	expiryUp, err := os.ReadFile("../../migrations/000012_attachment_expiry.up.sql")
+	require.NoError(t, err)
+	_, err = db.Exec(string(expiryUp))
+	require.NoError(t, err)
+	checklistUp, err := os.ReadFile("../../migrations/000013_attachment_checklists.up.sql")
+	require.NoError(t, err)
+	_, err = db.Exec(string(checklistUp))
+	require.NoError(t, err)
 	store := newAttachmentTestStore()
 	service := services.NewAttachmentService(repositories.NewSharedAttachmentRepository(db), &filestorage.Registry{Active: "target", Stores: map[string]filestorage.Store{"target": store}})
 	ctx := context.Background()
-	for _, kind := range []string{"tenant", "lease"} {
+	for _, kind := range []string{"tenant", "lease", "payment_transaction"} {
 		parent := tenant
 		if kind == "lease" {
 			parent = lease
+		}
+		if kind == "payment_transaction" {
+			parent = transaction
 		}
 		body, _, err := service.Open(ctx, kind, parent, 100, org)
 		require.NoError(t, err)
@@ -221,10 +256,13 @@ func TestSharedAttachmentLegacyMigration(t *testing.T) {
 		require.Equal(t, data, actual)
 	}
 	require.NoError(t, service.Migrate(ctx, "target"))
-	for _, kind := range []string{"tenant", "lease"} {
+	for _, kind := range []string{"tenant", "lease", "payment_transaction"} {
 		parent := tenant
 		if kind == "lease" {
 			parent = lease
+		}
+		if kind == "payment_transaction" {
+			parent = transaction
 		}
 		body, _, err := service.Open(ctx, kind, parent, 100, org)
 		require.NoError(t, err)
@@ -317,4 +355,198 @@ func TestSharedAttachmentIdempotentUploads(t *testing.T) {
 	otherTenant := testutil.CreateTestTenant(t, db, otherOrg)
 	_, err = service.UploadWithKey(ctx, "tenant", otherTenant, "agreement.pdf", data, user, "request-one")
 	require.NoError(t, err)
+}
+
+func TestSharedAttachmentCatalog(t *testing.T) {
+	db, cleanup := testutil.SetupTestDB(t)
+	defer cleanup()
+	ctx := context.Background()
+	org := testutil.CreateTestOrganization(t, db)
+	tenant := testutil.CreateTestTenant(t, db, org)
+	property := testutil.CreateTestProperty(t, db)
+	_, err := db.Exec(`UPDATE properties SET organization_id=$1 WHERE id=$2`, org, property)
+	require.NoError(t, err)
+	building := testutil.CreateTestBuilding(t, db, property, org)
+	unit := testutil.CreateTestUnit(t, db, building, org)
+	var lease, payment, transaction int
+	require.NoError(t, db.QueryRow(`INSERT INTO leases (unit_id,tenant_id,lease_type,start_date,duration_months,monthly_rent,organization_id) VALUES ($1,$2,'Residential',CURRENT_DATE,12,10000,$3) RETURNING id`, unit, tenant, org).Scan(&lease))
+	require.NoError(t, db.QueryRow(`INSERT INTO payments (unit_id,tenant_id,building_id,property_id,month,year,amount_due,organization_id) VALUES ($1,$2,$3,$4,1,2026,10000,$5) RETURNING id`, unit, tenant, building, property, org).Scan(&payment))
+	require.NoError(t, db.QueryRow(`INSERT INTO payment_transactions (payment_id,amount,payment_date) VALUES ($1,100,CURRENT_DATE) RETURNING id`, payment).Scan(&transaction))
+	store := newAttachmentTestStore()
+	service := services.NewAttachmentService(repositories.NewSharedAttachmentRepository(db), &filestorage.Registry{Active: "local", Stores: map[string]filestorage.Store{"local": store}})
+	data := []byte("%PDF-1.4 shared document")
+	original, err := service.Upload(ctx, "tenant", tenant, "shared.pdf", data, 0)
+	require.NoError(t, err)
+	parents := map[string]int{"tenant": tenant, "lease": lease, "property": property, "building": building, "unit": unit, "payment_transaction": transaction}
+	for kind, parent := range parents {
+		targets, err := service.Targets(ctx, kind, "", org)
+		require.NoError(t, err)
+		require.NotEmpty(t, targets)
+		if kind == "tenant" {
+			continue
+		}
+		linked, err := service.Link(ctx, original.StorageID, kind, parent, 0, org)
+		require.NoError(t, err)
+		body, _, err := service.Open(ctx, kind, parent, int(linked.ID), org)
+		require.NoError(t, err)
+		actual, err := io.ReadAll(body)
+		body.Close()
+		require.NoError(t, err)
+		require.Equal(t, data, actual)
+	}
+	require.Equal(t, 1, store.putCalls, "linking must not duplicate object bytes")
+	require.NoError(t, service.UpdateDocument(ctx, original.StorageID, 0, org, models.DocumentUpdate{AttachmentType: "CONTRACT", Description: "Signed agreement", Tags: "verified"}))
+	docs, total, err := service.Documents(ctx, org, models.DocumentFilter{Search: "verified", Type: "CONTRACT"})
+	require.NoError(t, err)
+	require.Equal(t, 1, total)
+	require.Len(t, docs, 1)
+	require.Len(t, docs[0].Links, 6)
+	otherOrg := testutil.CreateTestOrganization(t, db)
+	otherTenant := testutil.CreateTestTenant(t, db, otherOrg)
+	_, err = service.Document(ctx, original.StorageID, otherOrg)
+	require.Error(t, err)
+	_, _, err = service.OpenDocument(ctx, original.StorageID, otherOrg)
+	require.Error(t, err)
+	_, err = service.Link(ctx, original.StorageID, "tenant", otherTenant, 0, otherOrg)
+	require.Error(t, err)
+	_, err = service.Link(ctx, original.StorageID, "tenant", otherTenant, 0, org)
+	require.Error(t, err)
+	require.Error(t, service.UpdateDocument(ctx, original.StorageID, 0, otherOrg, models.DocumentUpdate{AttachmentType: "OTHER"}))
+	require.Error(t, service.DeleteDocument(ctx, original.StorageID, 0, otherOrg))
+	require.NoError(t, service.Unlink(ctx, "tenant", tenant, int(original.ID), 0, org))
+	doc, err := service.Document(ctx, original.StorageID, org)
+	require.NoError(t, err)
+	require.Len(t, doc.Links, 5)
+	_, err = db.Exec(`DELETE FROM payments WHERE id=$1`, payment)
+	require.NoError(t, err)
+	doc, err = service.Document(ctx, original.StorageID, org)
+	require.NoError(t, err)
+	require.Len(t, doc.Links, 4)
+	require.NoError(t, service.DeleteDocument(ctx, original.StorageID, 0, org))
+	_, err = service.Document(ctx, original.StorageID, org)
+	require.Error(t, err)
+}
+
+type attachmentTestScanner struct{ err error }
+
+func (s *attachmentTestScanner) Scan(context.Context, io.Reader) error { return s.err }
+
+type connectionProbeStore struct {
+	*attachmentTestStore
+	probe func(context.Context) error
+}
+
+func (s *connectionProbeStore) Put(ctx context.Context, key string, body io.Reader, size int64, contentType string) error {
+	if err := s.probe(ctx); err != nil {
+		return err
+	}
+	return s.attachmentTestStore.Put(ctx, key, body, size, contentType)
+}
+func TestSharedAttachmentScanningAndConnectionRelease(t *testing.T) {
+	db, cleanup := testutil.SetupTestDB(t)
+	defer cleanup()
+	db.SetMaxOpenConns(1)
+	org := testutil.CreateTestOrganization(t, db)
+	tenant := testutil.CreateTestTenant(t, db, org)
+	store := &connectionProbeStore{attachmentTestStore: newAttachmentTestStore(), probe: func(ctx context.Context) error {
+		ctx, cancel := context.WithTimeout(ctx, time.Second)
+		defer cancel()
+		var one int
+		return db.GetContext(ctx, &one, `SELECT 1`)
+	}}
+	service := services.NewAttachmentService(repositories.NewSharedAttachmentRepository(db), &filestorage.Registry{Active: "local", Stores: map[string]filestorage.Store{"local": store}})
+	ctx := context.Background()
+	data := []byte("%PDF-1.4 test")
+	original, err := service.Upload(ctx, "tenant", tenant, "old.pdf", data, 0)
+	require.NoError(t, err)
+	scanner := &attachmentTestScanner{err: filesafety.ErrUnsafe}
+	service.WithScanner(scanner)
+	_, _, err = service.Open(ctx, "tenant", tenant, int(original.ID), org)
+	require.ErrorIs(t, err, filesafety.ErrUnscanned)
+	_, err = service.Upload(ctx, "tenant", tenant, "blocked.pdf", data, 0)
+	require.ErrorIs(t, err, filesafety.ErrUnsafe)
+	require.Equal(t, 1, store.putCalls)
+	scanner.err = filesafety.ErrUnavailable
+	_, err = service.Upload(ctx, "tenant", tenant, "unavailable.pdf", data, 0)
+	require.ErrorIs(t, err, filesafety.ErrUnavailable)
+	require.Equal(t, 1, store.putCalls)
+	scanner.err = nil
+	require.NoError(t, service.Migrate(ctx, "local"))
+	body, _, err := service.Open(ctx, "tenant", tenant, int(original.ID), org)
+	require.NoError(t, err)
+	body.Close()
+	_, err = service.Upload(ctx, "tenant", tenant, "blocked.pdf", data, 0)
+	require.NoError(t, err)
+	_, err = service.Upload(ctx, "tenant", tenant, "document.html", data, 0)
+	require.Error(t, err)
+	_, err = service.Upload(ctx, "tenant", tenant, "document.pdf", []byte("<html>unsafe</html>"), 0)
+	require.Error(t, err)
+}
+
+func TestSharedAttachmentExpiry(t *testing.T) {
+	db, cleanup := testutil.SetupTestDB(t)
+	defer cleanup()
+	org := testutil.CreateTestOrganization(t, db)
+	tenant := testutil.CreateTestTenant(t, db, org)
+	service := services.NewAttachmentService(repositories.NewSharedAttachmentRepository(db), &filestorage.Registry{Active: "local", Stores: map[string]filestorage.Store{"local": newAttachmentTestStore()}})
+	ctx := context.Background()
+	for _, test := range []struct {
+		name   string
+		offset int
+		status string
+	}{{"yesterday", -1, "overdue"}, {"today", 0, "upcoming"}, {"boundary", 30, "upcoming"}, {"later", 31, "current"}} {
+		a, err := service.Upload(ctx, "tenant", tenant, test.name+".pdf", []byte("%PDF-1.4 expiry"), 0)
+		require.NoError(t, err)
+		date := time.Now().UTC().AddDate(0, 0, test.offset).Format("2006-01-02")
+		require.NoError(t, service.UpdateDocument(ctx, a.StorageID, 0, org, models.DocumentUpdate{AttachmentType: "DOCUMENT", ExpiryDate: &date}))
+		d, err := service.Document(ctx, a.StorageID, org)
+		require.NoError(t, err)
+		require.Equal(t, date, *d.ExpiryDate)
+		require.Equal(t, test.status, d.ExpiryStatus)
+	}
+	_, count, err := service.Documents(ctx, org, models.DocumentFilter{Expiry: "upcoming"})
+	require.NoError(t, err)
+	require.Equal(t, 2, count)
+	_, count, err = service.Documents(ctx, org, models.DocumentFilter{Expiry: "overdue"})
+	require.NoError(t, err)
+	require.Equal(t, 1, count)
+	_, count, err = service.Documents(ctx, org+1, models.DocumentFilter{Expiry: "overdue"})
+	require.NoError(t, err)
+	require.Zero(t, count)
+	docs, _, err := service.Documents(ctx, org, models.DocumentFilter{Expiry: "overdue"})
+	require.NoError(t, err)
+	invalid := "2026-02-30"
+	require.Error(t, service.UpdateDocument(ctx, docs[0].ID, 0, org, models.DocumentUpdate{AttachmentType: "DOCUMENT", ExpiryDate: &invalid}))
+	require.NoError(t, service.UpdateDocument(ctx, docs[0].ID, 0, org, models.DocumentUpdate{AttachmentType: "DOCUMENT"}))
+	_, count, err = service.Documents(ctx, org, models.DocumentFilter{Expiry: "overdue"})
+	require.NoError(t, err)
+	require.Zero(t, count)
+}
+
+func TestSharedAttachmentCleanupDeadlineBackoff(t *testing.T) {
+	db, cleanup := testutil.SetupTestDB(t)
+	defer cleanup()
+	db.SetMaxOpenConns(1)
+	repo := repositories.NewSharedAttachmentRepository(db)
+	require.NoError(t, repo.StageObject(context.Background(), "local", "interrupted-upload"))
+	_, err := db.Exec(`UPDATE attachment_cleanup SET available_at=NOW()-INTERVAL '1 minute'`)
+	require.NoError(t, err)
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	err = repo.Cleanup(ctx, func(ctx context.Context, location, key string) error {
+		var one int
+		if err := db.GetContext(ctx, &one, `SELECT 1`); err != nil {
+			return err
+		}
+		<-ctx.Done()
+		return ctx.Err()
+	})
+	require.ErrorIs(t, err, context.DeadlineExceeded)
+	var backedOff bool
+	require.NoError(t, db.Get(&backedOff, `SELECT attempts=1 AND available_at>NOW() AND lease_token IS NULL FROM attachment_cleanup WHERE object_key='interrupted-upload'`))
+	require.True(t, backedOff)
+	require.NoError(t, repo.Cleanup(context.Background(), func(context.Context, string, string) error {
+		t.Error("backoff must prevent immediate retry")
+		return nil
+	}))
 }

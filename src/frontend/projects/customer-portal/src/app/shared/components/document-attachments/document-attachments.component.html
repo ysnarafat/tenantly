@@ -21,8 +21,24 @@
         >
           <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.ACTIONS.UPLOAD' | translate }}
         </button>
+        <button
+          mat-button
+          type="button"
+          [disabled]="isUploading || loading || attachments.length >= maxAttachments"
+          (click)="attachExisting()"
+        >
+          {{ 'ATTACHMENTS.ACTIONS.ATTACH_EXISTING' | translate }}
+        </button>
         <p>{{ 'ATTACHMENTS.STATUS.LIMITS' | translate }}</p>
       </div>
+    }
+    @if (entityType === 'tenant' || entityType === 'lease') {
+      <app-attachment-checklist
+        [entityType]="entityType"
+        [entityId]="entityId"
+        [attachments]="attachments"
+        [disabled]="isUploading || loading"
+      />
     }
     @if (loading) {
       <mat-progress-bar mode="indeterminate" />

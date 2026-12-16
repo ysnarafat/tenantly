@@ -1,3 +1,4 @@
+import { AttachmentChecklistService } from '../../../core/services/attachment-checklist.service';
 import { AttachmentService } from '../../../core/services/attachment.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -45,6 +46,13 @@ describe('TenantFormDialogComponent', () => {
         MatDialogModule,
       ],
       providers: [
+        {
+          provide: AttachmentChecklistService,
+          useValue: {
+            checklist: () =>
+              of({ configured: false, complete: false, required: 0, provided: 0, items: [] }),
+          },
+        },
         { provide: AttachmentService, useValue: { listEntityFiles: () => of([]) } },
         FormBuilder,
         {
@@ -90,6 +98,13 @@ describe('TenantFormDialogComponent', () => {
         MatDialogModule,
       ],
       providers: [
+        {
+          provide: AttachmentChecklistService,
+          useValue: {
+            checklist: () =>
+              of({ configured: false, complete: false, required: 0, provided: 0, items: [] }),
+          },
+        },
         { provide: AttachmentService, useValue: { listEntityFiles: () => of([]) } },
         FormBuilder,
         {

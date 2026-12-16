@@ -1,0 +1,64 @@
+<h2 mat-dialog-title>{{ 'CHECKLIST.ACTIONS.CONFIGURE' | translate }}</h2>
+<mat-dialog-content>
+  <p>{{ 'CHECKLIST.LABELS.CONFIG_HELP' | translate }}</p>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'ATTACHMENTS.LABELS.RECORD_TYPE' | translate }}</mat-label>
+    <mat-select [(ngModel)]="entityType" (selectionChange)="load()" [disabled]="loading || saving">
+      <mat-option value="tenant">{{ 'ATTACHMENTS.ENTITIES.tenant' | translate }}</mat-option>
+      <mat-option value="lease">{{ 'ATTACHMENTS.ENTITIES.lease' | translate }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  @if (loading || saving) { <mat-progress-bar mode="indeterminate" /> } @for (item of requirements;
+  track item.id) {
+  <div>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'CHECKLIST.LABELS.NAME' | translate }}</mat-label>
+      <input matInput [(ngModel)]="names[item.id]" maxlength="100" [disabled]="loading || saving" />
+    </mat-form-field>
+    <button
+      mat-button
+      type="button"
+      (click)="rename(item)"
+      [disabled]="loading || saving || !names[item.id].trim() || names[item.id].trim() === item.name"
+    >
+      {{ 'COMMON.BUTTONS.SAVE' | translate }}
+    </button>
+    <button mat-button type="button" (click)="remove(item)" [disabled]="loading || saving">
+      {{ 'ATTACHMENTS.ACTIONS.REMOVE' | translate }}
+    </button>
+  </div>
+  } @empty { @if (!loading) {
+  <p>{{ 'CHECKLIST.STATUS.NOT_CONFIGURED' | translate }}</p>
+  } }
+  <form (ngSubmit)="add()">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'CHECKLIST.LABELS.NEW_REQUIREMENT' | translate }}</mat-label>
+      <input
+        matInput
+        name="newName"
+        [(ngModel)]="newName"
+        maxlength="100"
+        [disabled]="loading || saving || requirements.length >= 20"
+      />
+      <mat-hint>{{ 'CHECKLIST.LABELS.LIMIT' | translate }}</mat-hint>
+    </mat-form-field>
+    <button
+      mat-flat-button
+      type="submit"
+      [disabled]="loading || saving || !newName.trim() || requirements.length >= 20"
+    >
+      {{ 'CHECKLIST.ACTIONS.ADD' | translate }}
+    </button>
+  </form>
+  @if (error) {
+  <p role="alert">{{ error | translate }}</p>
+  <button mat-button type="button" (click)="load()" [disabled]="loading || saving">
+    {{ 'ATTACHMENTS.ACTIONS.RELOAD' | translate }}
+  </button>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="changed">
+    {{ 'COMMON.BUTTONS.CLOSE' | translate }}
+  </button>
+</mat-dialog-actions>

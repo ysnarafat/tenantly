@@ -1,3 +1,4 @@
+import { AttachmentDialogComponent } from '../../../shared/components/document-attachments/attachment-dialog.component';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -55,6 +56,14 @@ import { notifySuccess, notifyError } from '../../../shared/utils/notify.utils';
   styleUrl: './building-detail.scss',
 })
 export class BuildingDetail implements OnInit {
+  openAttachments(): void {
+    this.dialog.open(AttachmentDialogComponent, {
+      width: '760px',
+      maxWidth: '95vw',
+      data: { entityType: 'building', entityId: this.buildingId() },
+    });
+  }
+
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private buildingService = inject(BuildingService);
@@ -246,6 +255,14 @@ export class BuildingDetail implements OnInit {
     });
   }
 
+  openUnitAttachments(unit: UnitWithDetails, event: Event): void {
+    event.stopPropagation();
+    this.dialog.open(AttachmentDialogComponent, {
+      width: '760px',
+      maxWidth: '95vw',
+      data: { entityType: 'unit', entityId: unit.id },
+    });
+  }
   viewUnitDetails(unit: UnitWithDetails): void {
     const rows: DetailRow[] = [
       { label: 'Unit Number', value: unit.unit_number },

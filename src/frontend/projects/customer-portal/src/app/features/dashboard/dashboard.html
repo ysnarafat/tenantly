@@ -490,7 +490,16 @@
           </a>
         </div>
 
-        @if (recentAttachments.length > 0) {
+        @if (documentAlerts; as alerts) {
+        <div class="panel-header" aria-live="polite">
+          <a mat-button routerLink="/documents" [queryParams]="{ expiry: 'overdue' }"
+            >{{ 'ATTACHMENTS.STATUS.OVERDUE_COUNT' | translate: { count: alerts.overdue } }}</a
+          >
+          <a mat-button routerLink="/documents" [queryParams]="{ expiry: 'upcoming' }"
+            >{{ 'ATTACHMENTS.STATUS.UPCOMING_COUNT' | translate: { count: alerts.upcoming } }}</a
+          >
+        </div>
+        } @if (recentAttachments.length > 0) {
         <div class="compact-list">
           @for (attachment of recentAttachments; track attachment.id) {
           <article class="document-item">
@@ -500,7 +509,7 @@
             <div class="document-info">
               <strong>{{ attachment.file_name }}</strong>
               <span>
-                {{ formatDate(attachment.created_at) }} · {{ attachment.attachment_type }}
+                {{ formatDate(attachment.uploaded_at) }} · {{ attachment.attachment_type }}
               </span>
             </div>
             <button
