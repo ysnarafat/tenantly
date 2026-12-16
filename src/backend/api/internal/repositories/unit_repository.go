@@ -352,14 +352,18 @@ func (r *UnitRepository) GetByBuildingWithDetails(buildingID int, limit, offset,
 			   p.property_name as property_name,
 			   b.building_name, b.building_code,
 			   COALESCE(t.name, '') as tenant_name,
-			   CASE WHEN l.id IS NOT NULL THEN true ELSE false END as lease_active
+			   CASE WHEN l.id IS NOT NULL THEN true ELSE false END as lease_active,
+			   l.monthly_rent,
+			   COALESCE(pii.phone_number, '') as tenant_phone
 		FROM units u
 		JOIN properties p ON u.property_id = p.id
 		JOIN buildings b ON u.building_id = b.id
-		LEFT JOIN leases l ON u.id = l.unit_id AND l.active = true AND l.end_date >= CURRENT_DATE
-		LEFT JOIN tenants t ON l.tenant_id = t.id
+		LEFT JOIN leases l ON u.id = l.unit_id AND l.active = true AND l.organization_id = b.organization_id
+          AND (l.end_date IS NULL OR l.end_date >= CURRENT_DATE)
+        LEFT JOIN tenants t ON l.tenant_id = t.id AND t.organization_id = b.organization_id
+        LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
 		WHERE u.building_id = $1 AND u.active = true%s
-		ORDER BY u.floor, u.unit_number
+		ORDER BY u.floor, u.unit_number, u.id
 		LIMIT $2 OFFSET $3`, orgFilter)
 
 	rows, err := r.db.Query(query, buildingID, limit, offset)
@@ -391,6 +395,8 @@ func (r *UnitRepository) GetByBuildingWithDetails(buildingID int, limit, offset,
 			&unit.BuildingCode,
 			&unit.TenantName,
 			&unit.LeaseActive,
+			&unit.MonthlyRent,
+			&unit.TenantPhone,
 		)
 		if err != nil {
 			return nil, 0, fmt.Errorf("failed to scan unit: %w", err)

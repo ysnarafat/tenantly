@@ -195,7 +195,7 @@ func (r *PropertyRepository) List(filters map[string]interface{}, limit, offset 
 		       metadata, active, created_at, updated_at
 		FROM properties
 		WHERE %s
-		ORDER BY created_at DESC
+		ORDER BY created_at DESC, id DESC
 		LIMIT $%d OFFSET $%d`, whereClause, argIndex, argIndex+1)
 
 	args = append(args, limit, offset)

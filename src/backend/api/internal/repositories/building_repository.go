@@ -535,7 +535,7 @@ func (r *BuildingRepository) GetByPropertyWithSorting(propertyID int, filters *m
 		SELECT %s
 		FROM %s
 		WHERE %s
-		ORDER BY %s %s
+		ORDER BY %s %s, id
 		LIMIT $%d OFFSET $%d`,
 		columns.BuildingAllColumns(),
 		columns.BuildingTable,

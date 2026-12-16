@@ -255,6 +255,7 @@ func (s *Server) setupRoutes() {
 			{
 				properties.GET("", middleware.RequireAnyRole(), propertyHandler.GetProperties)
 				properties.POST("", middleware.RequireAdminOrPropertyManager(), propertyHandler.CreateProperty)
+				properties.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), handlers.PortfolioAttachmentUploadUnavailable)
 				properties.GET("/search", middleware.RequireAnyRole(), propertyHandler.SearchProperties)
 				properties.GET("/:id", middleware.RequireAnyRole(), propertyHandler.GetProperty)
 				properties.PUT("/:id", middleware.RequireAdminOrPropertyManager(), propertyHandler.UpdateProperty)
@@ -275,6 +276,7 @@ func (s *Server) setupRoutes() {
 			{
 				buildings.GET("", middleware.RequireAnyRole(), buildingHandler.GetBuildings)
 				buildings.POST("", middleware.RequireAdminOrPropertyManager(), buildingHandler.CreateBuilding)
+				buildings.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), handlers.PortfolioAttachmentUploadUnavailable)
 				buildings.GET("/search", middleware.RequireAnyRole(), buildingHandler.AdvancedSearchBuildings)
 				buildings.GET("/export", middleware.RequireAnyRole(), buildingHandler.ExportBuildingData)
 				buildings.GET("/types/:type/metadata", middleware.RequireAnyRole(), buildingHandler.GetBuildingMetadataSchema)

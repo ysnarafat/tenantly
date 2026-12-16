@@ -410,7 +410,8 @@
       "PROPERTY_TYPE": "সম্পত্তির ধরন",
       "ADDRESS": "ঠিকানা",
       "CITY": "শহর",
-      "POSTAL_CODE": "পোস্টাল কোড"
+      "POSTAL_CODE": "পোস্টাল কোড",
+      "NOTES": "অভ্যন্তরীণ নোট (ঐচ্ছিক)"
     },
     "PLACEHOLDERS": {
       "PROPERTY_NAME": "যেমন, সানসেট অ্যাপার্টমেন্ট",
@@ -420,12 +421,16 @@
       "POSTAL_CODE": "যেমন, 1212"
     },
     "HINTS": {
-      "PROPERTY_CODE": "এই সম্পত্তির জন্য অনন্য সনাক্তকারী",
+      "PROPERTY_CODE": "অনন্য সনাক্তকারী",
       "POSTAL_CODE": "4-অঙ্কের কোড"
     },
     "BUTTONS": {
       "CREATE": "সম্পত্তি তৈরি করুন",
       "UPDATE": "সম্পত্তি আপডেট করুন"
+    },
+    "DESCRIPTION": {
+      "CREATE": "আপনার পোর্টফোলিওতে নতুন সম্পত্তি যোগ করুন",
+      "EDIT": "{{name}}-এর বিবরণ সম্পাদনা করুন"
     }
   },
   "TENANT_FORM_DIALOG": {
@@ -499,15 +504,21 @@
       "BUILDING_TYPE": "ভবনের ধরন",
       "TOTAL_FLOORS": "মোট তল",
       "CONSTRUCTION_YEAR": "নির্মাণ বছর",
-      "HAS_ELEVATOR": "লিফট আছে"
+      "HAS_ELEVATOR": "লিফট আছে",
+      "PLANNED_UNITS": "পরিকল্পিত ইউনিট",
+      "ELEVATORS": "লিফট",
+      "PARKING": "পার্কিং স্থান",
+      "ADDRESS_OVERRIDE": "ঠিকানা বা প্রবেশপথ (ঐচ্ছিক)",
+      "NOTES": "প্রবেশসংক্রান্ত নোট (ঐচ্ছিক)",
+      "AMENITIES": "ভবনের সুযোগ-সুবিধা"
     },
     "PLACEHOLDERS": {
       "BUILDING_NAME": "যেমন, টাওয়ার A",
       "BUILDING_CODE": "যেমন, BLD-001"
     },
     "HINTS": {
-      "BUILDING_CODE": "এই ভবনের জন্য অনন্য সনাক্তকারী",
-      "TOTAL_FLOORS": "ঐচ্ছিক",
+      "BUILDING_CODE": "অনন্য সনাক্তকারী",
+      "TOTAL_FLOORS": "তলার সংখ্যা লিখুন",
       "CONSTRUCTION_YEAR": "ঐচ্ছিক"
     },
     "ERRORS": {
@@ -520,6 +531,28 @@
     "BUTTONS": {
       "CREATE": "ভবন তৈরি করুন",
       "UPDATE": "ভবন আপডেট করুন"
+    },
+    "AMENITIES": {
+      "security": "নিরাপত্তা",
+      "generator": "জেনারেটর",
+      "parking": "পার্কিং",
+      "rooftop_garden": "ছাদবাগান",
+      "gym": "জিম",
+      "water_tank": "পানির ট্যাংক"
+    }
+  },
+  "PROPERTY_ATTACHMENTS": {
+    "FIELD": {
+      "LABEL": "সংযুক্তি (ঐচ্ছিক)",
+      "HINT": "PDF, JPG বা PNG, প্রতিটি সর্বোচ্চ ১০ এমবি",
+      "PROPERTY_PROMPT": "দলিল, করের রসিদ বা কভার ছবি এখানে ছেড়ে দিন",
+      "BUILDING_PROMPT": "ফ্লোর প্ল্যান, অগ্নিনিরাপত্তা সনদ বা ভবনের ছবি এখানে ছেড়ে দিন",
+      "BROWSE": "অথবা ফাইল বেছে নিন",
+      "CHOOSE": "ফাইল বেছে নিন",
+      "LOCAL_ONLY": "আপলোড এখন উপলব্ধ নেই। এই ডায়ালগ বন্ধ করলে নির্বাচিত ফাইল সংরক্ষিত হবে না।",
+      "SELECTED": "নির্বাচিত ফাইল",
+      "REMOVE": "{{name}} সরান",
+      "INVALID": "{{names}} নির্বাচন করা যায়নি। সর্বোচ্চ ১০ এমবির খালি নয় এমন PDF, JPG বা PNG ফাইল বেছে নিন।"
     }
   },
   "UNIT_FORM_DIALOG": {
@@ -531,7 +564,9 @@
       "UNIT_TYPE": "ইউনিটের ধরন",
       "FLOOR": "তল",
       "SECTION": "বিভাগ",
-      "MONTHLY_RENT": "মাসিক ভাড়া"
+      "MONTHLY_RENT": "মাসিক ভাড়া",
+      "AREA": "আয়তন",
+      "AREA_UNIT": "আয়তনের একক"
     },
     "PLACEHOLDERS": {
       "UNIT_NUMBER": "যেমন, 101, A-1, দোকান-5",
@@ -541,7 +576,7 @@
       "MONTHLY_RENT": "যেমন, 15000"
     },
     "HINTS": {
-      "UNIT_NUMBER": "এই ইউনিটের জন্য অনন্য সনাক্তকারী",
+      "UNIT_NUMBER": "অনন্য সনাক্তকারী",
       "FLOOR": "ঐচ্ছিক",
       "SECTION": "ঐচ্ছিক"
     },
@@ -585,18 +620,25 @@
     "PAGE_TITLE": "সম্পত্তি",
     "STATS": {
       "TOTAL": "মোট",
-      "ACTIVE": "সক্রিয়"
+      "ACTIVE": "সক্রিয়",
+      "SUMMARY": "সম্পত্তির সারসংক্ষেপ"
     },
     "BUTTONS": {
       "ADD_PROPERTY": "সম্পত্তি যোগ করুন"
     },
     "FILTERS": {
       "SEARCH_LABEL": "সম্পত্তি খুঁজুন",
-      "SEARCH_PLACEHOLDER": "সম্পত্তি, ভবন বা ইউনিট…",
+      "SEARCH_PLACEHOLDER": "সম্পত্তি, ভবন, ইউনিট বা ভাড়াটিয়া",
       "TYPE_LABEL": "সম্পত্তির ধরন",
       "STATUS_LABEL": "অবস্থা",
       "CITY_LABEL": "শহর",
-      "TUNE": "সাজান"
+      "TUNE": "সাজান",
+      "OCCUPANCY_LABEL": "দখলের অবস্থা",
+      "FULL": "সম্পূর্ণ ভাড়া হয়েছে",
+      "VACANCIES": "খালি ইউনিট আছে",
+      "RESET": "ফিল্টার রিসেট করুন",
+      "SEARCHING": "মিলছে এমন ফলাফল লোড হচ্ছে…",
+      "INCOMPLETE": "মিলছে এমন কিছু ফলাফল লোড করা যায়নি।"
     },
     "LOADING": "সম্পত্তি লোড হচ্ছে...",
     "EMPTY_STATE": {
@@ -611,12 +653,77 @@
     },
     "INSIGHTS": {
       "TITLE": "পোর্টফোলিও ইনসাইটস",
-      "DESCRIPTION": "ঢাকা অঞ্চলের সমস্ত ভবন জুড়ে দখল মেট্রিক এবং ভাড়া মূল্যের বিশ্লেষণ।",
-      "VIEW_REPORT": "বিস্তারিত রিপোর্ট দেখুন",
-      "PRIORITY": "উচ্চ অগ্রাধিকার",
+      "DESCRIPTION": "আপনার সম্পত্তিগুলোর দখলের অবস্থা ও আর্থিক পারফরম্যান্স।",
+      "VIEW_REPORT": "প্রতিবেদন দেখুন",
       "MAINTENANCE_TITLE": "রক্ষণাবেক্ষণের অনুরোধ",
-      "PENDING_COUNT": "৪টি বাকি",
-      "REVIEW_TICKETS": "রিভিউ টিকেট"
+      "REVIEW_TICKETS": "টিকিট পরিচালনা করুন"
+    },
+    "TYPES": {
+      "Residential": "আবাসিক",
+      "Commercial": "বাণিজ্যিক",
+      "Mixed": "মিশ্র ব্যবহার",
+      "Shop": "দোকান",
+      "Apartment": "অ্যাপার্টমেন্ট",
+      "Office": "অফিস",
+      "Parking": "পার্কিং",
+      "Storage": "স্টোরেজ",
+      "Other": "অন্যান্য"
+    },
+    "CARD": {
+      "OCCUPIED_RATE": "{{rate}}% ভাড়া হয়েছে",
+      "OCCUPIED_UNITS": "{{total}}টির মধ্যে {{occupied}}টি ইউনিট ভাড়া হয়েছে",
+      "UNAVAILABLE": "দখলের তথ্য পাওয়া যায়নি",
+      "LOADING_OCCUPANCY": "দখলের তথ্য লোড হচ্ছে…",
+      "BUILDINGS": "ভবন",
+      "BUILDINGS_IN": "{{name}}-এর ভবন",
+      "ADD_BUILDING": "ভবন যোগ করুন",
+      "EDIT_BUILDING": "ভবন সম্পাদনা করুন",
+      "DELETE_BUILDING": "ভবন মুছুন",
+      "SHOW_BUILDINGS": "ভবন দেখান",
+      "HIDE_BUILDINGS": "ভবন লুকান",
+      "BUILDINGS_FAILED": "ভবনের তালিকা লোড করা যায়নি।",
+      "NO_BUILDINGS": "এখনও কোনো ভবন নেই।",
+      "UNITS_IN": "{{name}}-এর ইউনিট",
+      "ADD_UNIT": "ইউনিট যোগ করুন",
+      "EDIT_UNIT": "ইউনিট সম্পাদনা করুন",
+      "DELETE_UNIT": "ইউনিট মুছুন",
+      "SHOW_UNITS": "{{name}}-এর ইউনিট দেখান",
+      "HIDE_UNITS": "{{name}}-এর ইউনিট লুকান",
+      "UNITS_FAILED": "ইউনিটের তালিকা লোড করা যায়নি।",
+      "NO_UNITS": "এখনও কোনো ইউনিট নেই।",
+      "FLOORS": "{{count}} তলা",
+      "UNIT_COUNT": "{{count}}টি ইউনিট",
+      "EDIT_PROPERTY": "সম্পাদনা",
+      "DELETE_PROPERTY": "মুছুন"
+    },
+    "UNIT_PAGINATION": {
+      "LABEL": "ইউনিটের পৃষ্ঠা",
+      "PAGE_SIZE": "প্রতি পৃষ্ঠায় ইউনিট",
+      "FIRST": "প্রথম পৃষ্ঠা",
+      "PREVIOUS": "আগের পৃষ্ঠা",
+      "NEXT": "পরের পৃষ্ঠা",
+      "LAST": "শেষ পৃষ্ঠা",
+      "RANGE": "{{total}}টির মধ্যে {{start}}–{{end}}"
+    },
+    "UNIT_FILTERS": {
+      "LABEL": "অবস্থা অনুযায়ী ইউনিট ফিল্টার করুন",
+      "SHOWING": "{{total}}টির মধ্যে {{count}}টি ইউনিট দেখানো হচ্ছে",
+      "all": "সব",
+      "occupied": "ভাড়া হয়েছে",
+      "vacant": "খালি"
+    },
+    "TABLE": {
+      "UNIT": "ইউনিট / ফ্ল্যাট",
+      "TYPE_SIZE": "ধরন ও আয়তন",
+      "TENANT": "ভাড়াটিয়া",
+      "RENT": "মাসিক ভাড়া",
+      "STATUS": "অবস্থা",
+      "ACTIONS": "কার্যক্রম",
+      "LEVEL": "তলা {{floor}}",
+      "AREA": "{{area}} বর্গফুট",
+      "UNASSIGNED": "ভাড়াটিয়া নেই",
+      "OCCUPIED": "ভাড়া হয়েছে",
+      "VACANT": "খালি"
     }
   },
   "PROPERTY_DETAIL": {

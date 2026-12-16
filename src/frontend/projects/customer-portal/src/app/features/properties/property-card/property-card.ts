@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, computed, Input, Output, EventEmitter, signal } from '@angular/core';
 
-import { RouterModule } from '@angular/router';
+import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { TranslateModule } from '@ngx-translate/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,23 +12,42 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Property, Building, UnitType, UnitWithDetails } from '../../../core/models';
+import { createUnitPaginatorLabels } from './unit-paginator-labels';
 
 export interface DisplayedProperty extends Property {
   expanded: boolean;
   buildings?: BuildingWithUnits[];
+  buildingsFailed?: boolean;
+  occupancy?: { occupied: number; total: number };
 }
 
 export interface BuildingWithUnits extends Building {
   expanded: boolean;
   units?: UnitWithDetails[];
+  unitsFailed?: boolean;
+  unitCount?: number;
+  occupiedCount?: number;
 }
+
+type UnitStatus = 'all' | 'occupied' | 'vacant';
+
+interface UnitPageState {
+  status: UnitStatus;
+  pageIndex: number;
+  pageSize: number;
+}
+
+const defaultUnitPage: UnitPageState = { status: 'all', pageIndex: 0, pageSize: 10 };
 
 @Component({
   selector: 'app-property-card',
   standalone: true,
   imports: [
     CommonModule,
-    RouterModule,
+    MatPaginatorModule,
+    MatProgressBarModule,
+    MatTableModule,
+    TranslateModule,
     MatCardModule,
     MatIconModule,
     MatButtonModule,
@@ -33,11 +55,73 @@ export interface BuildingWithUnits extends Building {
     MatTooltipModule,
     MatProgressSpinnerModule,
   ],
+  providers: [{ provide: MatPaginatorIntl, useFactory: createUnitPaginatorLabels }],
   templateUrl: './property-card.html',
   styleUrls: ['./property-card.scss'],
 })
 export class PropertyCardComponent {
-  @Input() property!: DisplayedProperty;
+  private readonly displayedProperty = signal<DisplayedProperty | undefined>(undefined);
+  private readonly unitPages = signal<Partial<Record<number, UnitPageState>>>({});
+
+  @Input() set property(property: DisplayedProperty) {
+    this.displayedProperty.set(property);
+  }
+
+  get property(): DisplayedProperty {
+    return this.displayedProperty()!;
+  }
+
+  readonly unitColumns = ['unit', 'typeSize', 'tenant', 'rent', 'status', 'actions'];
+  readonly unitStatuses: UnitStatus[] = ['all', 'occupied', 'vacant'];
+  readonly unitPageSizes = [5, 10, 25, 50];
+
+  readonly unitViews = computed(() => {
+    const pages = this.unitPages();
+    const buildings = this.displayedProperty()?.buildings ?? [];
+    return new Map(
+      buildings
+        .filter((building) => building.units !== undefined)
+        .map((building) => {
+          const units = building.units ?? [];
+          const page = pages[building.id] ?? defaultUnitPage;
+          const occupied = units.filter((unit) => unit.lease_active).length;
+          const counts = { all: units.length, occupied, vacant: units.length - occupied };
+          const matching =
+            page.status === 'all'
+              ? units
+              : units.filter((unit) => unit.lease_active === (page.status === 'occupied'));
+          const pageIndex = Math.min(
+            page.pageIndex,
+            Math.max(0, Math.ceil(matching.length / page.pageSize) - 1)
+          );
+          const start = pageIndex * page.pageSize;
+          return [
+            building.id,
+            {
+              ...page,
+              pageIndex,
+              counts,
+              length: matching.length,
+              rows: matching.slice(start, start + page.pageSize),
+            },
+          ] as const;
+        })
+    );
+  });
+
+  setUnitStatus(buildingId: number, status: UnitStatus): void {
+    this.unitPages.update((pages) => ({
+      ...pages,
+      [buildingId]: { ...(pages[buildingId] ?? defaultUnitPage), status, pageIndex: 0 },
+    }));
+  }
+
+  setUnitPage(buildingId: number, { pageIndex, pageSize }: PageEvent): void {
+    this.unitPages.update((pages) => ({
+      ...pages,
+      [buildingId]: { ...(pages[buildingId] ?? defaultUnitPage), pageIndex, pageSize },
+    }));
+  }
 
   @Output() toggleProperty = new EventEmitter<DisplayedProperty>();
   @Output() editProperty = new EventEmitter<DisplayedProperty>();
@@ -47,6 +131,9 @@ export class PropertyCardComponent {
     building: BuildingWithUnits;
     property: DisplayedProperty;
   }>();
+  @Output() deleteBuilding = new EventEmitter<BuildingWithUnits>();
+  @Output() retryBuildings = new EventEmitter<number>();
+  @Output() retryUnits = new EventEmitter<number>();
   @Output() toggleBuilding = new EventEmitter<BuildingWithUnits>();
   @Output() addUnit = new EventEmitter<{
     building: BuildingWithUnits;
@@ -109,19 +196,6 @@ export class PropertyCardComponent {
     this.addPayment.emit({ unit, building, property: this.property });
   }
 
-  getPropertyTypeColor(type: string): string {
-    switch (type) {
-      case 'Residential':
-        return 'primary';
-      case 'Commercial':
-        return 'accent';
-      case 'Mixed':
-        return 'warn';
-      default:
-        return '';
-    }
-  }
-
   getUnitTypeIcon(type: UnitType): string {
     switch (type) {
       case 'Shop':
@@ -153,54 +227,22 @@ export class PropertyCardComponent {
   }
 
   getUnitCount(building: BuildingWithUnits): number {
-    return building.units?.length ?? 0;
+    return building.unitCount ?? building.units?.length ?? 0;
   }
 
   getOccupancyRate(building: BuildingWithUnits): number {
-    const units = building.units ?? [];
-    if (units.length === 0) return 0;
-    const occupied = units.filter((u) => u.lease_active).length;
-    return Math.round((occupied / units.length) * 100);
+    return this.occupancyRate(this.getOccupiedCount(building), this.getUnitCount(building));
   }
 
   getOccupiedCount(building: BuildingWithUnits): number {
-    return building.units?.filter((u) => u.lease_active).length ?? 0;
+    return (
+      building.occupiedCount ?? building.units?.filter((unit) => unit.lease_active).length ?? 0
+    );
   }
 
-  getBuildingTypeDescription(building: BuildingWithUnits): string {
-    const types = new Set(building.units?.map((u) => u.unit_type) ?? []);
-    return [...types].join(' & ');
-  }
-
-  getTotalUnits(property: DisplayedProperty): number {
-    return property.buildings?.length
-      ? property.buildings.reduce((sum, building) => sum + (building.units?.length ?? 0), 0)
-      : 0;
-  }
-
-  getPropertyOccupancy(property: DisplayedProperty): number {
-    const buildings = property.buildings ?? [];
-    let total_units = 0;
-    let occupied_units = 0;
-    if (buildings.length === 0) return 0;
-    buildings.forEach((building) => {
-      const building_units = building.units ?? [];
-      const total_in_building = building_units.length;
-      const occupied_in_building = building_units.filter((u) => u.lease_active).length;
-      total_units += total_in_building;
-      occupied_units += occupied_in_building;
-    });
-    return total_units > 0 ? Math.round((occupied_units / total_units) * 100) : 0;
-  }
-
-  getOccupiedUnits(property: DisplayedProperty): number {
-    const buildings = property.buildings ?? [];
-    let total_occupied = 0;
-    buildings.forEach((building) => {
-      const building_units = building.units ?? [];
-      total_occupied += building_units.filter((u) => u.lease_active).length;
-    });
-    return total_occupied;
+  occupancyRate(occupied: number, total: number): number {
+    if (!total) return 0;
+    return occupied === total ? 100 : Math.min(99, Math.round((occupied / total) * 100));
   }
 
   getPropertyTypeClass(type: string): string {
@@ -216,28 +258,16 @@ export class PropertyCardComponent {
     }
   }
 
-  getUnitRent(unit: UnitWithDetails): string {
-    const meta = unit.metadata as { monthly_rent?: number } | undefined;
-    const rent = meta?.monthly_rent;
-    return rent ? `BDT ৳ ${rent.toLocaleString()}` : 'BDT ৳ —';
+  getUnitRent(unit: UnitWithDetails): number | undefined {
+    const metadata = unit.metadata as { monthly_rent?: number | string } | undefined;
+    const rent = unit.monthly_rent ?? metadata?.monthly_rent;
+    if (rent === undefined || rent === '') return undefined;
+    const amount = Number(rent);
+    return Number.isFinite(amount) ? amount : undefined;
   }
 
-  getUnitRentPeriod(unit: UnitWithDetails): string {
-    const meta = unit.metadata as { monthly_rent?: number } | undefined;
-    return meta?.monthly_rent ? '/mo' : '';
-  }
-
-  getUnitDetailLine(unit: UnitWithDetails): string {
-    const parts: string[] = [];
-    if (unit.floor !== undefined && unit.floor !== null && unit.floor !== 0) {
-      parts.push(`Level ${unit.floor}`);
-    }
-    const meta = unit.metadata as { area_sqft?: number } | undefined;
-    const area = meta?.area_sqft;
-    if (area) {
-      parts.push(`${area.toLocaleString()} sqft`);
-    }
-    parts.push(unit.tenant_name ? `Tenant: ${unit.tenant_name}` : 'Unassigned');
-    return parts.join(' • ');
+  getUnitArea(unit: UnitWithDetails): number | undefined {
+    const metadata = unit.metadata as { area_sqft?: number } | undefined;
+    return metadata?.area_sqft;
   }
 }

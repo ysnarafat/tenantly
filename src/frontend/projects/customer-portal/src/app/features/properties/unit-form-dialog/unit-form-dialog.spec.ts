@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { UnitFormDialogComponent, UnitFormDialogData } from './unit-form-dialog';
 import { Building, Property, Unit } from '../../../core/models';
@@ -301,7 +301,7 @@ describe('UnitFormDialogComponent - Unit Type Validation', () => {
   });
 
   describe('Edit Mode Behavior', () => {
-    it('should use existing unit type if valid for building type in edit mode', () => {
+    it('keeps the existing unit type and rent metadata when editing the area', () => {
       const existingUnit: Unit = {
         id: 1,
         building_id: 1,
@@ -311,7 +311,7 @@ describe('UnitFormDialogComponent - Unit Type Validation', () => {
         floor: 1,
         section: 'A',
         unit_type: 'Apartment',
-        metadata: {},
+        metadata: { area_sqft: 600, monthly_rent: 18000 },
         active: true,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -332,6 +332,14 @@ describe('UnitFormDialogComponent - Unit Type Validation', () => {
 
       const unitTypeControl = component.unitForm.get('unit_type');
       expect(unitTypeControl?.value).toBe('Apartment');
+      expect(component.unitForm.contains('monthly_rent')).toBeFalse();
+
+      component.unitForm.patchValue({ area: 720 });
+      component.onSubmit();
+
+      expect(mockDialogRef.close).toHaveBeenCalledWith(
+        jasmine.objectContaining({ metadata: { area_sqft: 720, monthly_rent: 18000 } })
+      );
     });
 
     it('should fallback to first allowed type if existing unit type is invalid for building type', () => {
@@ -475,5 +483,50 @@ describe('UnitFormDialogComponent - Unit Type Validation', () => {
     it('should return default icon for Other type', () => {
       expect(component.getUnitTypeIcon('Other')).toBe('meeting_room');
     });
+  });
+  it('persists the ground floor and area in the create payload', () => {
+    fixture = TestBed.createComponent(UnitFormDialogComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.unitForm.patchValue({
+      unit_number: 'G1',
+      floor: 0,
+      area: 720,
+    });
+
+    component.onSubmit();
+
+    expect(mockDialogRef.close).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        floor: 0,
+        metadata: { area_sqft: 720 },
+      })
+    );
+  });
+
+  it('defaults to square feet and saves metric input in square feet', () => {
+    fixture = TestBed.createComponent(UnitFormDialogComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const selector = host.querySelector<HTMLSelectElement>('.unit-area-select')!;
+    expect(selector.value).toBe('sqft');
+
+    component.unitForm.patchValue({ unit_number: 'G2', area: 100 });
+    selector.value = 'sqm';
+    selector.dispatchEvent(new Event('change'));
+    expect(component.unitForm.get('area')?.value).toBeCloseTo(9.290304, 6);
+    component.onSubmit();
+    expect(mockDialogRef.close).toHaveBeenCalledWith(
+      jasmine.objectContaining({ metadata: { area_sqft: 100 } })
+    );
+
+    component.unitForm.patchValue({ area: 20 });
+    component.onSubmit();
+    expect(mockDialogRef.close.calls.mostRecent().args[0].metadata.area_sqft).toBeCloseTo(
+      215.278208,
+      6
+    );
   });
 });

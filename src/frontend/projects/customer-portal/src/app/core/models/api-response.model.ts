@@ -1,5 +1,5 @@
 import { Property } from './property.model';
-import { Building } from './building.model';
+import { Building, BuildingWithStats } from './building.model';
 import { Unit } from './unit.model';
 
 export interface Pagination {
@@ -24,7 +24,7 @@ export interface PropertyListResponse {
 }
 
 export interface BuildingListResponse {
-  buildings: Building[];
+  buildings: (Building | BuildingWithStats)[];
   pagination: Pagination;
 }
 

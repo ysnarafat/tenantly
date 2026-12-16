@@ -518,6 +518,62 @@ func (s *UnitIntegrationTestSuite) TestGetUnitsByBuilding_ReturnsPaginatedList()
 	assert.NotNil(s.T(), meta["total"])
 }
 
+func (s *UnitIntegrationTestSuite) TestGetUnitsByBuilding_ReturnsCurrentLeaseDetails() {
+	tenantID := testutil.CreateTestTenant(s.T(), s.db, s.testOrg.ID)
+	leaseRepo := repositories.NewLeaseRepository(s.db)
+	now := time.Now().UTC()
+	expected := make(map[int]bool)
+	for _, current := range []bool{true, false} {
+		unit, err := s.unitRepo.Create(&models.CreateUnitRequest{
+			BuildingID: s.testBuilding.ID,
+			PropertyID: s.testProperty.ID,
+			UnitNumber: s.nextUnitNum(),
+			UnitType:   models.UnitTypeApartment,
+		}, s.testOrg.ID)
+		require.NoError(s.T(), err)
+
+		start := now.AddDate(0, -1, 0)
+		if !current {
+			start = now.AddDate(-2, 0, 0)
+		}
+		_, err = leaseRepo.Create(&models.CreateLeaseRequest{
+			UnitID:         unit.ID,
+			TenantID:       tenantID,
+			LeaseType:      models.LeaseTypeResidential,
+			StartDate:      start.Format(time.DateOnly),
+			DurationMonths: 12,
+			MonthlyRent:    28000,
+			OrganizationID: s.testOrg.ID,
+		})
+		require.NoError(s.T(), err)
+		expected[unit.ID] = current
+	}
+
+	w := s.req(http.MethodGet, fmt.Sprintf("/api/v1/buildings/%d/units/list?page_size=100", s.testBuilding.ID), nil)
+	require.Equal(s.T(), http.StatusOK, w.Code)
+	var response struct {
+		Data []models.UnitWithDetails `json:"data"`
+	}
+	require.NoError(s.T(), json.Unmarshal(w.Body.Bytes(), &response))
+	for _, unit := range response.Data {
+		current, relevant := expected[unit.ID]
+		if !relevant {
+			continue
+		}
+		assert.Equal(s.T(), current, unit.LeaseActive)
+		if current {
+			require.NotNil(s.T(), unit.MonthlyRent)
+			assert.Equal(s.T(), 28000.0, *unit.MonthlyRent)
+			assert.Equal(s.T(), "+8801234567890", unit.TenantPhone)
+		} else {
+			assert.Nil(s.T(), unit.MonthlyRent)
+			assert.Empty(s.T(), unit.TenantPhone)
+		}
+		delete(expected, unit.ID)
+	}
+	assert.Empty(s.T(), expected)
+}
+
 func TestUnitIntegrationTestSuite(t *testing.T) {
 	suite.Run(t, new(UnitIntegrationTestSuite))
 }

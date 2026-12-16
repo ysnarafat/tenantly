@@ -136,8 +136,9 @@ export class PropertyDetail implements OnInit {
     if (!property) return;
 
     const ref = this.dialog.open(PropertyFormDialogComponent, {
+      maxWidth: '95vw',
       width: '600px',
-      data: { mode: 'edit', property },
+      data: { mode: 'edit', property, onDelete: () => this.deleteProperty() },
     });
 
     ref.afterClosed().subscribe((result: UpdatePropertyRequest | undefined) => {
@@ -186,7 +187,8 @@ export class PropertyDetail implements OnInit {
     if (!property) return;
 
     const ref = this.dialog.open(BuildingFormDialogComponent, {
-      width: '600px',
+      maxWidth: '95vw',
+      width: '760px',
       data: { mode: 'create', property },
     });
 

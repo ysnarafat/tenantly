@@ -3,16 +3,28 @@
   <div class="page-header">
     <div class="header-left">
       <h1 class="page-title">{{ 'PROPERTY_LIST.PAGE_TITLE' | translate }}</h1>
-      <div class="stats-row">
-        <span class="stat-chip total">
-          <span>{{ properties().length }}</span>
-          <span class="stat-label">{{ 'PROPERTY_LIST.STATS.TOTAL' | translate }}</span>
-        </span>
-        <span class="stat-chip active">
-          <mat-icon class="chip-icon">check</mat-icon>
-          <span>{{ activeCount() }}</span>
-          <span class="stat-label">{{ 'PROPERTY_LIST.STATS.ACTIVE' | translate }}</span>
-        </span>
+      <div
+        class="stats-row"
+        role="group"
+        [attr.aria-label]="'PROPERTY_LIST.STATS.SUMMARY' | translate"
+      >
+        <button
+          type="button"
+          class="stat-chip total"
+          [attr.aria-pressed]="!hasActiveFilters()"
+          (click)="resetFilters()"
+        >
+          {{ properties().length }} {{ 'PROPERTY_LIST.STATS.TOTAL' | translate }}
+        </button>
+        <button
+          type="button"
+          class="stat-chip active"
+          [attr.aria-pressed]="activeOnly()"
+          (click)="activeOnly.set(!activeOnly())"
+        >
+          <mat-icon aria-hidden="true">check</mat-icon>
+          {{ activeCount() }} {{ 'PROPERTY_LIST.STATS.ACTIVE' | translate }}
+        </button>
       </div>
     </div>
     <button mat-flat-button color="primary" class="add-property-btn" (click)="addProperty()">
@@ -37,7 +49,7 @@
           matSuffix
           mat-icon-button
           type="button"
-          (click)="clearSearch()"
+          (click)="searchQuery.set('')"
           [matTooltip]="'COMMON.ACTIONS.CLEAR' | translate"
           [attr.aria-label]="'COMMON.ACTIONS.CLEAR' | translate"
         >
@@ -50,30 +62,32 @@
       <mat-label>{{ 'PROPERTY_LIST.FILTERS.TYPE_LABEL' | translate }}</mat-label>
       <mat-select
         [value]="propertyTypeFilter() ?? 'all'"
-        (selectionChange)="onTypeFilterChange($event.value === 'all' ? null : $event.value)"
+        (selectionChange)="propertyTypeFilter.set($event.value === 'all' ? null : $event.value)"
       >
         <mat-option value="all">{{ 'COMMON.ALL' | translate }}</mat-option>
         @for (type of propertyTypes; track type) {
-          <mat-option [value]="type">{{ type }}</mat-option>
+          <mat-option [value]="type">{{ 'PROPERTY_LIST.TYPES.' + type | translate }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
-      <mat-label>{{ 'PROPERTY_LIST.FILTERS.STATUS_LABEL' | translate }}</mat-label>
+      <mat-label>{{ 'PROPERTY_LIST.FILTERS.OCCUPANCY_LABEL' | translate }}</mat-label>
       <mat-select
-        [value]="statusFilter() ?? 'all'"
-        (selectionChange)="onStatusFilterChange($event.value === 'all' ? null : $event.value)"
+        [value]="occupancyFilter() ?? 'all'"
+        (selectionChange)="occupancyFilter.set($event.value === 'all' ? null : $event.value)"
       >
         <mat-option value="all">{{ 'COMMON.ALL' | translate }}</mat-option>
-        <mat-option value="active">{{ 'COMMON.STATUS.ACTIVE' | translate }}</mat-option>
-        <mat-option value="inactive">{{ 'COMMON.STATUS.INACTIVE' | translate }}</mat-option>
+        <mat-option value="full">{{ 'PROPERTY_LIST.FILTERS.FULL' | translate }}</mat-option>
+        <mat-option value="vacancies">{{
+          'PROPERTY_LIST.FILTERS.VACANCIES' | translate
+        }}</mat-option>
       </mat-select>
     </mat-form-field>
 
-    <button mat-button class="reset-btn" type="button" (click)="resetFilters()">
+    <button mat-stroked-button class="reset-btn" type="button" (click)="resetFilters()">
       <mat-icon>refresh</mat-icon>
-      {{ 'COMMON.BUTTONS.RESET' | translate }}
+      {{ 'PROPERTY_LIST.FILTERS.RESET' | translate }}
     </button>
   </div>
 
@@ -107,15 +121,32 @@
           (addBuilding)="addBuilding($event)"
           (editBuilding)="editBuilding($event.building, $event.property)"
           (toggleBuilding)="toggleBuilding($event)"
+          (deleteBuilding)="deleteBuilding($event)"
+          (retryBuildings)="loadBuildings($event)"
+          (retryUnits)="loadUnits($event)"
           (addUnit)="addUnit($event.building, $event.property)"
           (editUnit)="editUnit($event.unit, $event.building, $event.property)"
-          (deleteUnit)="deleteUnit($event.unit, $event.building)"
+          (deleteUnit)="deleteUnit($event.unit)"
           (addPayment)="addPaymentForUnit($event.unit, $event.building, $event.property)"
         />
       }
     </div>
 
-    @if (displayedProperties().length === 0) {
+    @if (filtering()) {
+      <app-loading-spinner
+        [message]="'PROPERTY_LIST.FILTERS.SEARCHING' | translate"
+        [diameter]="24"
+      />
+    }
+    @let failures = filterFailures();
+    @if (failures.properties.length || failures.buildings.length) {
+      <p role="status">
+        {{ 'PROPERTY_LIST.FILTERS.INCOMPLETE' | translate }}
+        <button mat-button (click)="retryFilterData()">
+          {{ 'COMMON.BUTTONS.RETRY' | translate }}
+        </button>
+      </p>
+    } @else if (!filtering() && displayedProperties().length === 0) {
       <mat-card class="empty-state">
         <mat-icon>{{ hasActiveFilters() ? 'search_off' : 'domain' }}</mat-icon>
         @if (hasActiveFilters()) {
@@ -123,7 +154,7 @@
           <p>{{ 'COMMON.EMPTY_STATE.TRY_ADJUST' | translate }}</p>
           <button mat-flat-button (click)="resetFilters()">
             <mat-icon>filter_alt_off</mat-icon>
-            {{ 'COMMON.BUTTONS.RESET' | translate }}
+            {{ 'PROPERTY_LIST.FILTERS.RESET' | translate }}
           </button>
         } @else {
           <h2>{{ 'PROPERTY_LIST.EMPTY_STATE.TITLE' | translate }}</h2>
@@ -140,7 +171,7 @@
       <div class="insights-card insights-card-primary">
         <div class="insights-inner">
           <div class="insights-content">
-            <h4 class="insights-title">{{ 'PROPERTY_LIST.INSIGHTS.TITLE' | translate }}</h4>
+            <h2 class="insights-title">{{ 'PROPERTY_LIST.INSIGHTS.TITLE' | translate }}</h2>
             <p class="insights-description">
               {{ 'PROPERTY_LIST.INSIGHTS.DESCRIPTION' | translate }}
             </p>
@@ -166,21 +197,16 @@
             <span class="insights-warning-icon">
               <mat-icon>warning</mat-icon>
             </span>
-            <span class="insights-priority-badge">{{
-              'PROPERTY_LIST.INSIGHTS.PRIORITY' | translate
-            }}</span>
           </div>
-          <h4 class="insights-maintenance-title">
+          <h2 class="insights-maintenance-title">
             {{ 'PROPERTY_LIST.INSIGHTS.MAINTENANCE_TITLE' | translate }}
-          </h4>
-          <p class="insights-maintenance-count">
-            {{ 'PROPERTY_LIST.INSIGHTS.PENDING_COUNT' | translate }}
-          </p>
+          </h2>
         </div>
         <div class="insights-maintenance-footer">
-          <button mat-stroked-button class="insights-review-btn" routerLink="/support">
+          <a mat-button class="insights-review-btn" routerLink="/support">
             {{ 'PROPERTY_LIST.INSIGHTS.REVIEW_TICKETS' | translate }}
-          </button>
+            <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+          </a>
         </div>
       </div>
     </div>
