@@ -16,12 +16,7 @@ import { TenantService } from '../../../core/services/tenant.service';
 import { MfaService } from '../../../core/services/mfa.service';
 import { maskFromLastFour, maskPhone } from '../../../shared/utils/pii-mask.utils';
 import { safeErrorMessage } from '../../../shared/utils/error.utils';
-import {
-  DocumentAttachmentsComponent,
-  FileSelectedEvent,
-  FilesDeletedEvent,
-  UploadProgressEvent,
-} from '../../../shared/components/document-attachments/document-attachments.component';
+import { DocumentAttachmentsComponent } from '../../../shared/components/document-attachments/document-attachments.component';
 
 export interface TenantFormDialogData {
   tenant?: Tenant;
@@ -62,8 +57,6 @@ export class TenantFormDialogComponent implements OnInit {
   public data = inject<TenantFormDialogData>(MAT_DIALOG_DATA);
 
   tenantForm!: FormGroup;
-  attachments = this.data.attachments || [];
-  isUploading = false;
 
   tenantTypes: TenantType[] = ['Individual', 'Business'];
 
@@ -172,64 +165,11 @@ export class TenantFormDialogComponent implements OnInit {
       ],
       email: [tenant?.email || '', this.isViewMode ? [] : [Validators.email]],
       address: [tenant?.address || ''],
-      attachments: [],
     });
 
     if (this.isViewMode) {
       this.tenantForm.disable();
     }
-
-    // Load existing attachments for view mode or edit
-    if (!this.isEditMode && !this.data.tenant?.id && this.attachments.length > 0) {
-      // This is create mode with pre-loaded attachments (e.g., from dialog data)
-    } else if (tenant?.id || this.isViewMode) {
-      // In edit or view mode, load existing attachments
-      const attachmentIds: number[] = [];
-      this.attachments.forEach((att) => {
-        attachmentIds.push(att.id);
-      });
-      this.tenantForm.get('attachments')?.setValue(attachmentIds);
-    }
-  }
-
-  handleUploadProgress(event: UploadProgressEvent): void {
-    if (event.progress) {
-      console.log('Upload progress:', event.progress, event.status);
-    }
-  }
-
-  handleFileSelected(event: FileSelectedEvent): void {
-    const file = event.file;
-    console.log('File selected:', file);
-
-    // Update the form control with attachment data
-    const attachmentsData: { id: null; file: File; status: string }[] = [];
-
-    // Check if there's an existing attachments value
-    // Add new file info - we'll store the file object initially
-    // The document component manages this, we just need to track it
-    if (event.selected) {
-      attachmentsData.push({
-        id: null, // Will be set after upload completes
-        file: event.file,
-        status: 'uploading',
-      });
-    }
-
-    this.tenantForm.get('attachments')?.setValue(attachmentsData);
-  }
-
-  handleFilesDeleted(event: FilesDeletedEvent): void {
-    const deletedIds = event.deletedIds;
-    console.log('Files deleted:', deletedIds);
-
-    // Update form control to remove deleted attachments
-    const currentAttachments: { id: number | null }[] =
-      this.tenantForm.get('attachments')?.value || [];
-    const filtered = currentAttachments.filter(
-      (att) => att.id === null || !deletedIds.includes(att.id)
-    );
-    this.tenantForm.get('attachments')?.setValue(filtered);
   }
 
   onSubmit() {
@@ -242,34 +182,12 @@ export class TenantFormDialogComponent implements OnInit {
         delete value.nid_number;
       }
 
-      // Handle attachments - extract attachment IDs or file data
-      const attachmentsData = this.getAttachmentData();
-
-      // Only include attachments if they exist and are not empty
-      if (attachmentsData && attachmentsData.length > 0) {
-        value.attachments = attachmentsData;
-      }
-
       this.dialogRef.close(value);
     } else {
       Object.keys(this.tenantForm.controls).forEach((key) => {
         this.tenantForm.get(key)?.markAsTouched();
       });
     }
-  }
-
-  private getAttachmentData():
-    | (number | { id: number | null; file?: File; status?: string })[]
-    | null {
-    const attachments = this.tenantForm.get('attachments')?.value || [];
-
-    if (!attachments || attachments.length === 0) {
-      return null;
-    }
-
-    // Return attachments as-is (they may contain file objects or ID references)
-    // The backend will handle both cases: existing attachment IDs or new file uploads
-    return attachments;
   }
 
   onCancel() {

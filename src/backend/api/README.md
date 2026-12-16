@@ -23,6 +23,17 @@ go run cmd/server/main.go       # or: air
 
 API is available at `http://localhost:8080/api/v1`.
 
+### Testing attachment uploads locally
+
+Follow the attachment storage guide to start local RustFS, configure the API, and
+test uploads, shared document links, tenant/lease paperwork checklists, expiry
+alerts, and private downloads. The guide also covers production antivirus scanning
+and storage backup/restore drills.
+[Local attachment testing instructions](../../../docs/attachment-storage.md#test-uploads-locally)
+
+[Next attachment implementation sequence](../../../docs/attachment-roadmap.md):
+version history, document review, then time-limited tenant upload requests.
+
 ### Installing `air` (hot reload)
 
 `air` isn't bundled with Go — install it once per machine:

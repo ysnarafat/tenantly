@@ -37,6 +37,9 @@
       </p>
     </div>
     <div class="header-actions">
+      <button mat-stroked-button type="button" (click)="openAttachments()">
+        <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.LABELS.TITLE' | translate }}
+      </button>
       <button mat-button (click)="editProperty()">
         <mat-icon>edit</mat-icon>
         {{ 'COMMON.BUTTONS.EDIT' | translate }}

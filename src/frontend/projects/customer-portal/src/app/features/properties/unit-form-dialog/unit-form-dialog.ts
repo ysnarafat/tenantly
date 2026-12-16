@@ -1,3 +1,4 @@
+import { AttachmentDialogComponent } from '../../../shared/components/document-attachments/attachment-dialog.component';
 import { Component, inject, OnInit } from '@angular/core';
 
 import {
@@ -8,7 +9,12 @@ import {
   AbstractControl,
   ValidationErrors,
 } from '@angular/forms';
-import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
+import {
+  MatDialog,
+  MatDialogRef,
+  MAT_DIALOG_DATA,
+  MatDialogModule,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -42,6 +48,16 @@ export interface UnitFormDialogData {
   styleUrls: ['./unit-form-dialog.scss'],
 })
 export class UnitFormDialogComponent implements OnInit {
+  private attachmentsDialog = inject(MatDialog);
+  openAttachments(): void {
+    if (this.data.unit)
+      this.attachmentsDialog.open(AttachmentDialogComponent, {
+        width: '760px',
+        maxWidth: '95vw',
+        data: { entityType: 'unit', entityId: this.data.unit.id },
+      });
+  }
+
   private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<UnitFormDialogComponent>);
   public data = inject<UnitFormDialogData>(MAT_DIALOG_DATA);

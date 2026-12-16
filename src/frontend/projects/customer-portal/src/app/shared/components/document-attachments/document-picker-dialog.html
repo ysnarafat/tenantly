@@ -1,0 +1,48 @@
+<h2 mat-dialog-title>{{ 'ATTACHMENTS.ACTIONS.ATTACH_EXISTING' | translate }}</h2>
+<mat-dialog-content>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'ATTACHMENTS.LABELS.SEARCH' | translate }}</mat-label>
+    <input
+      matInput
+      [(ngModel)]="search"
+      maxlength="200"
+      (keyup.enter)="find()"
+      [disabled]="linking"
+    />
+  </mat-form-field>
+  <button mat-button type="button" (click)="find()" [disabled]="linking || loading">
+    {{ 'ATTACHMENTS.ACTIONS.SEARCH' | translate }}
+  </button>
+  @if (loading || linking) { <mat-progress-bar mode="indeterminate" /> } @for (file of documents;
+  track file.id) {
+  <div class="attachment-item">
+    <p>{{ file.file_name }}</p>
+    <button
+      mat-button
+      type="button"
+      (click)="attach(file)"
+      [disabled]="attached(file) || linking || loading"
+    >
+      {{ (attached(file) ? 'ATTACHMENTS.STATUS.ATTACHED' : 'ATTACHMENTS.ACTIONS.ATTACH') | translate
+      }}
+    </button>
+  </div>
+  } @empty { @if (!loading) {
+  <p>{{ 'ATTACHMENTS.STATUS.EMPTY' | translate }}</p>
+  } }
+  <mat-paginator
+    [length]="total"
+    [pageSize]="10"
+    [pageIndex]="page"
+    [disabled]="linking || loading"
+    (page)="changePage($event)"
+  />
+  @if (failed) {
+  <p role="alert">{{ 'ATTACHMENTS.ERRORS.OPERATION' | translate }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end"
+  ><button mat-button type="button" mat-dialog-close>
+    {{ 'COMMON.BUTTONS.CLOSE' | translate }}
+  </button></mat-dialog-actions
+>

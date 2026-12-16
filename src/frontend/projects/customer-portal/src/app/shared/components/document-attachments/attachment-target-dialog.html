@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>
+  {{ (data.documentId ? 'ATTACHMENTS.ACTIONS.LINK_RECORD' : 'ATTACHMENTS.ACTIONS.UPLOAD') |
+  translate }}
+</h2>
+<mat-dialog-content>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'ATTACHMENTS.LABELS.RECORD_TYPE' | translate }}</mat-label>
+    <mat-select
+      [(ngModel)]="entityType"
+      (selectionChange)="loadTargets()"
+      [disabled]="linking || loading"
+    >
+      @for (kind of entityTypes; track kind) {
+      <mat-option [value]="kind">{{ ('ATTACHMENTS.ENTITIES.' + kind) | translate }}</mat-option> }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'ATTACHMENTS.LABELS.SEARCH_RECORDS' | translate }}</mat-label>
+    <input
+      matInput
+      [(ngModel)]="search"
+      maxlength="200"
+      (keyup.enter)="loadTargets()"
+      [disabled]="linking"
+    />
+  </mat-form-field>
+  <button mat-button type="button" (click)="loadTargets()" [disabled]="linking || loading">
+    {{ 'ATTACHMENTS.ACTIONS.SEARCH' | translate }}
+  </button>
+  @if (loading || linking) { <mat-progress-bar mode="indeterminate" /> }
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'ATTACHMENTS.LABELS.RECORD' | translate }}</mat-label>
+    <mat-select [(ngModel)]="entityId" [disabled]="loading || linking">
+      @for (target of targets; track target.id) {
+      <mat-option [value]="target.id">{{ target.label }}</mat-option> }
+    </mat-select>
+  </mat-form-field>
+  @if (entityId && !data.documentId) {
+  <app-document-attachments [entityType]="entityType" [entityId]="entityId" /> } @if (failed) {
+  <p role="alert">{{ 'ATTACHMENTS.ERRORS.OPERATION' | translate }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>
+    {{ 'COMMON.BUTTONS.CLOSE' | translate }}
+  </button>
+  @if (data.documentId) {
+  <button
+    mat-flat-button
+    type="button"
+    (click)="attach()"
+    [disabled]="!entityId || linking || loading"
+  >
+    {{ 'ATTACHMENTS.ACTIONS.ATTACH' | translate }}
+  </button>
+  }
+</mat-dialog-actions>

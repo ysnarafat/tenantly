@@ -9,6 +9,8 @@ import * as AuthActions from '../../store/auth/auth.actions';
 import { UserOrganization } from '../models/organization.model';
 import { authStorage } from '../../shared/utils/auth-storage.utils';
 
+export const AUTH_REFRESH_TIMEOUT_MS = 15000;
+
 export interface LoginRequest {
   username: string;
   password: string;

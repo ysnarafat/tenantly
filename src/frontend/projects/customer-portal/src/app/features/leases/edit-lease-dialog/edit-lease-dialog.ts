@@ -1,3 +1,4 @@
+import { DocumentAttachmentsComponent } from '../../../shared/components/document-attachments/document-attachments.component';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -44,6 +45,7 @@ function endDateAfterStartDate(group: AbstractControl): ValidationErrors | null 
   standalone: true,
   imports: [
     CommonModule,
+    DocumentAttachmentsComponent,
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,

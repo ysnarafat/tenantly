@@ -1,3 +1,4 @@
+import { AttachmentDialogComponent } from '../../../shared/components/document-attachments/attachment-dialog.component';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -52,6 +53,14 @@ import { notifySuccess, notifyError } from '../../../shared/utils/notify.utils';
   styleUrl: './property-detail.scss',
 })
 export class PropertyDetail implements OnInit {
+  openAttachments(): void {
+    this.dialog.open(AttachmentDialogComponent, {
+      width: '760px',
+      maxWidth: '95vw',
+      data: { entityType: 'property', entityId: this.propertyId() },
+    });
+  }
+
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private propertyService = inject(PropertyService);

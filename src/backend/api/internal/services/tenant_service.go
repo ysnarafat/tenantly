@@ -1,9 +1,11 @@
 package services
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"slices"
+	"time"
 
 	"github.com/ysnarafat/tenantly/internal/interfaces"
 	"github.com/ysnarafat/tenantly/internal/models"
@@ -286,6 +288,10 @@ func (s *TenantService) RevealNID(id, orgID, userID int) (string, error) {
 
 // UploadTenantAttachment uploads an attachment for a tenant
 func (s *TenantService) UploadTenantAttachment(tenantID int, fileName string, data []byte, userID, orgID int) (*models.Attachment, error) {
+	return s.UploadTenantAttachmentWithKey(context.Background(), tenantID, fileName, data, userID, orgID, "")
+}
+
+func (s *TenantService) UploadTenantAttachmentWithKey(ctx context.Context, tenantID int, fileName string, data []byte, userID, orgID int, requestKey string) (*models.Attachment, error) {
 	// Verify tenant exists and belongs to org
 	tenant, err := s.tenantRepo.GetByID(tenantID)
 	if err != nil {
@@ -312,18 +318,30 @@ func (s *TenantService) UploadTenantAttachment(tenantID int, fileName string, da
 		fileName = "attachment"
 	}
 
-	attachment, err := s.attachmentRepo.CreateTenantAttachment(tenantID, fileName, detectedType, len(data), data)
+	var attachment *models.Attachment
+	if shared, ok := s.attachmentRepo.(interfaces.AttachmentRequestUploaderInterface); ok {
+		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		defer cancel()
+		attachment, err = shared.UploadWithKey(ctx, "tenant", tenantID, fileName, data, userID, requestKey)
+	} else {
+		if requestKey != "" {
+			return nil, fmt.Errorf("upload identifiers are unsupported by this storage implementation")
+		}
+		attachment, err = s.attachmentRepo.CreateTenantAttachment(tenantID, fileName, detectedType, len(data), data)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("failed to store attachment: %w", err)
 	}
 
 	attachmentID := int(attachment.ID)
-	_ = s.auditService.LogUserAction(userID, "UPLOAD_TENANT_ATTACHMENT", "tenant_attachments", &attachmentID, nil, map[string]interface{}{
-		"tenant_id":    tenantID,
-		"file_name":    fileName,
-		"file_size":    len(data),
-		"content_type": detectedType,
-	})
+	if !attachment.Replayed {
+		_ = s.auditService.LogUserAction(userID, "UPLOAD_TENANT_ATTACHMENT", "tenant_attachments", &attachmentID, nil, map[string]interface{}{
+			"tenant_id":    tenantID,
+			"file_name":    fileName,
+			"file_size":    len(data),
+			"content_type": detectedType,
+		})
+	}
 
 	return attachment, nil
 }

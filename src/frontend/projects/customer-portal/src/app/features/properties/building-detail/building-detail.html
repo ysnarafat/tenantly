@@ -46,6 +46,9 @@
       <p class="building-meta">{{ building()!.building_code }} · {{ building()!.building_type }}</p>
     </div>
     <div class="header-actions">
+      <button mat-stroked-button type="button" (click)="openAttachments()">
+        <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.LABELS.TITLE' | translate }}
+      </button>
       <button mat-button (click)="editBuilding()">
         <mat-icon>edit</mat-icon>
         {{ 'COMMON.BUTTONS.EDIT' | translate }}
@@ -163,6 +166,9 @@
           {{ (unit.lease_active ? 'BUILDING_DETAIL.UNIT_STATUS.OCCUPIED' :
           'BUILDING_DETAIL.UNIT_STATUS.VACANT' ) | translate }}
         </span>
+        <button mat-button type="button" (click)="openUnitAttachments(unit, $event)">
+          <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.LABELS.TITLE' | translate }}
+        </button>
       </mat-card-content>
     </mat-card>
     }

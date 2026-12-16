@@ -1,3 +1,4 @@
+import { AttachmentDialogComponent } from '../../../shared/components/document-attachments/attachment-dialog.component';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -63,6 +64,14 @@ interface LeaseWithStatus extends LeaseWithDetails {
   styleUrl: './lease-list.component.scss',
 })
 export class LeaseListComponent implements OnInit {
+  openAttachments(id: number): void {
+    this.dialog.open(AttachmentDialogComponent, {
+      width: '760px',
+      maxWidth: '95vw',
+      data: { entityType: 'lease', entityId: id },
+    });
+  }
+
   readonly today = new Date();
 
   // State signals

@@ -159,6 +159,9 @@
               <mat-icon>more_vert</mat-icon>
             </button>
             <mat-menu #menu="matMenu" xPosition="before">
+              <button mat-menu-item (click)="openAttachments(lease.id)">
+                <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.LABELS.TITLE' | translate }}
+              </button>
               <button mat-menu-item (click)="toggleExpand(lease, $event)">
                 <mat-icon>info_outline</mat-icon>
                 <span>{{ 'COMMON.ACTIONS.VIEW_DETAILS' | translate }}</span>
@@ -378,6 +381,9 @@
       </div>
 
       <mat-menu #mobileMenu="matMenu" xPosition="before">
+        <button mat-menu-item (click)="openAttachments(lease.id)">
+          <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.LABELS.TITLE' | translate }}
+        </button>
         <button mat-menu-item (click)="viewLease(lease.id)">
           <mat-icon>visibility</mat-icon>
           <span>{{ 'COMMON.ACTIONS.VIEW_DETAILS' | translate }}</span>

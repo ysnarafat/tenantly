@@ -274,7 +274,7 @@ type PaymentTransactionAttachmentRepositoryInterface interface {
 }
 
 // AttachmentRepositoryInterface defines the interface for tenant and lease attachment repository operations
-// File bytes are stored in Postgres (bytea) rather than on local disk.
+// Implementations may coordinate metadata with private object storage.
 type AttachmentRepositoryInterface interface {
 	CreateTenantAttachment(tenantID int, fileName, contentType string, fileSize int, data []byte) (*models.Attachment, error)
 	CreateLeaseAttachment(leaseID int, fileName, contentType string, fileSize int, data []byte) (*models.Attachment, error)

@@ -1,239 +1,248 @@
-import { Component, OnInit, inject, Input } from '@angular/core';
-
-import { MatTableModule } from '@angular/material/table';
-import { MatSortModule } from '@angular/material/sort';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatInputModule } from '@angular/material/input';
+import { ChecklistRequirementsDialog } from '../../../shared/components/document-attachments/checklist-requirements-dialog';
+import { Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
-import { DataTable } from '../../../shared/components/data-table/data-table';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
+  AttachmentDocument,
+  AttachmentEntityType,
+  AttachmentLink,
   AttachmentService,
-  Attachment,
   AttachmentType,
 } from '../../../core/services/attachment.service';
-import { AuthService } from '../../../core/services/auth.service';
-import { safeErrorMessage } from '../../../shared/utils/error.utils';
-import { actWithUndo } from '../../../shared/utils/undo-toast.utils';
-import { notifyError } from '../../../shared/utils/notify.utils';
+import { PermissionService } from '../../../core/services/permission.service';
+import { AttachmentTargetDialog } from '../../../shared/components/document-attachments/attachment-target-dialog';
+import { DocumentDetailsDialog } from '../../../shared/components/document-attachments/document-details-dialog';
+import { AttachmentDialogComponent } from '../../../shared/components/document-attachments/attachment-dialog.component';
 
 @Component({
   selector: 'app-attachment-list',
   standalone: true,
   imports: [
-    MatTableModule,
-    MatSortModule,
-    MatButtonModule,
-    MatIconModule,
-    MatCardModule,
-    MatChipsModule,
-    MatMenuModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatInputModule,
+    DatePipe,
     FormsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatMenuModule,
+    MatPaginatorModule,
+    MatSelectModule,
+    MatTableModule,
+    MatProgressBarModule,
     TranslateModule,
-    DataTable,
   ],
   templateUrl: './attachment-list.html',
   styleUrls: ['./attachment-list.scss'],
 })
 export class AttachmentList implements OnInit {
-  @Input() entityType?: string; // 'lease', 'shop', 'tenant', 'payment', 'property'
+  private files = inject(AttachmentService);
+  private permissions = inject(PermissionService);
+  private dialog = inject(MatDialog);
+  private translate = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
+  @Input() entityType?: AttachmentEntityType;
   @Input() entityId?: number;
   @Input() showHeader = true;
-
-  private attachmentService = inject(AttachmentService);
-  private authService = inject(AuthService);
-  private snackBar = inject(MatSnackBar);
-
-  attachments: Attachment[] = [];
-  filteredAttachments: Attachment[] = [];
-  displayedColumns: string[] = [
-    'file_name',
-    'attachment_type',
-    'file_size',
-    'description',
-    'created_at',
-    'actions',
-  ];
+  readonly types = Object.values(AttachmentType);
+  readonly columns = ['file', 'category', 'records', 'uploaded', 'actions'];
+  documents: AttachmentDocument[] = [];
+  search = '';
+  selectedType: AttachmentType | '' = '';
+  page = 0;
+  pageSize = 20;
+  total = 0;
   loading = false;
-
-  // Filters
-  selectedType: AttachmentType | 'ALL' = 'ALL';
-  searchQuery = '';
-  attachmentTypes = Object.values(AttachmentType);
-
-  ngOnInit() {
-    this.loadAttachments();
-  }
-
-  loadAttachments() {
-    this.loading = true;
-
-    let observable;
-    if (this.entityType && this.entityId) {
-      observable = this.attachmentService.getAttachmentsByEntity(this.entityType, this.entityId);
-    } else {
-      observable = this.attachmentService.getAllAttachments();
-    }
-
-    observable.subscribe({
-      next: (attachments: Attachment[]) => {
-        this.attachments = attachments;
-        this.applyFilters();
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Error loading attachments:', safeErrorMessage(error));
-        notifyError(this.snackBar, 'Error loading attachments');
-        this.loading = false;
-      },
-    });
-  }
-
-  applyFilters() {
-    this.filteredAttachments = this.attachments.filter((attachment) => {
-      const matchesType =
-        this.selectedType === 'ALL' || attachment.attachment_type === this.selectedType;
-      const matchesSearch =
-        !this.searchQuery ||
-        attachment.file_name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-        attachment.description?.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-        attachment.tags?.toLowerCase().includes(this.searchQuery.toLowerCase());
-
-      return matchesType && matchesSearch;
-    });
-  }
-
-  onTypeFilterChange() {
-    this.applyFilters();
-  }
-
-  onSearchChange() {
-    this.applyFilters();
-  }
-
-  getTypeColor(type: AttachmentType): string {
-    switch (type) {
-      case AttachmentType.CONTRACT:
-        return 'primary';
-      case AttachmentType.RECEIPT:
-        return 'accent';
-      case AttachmentType.INVOICE:
-        return 'warn';
-      case AttachmentType.PHOTO:
-        return 'primary';
-      case AttachmentType.DOCUMENT:
-        return 'accent';
-      default:
-        return 'basic';
-    }
-  }
-
-  formatFileSize(bytes: number): string {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  }
-
-  formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('en-BD');
-  }
-
-  getFileIcon(contentType: string): string {
-    if (contentType.startsWith('image/')) return 'image';
-    if (contentType.includes('pdf')) return 'picture_as_pdf';
-    if (contentType.includes('word') || contentType.includes('document')) return 'description';
-    if (contentType.includes('excel') || contentType.includes('spreadsheet')) return 'table_chart';
-    return 'insert_drive_file';
-  }
-
-  canUpload(): boolean {
-    return this.authService.isAdmin() || this.authService.isPropertyManager();
-  }
-
-  canEdit(): boolean {
-    return this.authService.isAdmin() || this.authService.isPropertyManager();
-  }
-
-  canDelete(): boolean {
-    return this.authService.isAdmin();
-  }
-
-  uploadAttachment() {
-    // TODO: Implement upload attachment dialog
-    this.snackBar.open('Upload attachment functionality will be implemented', 'Close', {
-      duration: 3000,
-    });
-  }
-
-  downloadAttachment(attachment: Attachment) {
-    this.attachmentService.downloadAttachment(attachment.id).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = attachment.file_name;
-        link.click();
-        window.URL.revokeObjectURL(url);
-      },
-      error: (error) => {
-        console.error('Error downloading attachment:', safeErrorMessage(error));
-        notifyError(this.snackBar, 'Error downloading attachment');
-      },
-    });
-  }
-
-  viewAttachment(attachment: Attachment) {
-    if (attachment.content_type.startsWith('image/')) {
-      // TODO: Implement image viewer
-      this.snackBar.open('Image viewer will be implemented', 'Close', { duration: 3000 });
-    } else {
-      this.downloadAttachment(attachment);
-    }
-  }
-
-  editAttachment(attachment: Attachment): void {
-    // TODO: Implement edit attachment dialog
-    void attachment; // Suppress unused variable warning
-    this.snackBar.open('Edit attachment functionality will be implemented', 'Close', {
-      duration: 3000,
-    });
-  }
-
-  deleteAttachment(attachment: Attachment) {
-    const previousAttachments = this.attachments;
-    this.attachments = previousAttachments.filter((a) => a.id !== attachment.id);
-    this.applyFilters();
-
-    actWithUndo(
-      this.snackBar,
-      `"${attachment.file_name}" deleted`,
-      () => {
-        this.attachmentService.deleteAttachment(attachment.id).subscribe({
-          error: (error) => {
-            console.error('Error deleting attachment:', safeErrorMessage(error));
-            notifyError(this.snackBar, 'Error deleting attachment');
-            this.loadAttachments();
+  failed = false;
+  private urls: string[] = [];
+  private query?: Subscription;
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  selectedExpiry: '' | 'upcoming' | 'overdue' = '';
+  upcoming = 0;
+  overdue = 0;
+  loadAlerts(): void {
+    for (const expiry of ['upcoming', 'overdue'] as const) {
+      this.files
+        .listDocuments({ expiry, page_size: 1 })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (result) => {
+            this[expiry] = result.total;
+          },
+          error: () => {
+            this.failed = true;
           },
         });
-      },
-      {
-        onUndo: () => {
-          this.attachments = previousAttachments;
-          this.applyFilters();
-        },
-      }
+    }
+  }
+  filterExpiry(expiry: '' | 'upcoming' | 'overdue'): void {
+    this.selectedExpiry = expiry;
+    this.find();
+  }
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.urls.forEach((url) => URL.revokeObjectURL(url)));
+  }
+  ngOnInit(): void {
+    const expiry = this.route?.snapshot.queryParamMap.get('expiry');
+    if (expiry === 'upcoming' || expiry === 'overdue') this.selectedExpiry = expiry;
+    this.loadAlerts();
+    this.load();
+  }
+  get canConfigureChecklists(): boolean {
+    return (
+      this.permissions.isAdmin() || this.permissions.isOrgAdmin() || this.permissions.isSuperAdmin()
     );
+  }
+  configureChecklists(): void {
+    this.dialog.open(ChecklistRequirementsDialog, { width: '760px', maxWidth: '95vw' });
+  }
+  get canManage(): boolean {
+    return this.permissions.isAdmin() || this.permissions.isPropertyManager();
+  }
+  load(): void {
+    this.loading = true;
+    this.failed = false;
+    this.query?.unsubscribe();
+    this.query = this.files
+      .listDocuments({
+        expiry: this.selectedExpiry,
+        search: this.search,
+        type: this.selectedType,
+        entity_type: this.entityType,
+        entity_id: this.entityId,
+        page: this.page + 1,
+        page_size: this.pageSize,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.documents = result.attachments;
+          this.total = result.total;
+          this.loading = false;
+        },
+        error: () => {
+          this.failed = true;
+          this.loading = false;
+        },
+      });
+  }
+  find(): void {
+    this.page = 0;
+    this.load();
+  }
+  changePage(event: PageEvent): void {
+    this.page = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.load();
+  }
+  upload(): void {
+    this.dialog
+      .open(AttachmentTargetDialog, { width: '760px', maxWidth: '95vw', data: {} })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.load());
+  }
+  edit(file: AttachmentDocument): void {
+    this.dialog
+      .open(DocumentDetailsDialog, { width: '600px', maxWidth: '95vw', data: file })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((changed) => {
+        if (changed) {
+          this.load();
+          this.loadAlerts();
+        }
+      });
+  }
+  link(file: AttachmentDocument): void {
+    this.dialog
+      .open(AttachmentTargetDialog, {
+        width: '600px',
+        maxWidth: '95vw',
+        data: { documentId: file.id },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((changed) => {
+        if (changed) {
+          this.load();
+          this.loadAlerts();
+        }
+      });
+  }
+  viewRecord(link: AttachmentLink): void {
+    this.dialog
+      .open(AttachmentDialogComponent, {
+        width: '760px',
+        maxWidth: '95vw',
+        data: { entityType: link.entity_type, entityId: link.entity_id },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.load());
+  }
+  remove(file: AttachmentDocument): void {
+    if (
+      !window.confirm(
+        this.translate.instant('ATTACHMENTS.ACTIONS.CONFIRM_DELETE', { name: file.file_name })
+      )
+    )
+      return;
+    this.loading = true;
+    this.files
+      .deleteDocument(file.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.load();
+          this.loadAlerts();
+        },
+        error: () => {
+          this.loading = false;
+          this.failed = true;
+        },
+      });
+  }
+  download(file: AttachmentDocument, preview = false): void {
+    const tab = preview ? window.open('', '_blank') : null;
+    if (tab) tab.opener = null;
+    this.files
+      .downloadDocument(file.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(new Blob([blob], { type: file.content_type }));
+          this.urls.push(url);
+          if (preview) {
+            if (tab) tab.location.href = url;
+            else window.open(url, '_blank', 'noopener,noreferrer');
+          } else {
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = file.file_name;
+            anchor.click();
+          }
+        },
+        error: () => {
+          tab?.close();
+          this.failed = true;
+        },
+      });
   }
 }

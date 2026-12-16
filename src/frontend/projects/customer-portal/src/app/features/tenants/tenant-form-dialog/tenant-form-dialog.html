@@ -112,11 +112,8 @@
       <!-- Document Attachments -->
       <div class="full-width">
         <app-document-attachments
-          [attachments]="attachments"
-          [isUploading]="isUploading"
-          (uploadProgress)="handleUploadProgress($event)"
-          (fileSelected)="handleFileSelected($event)"
-          (filesDeleted)="handleFilesDeleted($event)"
+          entityType="tenant"
+          [entityId]="data.tenant?.id"
         ></app-document-attachments>
       </div>
     </div>

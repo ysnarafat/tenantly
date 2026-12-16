@@ -145,6 +145,8 @@
     }
   </form>
   }
+  <h3>{{ 'ATTACHMENTS.LABELS.TITLE' | translate }}</h3>
+  <app-document-attachments entityType="lease" [entityId]="lease.id" />
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">

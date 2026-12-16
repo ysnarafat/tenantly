@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"net/http"
@@ -11,6 +12,8 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/ysnarafat/tenantly/internal/config"
 	"github.com/ysnarafat/tenantly/internal/database"
+	"github.com/ysnarafat/tenantly/internal/filesafety"
+	"github.com/ysnarafat/tenantly/internal/filestorage"
 	"github.com/ysnarafat/tenantly/internal/handlers"
 	"github.com/ysnarafat/tenantly/internal/middleware"
 	"github.com/ysnarafat/tenantly/internal/repositories"
@@ -18,9 +21,10 @@ import (
 )
 
 type Server struct {
-	config *config.Config
-	db     *sqlx.DB
-	router *gin.Engine
+	config            *config.Config
+	db                *sqlx.DB
+	router            *gin.Engine
+	attachmentService *services.AttachmentService
 }
 
 func New(cfg *config.Config, db *sqlx.DB) *Server {
@@ -86,7 +90,6 @@ func (s *Server) setupRoutes() {
 	paymentRepo := repositories.NewPaymentRepository(s.db)
 	billingRunRepo := repositories.NewBillingRunRepository(s.db)
 	paymentTransactionRepo := repositories.NewPaymentTransactionRepository(s.db)
-	paymentTransactionAttachmentRepo := repositories.NewPaymentTransactionAttachmentRepository(s.db)
 	receiptAccessTokenRepo := repositories.NewReceiptAccessTokenRepository(s.db)
 	notificationRepo := repositories.NewNotificationRepository(s.db)
 	leaseRepo := repositories.NewLeaseRepository(s.db)
@@ -100,7 +103,17 @@ func (s *Server) setupRoutes() {
 	metadataValidator := services.NewBuildingMetadataValidator()
 
 	// Initialize services
-	attachmentRepo := repositories.NewAttachmentRepository(s.db)
+	storage, err := filestorage.Load(context.Background())
+	if err != nil {
+		panic(fmt.Sprintf("invalid attachment storage configuration: %v", err))
+	}
+	scanner, scanErr := filesafety.Load(s.config.Environment == "production")
+	if scanErr != nil {
+		panic(scanErr)
+	}
+	attachmentRepo := services.NewAttachmentService(repositories.NewSharedAttachmentRepository(s.db), storage, auditService).WithScanner(scanner)
+	s.attachmentService = attachmentRepo
+	paymentTransactionAttachmentRepo := services.NewPaymentAttachmentService(attachmentRepo)
 	invitationEmailSender := services.NewSMTPInvitationEmailSender(
 		s.config.EmailProvider.SMTPHost,
 		s.config.EmailProvider.SMTPPort,
@@ -126,10 +139,14 @@ func (s *Server) setupRoutes() {
 	propertyHandler := handlers.NewPropertyHandler(propertyService)
 	buildingHandler := handlers.NewBuildingHandler(buildingService)
 	unitHandler := handlers.NewUnitHandler(unitService)
-	tenantHandler := handlers.NewTenantHandler(tenantService)
+	tenantHandler := handlers.NewTenantHandler(tenantService, attachmentRepo)
 	mfaHandler := handlers.NewMFAHandler(mfaService)
-	leaseHandler := handlers.NewLeaseHandler(leaseService)
+	leaseHandler := handlers.NewLeaseHandler(leaseService, attachmentRepo)
 	paymentHandler := handlers.NewPaymentHandler(paymentService)
+	attachmentHandler := handlers.NewAttachmentHandler(attachmentRepo, paymentService)
+	checklistService := services.NewAttachmentChecklistService(repositories.NewAttachmentChecklistRepository(s.db), attachmentRepo, auditService)
+	checklistHandler := handlers.NewAttachmentChecklistHandler(checklistService)
+	attachmentMember := middleware.RequireActiveAttachmentMember(userRepo, organizationRepo, userOrgRoleRepo)
 	billingRunHandler := handlers.NewBillingRunHandler(billingRunService)
 	organizationHandler := handlers.NewOrganizationHandler(organizationService)
 	operationsHandler := handlers.NewOperationsHandler(operationsService)
@@ -249,9 +266,38 @@ func (s *Server) setupRoutes() {
 				support.POST("/cases/:case_id/messages", operationsHandler.CreateTenantSupportCaseMessage)
 			}
 
+			attachments := protected.Group("/attachments")
+			attachments.Use(middleware.RequireOrgContext(), attachmentMember)
+			attachments.GET("", middleware.RequireAnyRole(), attachmentHandler.Documents)
+			attachments.GET("/requirements", middleware.RequireAnyRole(), checklistHandler.Requirements)
+			attachments.POST("/requirements", middleware.RequireSuperAdminOrAdmin(), checklistHandler.Create)
+			attachments.PUT("/requirements/:requirementId", middleware.RequireSuperAdminOrAdmin(), checklistHandler.Update)
+			attachments.DELETE("/requirements/:requirementId", middleware.RequireSuperAdminOrAdmin(), checklistHandler.Delete)
+			attachments.GET("/checklists/:entityType/:entityId", middleware.RequireAnyRole(), checklistHandler.Checklist)
+			attachments.PUT("/checklists/:entityType/:entityId/:requirementId", middleware.RequireAdminOrPropertyManager(), checklistHandler.Assign)
+			attachments.DELETE("/checklists/:entityType/:entityId/:requirementId", middleware.RequireAdminOrPropertyManager(), checklistHandler.Assign)
+			attachments.GET("/targets", middleware.RequireAnyRole(), attachmentHandler.Targets)
+			attachments.GET("/:attachmentId", middleware.RequireAnyRole(), attachmentHandler.Document)
+			attachments.GET("/:attachmentId/download", middleware.RequireAnyRole(), attachmentHandler.DownloadDocument)
+			attachments.PUT("/:attachmentId", middleware.RequireAdminOrPropertyManager(), attachmentHandler.UpdateDocument)
+			attachments.DELETE("/:attachmentId", middleware.RequireAdminOrPropertyManager(), attachmentHandler.DeleteDocument)
+			attachments.POST("/:attachmentId/links", middleware.RequireAdminOrPropertyManager(), attachmentHandler.Link)
+
+			transactionFiles := protected.Group("/payment-transactions")
+			transactionFiles.Use(middleware.RequireOrgContext(), attachmentMember)
+			transactionFiles.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), attachmentHandler.Upload("payment_transaction", "id"))
+			transactionFiles.GET("/:id/attachments", middleware.RequireAnyRole(), attachmentHandler.List("payment_transaction", "id"))
+			transactionFiles.GET("/:id/attachments/:attachmentId", middleware.RequireAnyRole(), attachmentHandler.Download("payment_transaction", "id"))
+			transactionFiles.DELETE("/:id/attachments/:attachmentId", middleware.RequireAdminOrPropertyManager(), attachmentHandler.Remove("payment_transaction", "id"))
+
 			// Property management routes
 			properties := protected.Group("/properties")
 			properties.Use(middleware.RequireOrgContext())
+			properties.POST("/:id/attachments", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Upload("property", "id"))
+			properties.GET("/:id/attachments", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.List("property", "id"))
+			properties.GET("/:id/attachments/:attachmentId", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.Download("property", "id"))
+			properties.DELETE("/:id/attachments/:attachmentId", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Remove("property", "id"))
+
 			{
 				properties.GET("", middleware.RequireAnyRole(), propertyHandler.GetProperties)
 				properties.POST("", middleware.RequireAdminOrPropertyManager(), propertyHandler.CreateProperty)
@@ -272,6 +318,11 @@ func (s *Server) setupRoutes() {
 			// Building management routes
 			buildings := protected.Group("/buildings")
 			buildings.Use(middleware.RequireOrgContext())
+			buildings.POST("/:id/attachments", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Upload("building", "id"))
+			buildings.GET("/:id/attachments", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.List("building", "id"))
+			buildings.GET("/:id/attachments/:attachmentId", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.Download("building", "id"))
+			buildings.DELETE("/:id/attachments/:attachmentId", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Remove("building", "id"))
+
 			{
 				buildings.GET("", middleware.RequireAnyRole(), buildingHandler.GetBuildings)
 				buildings.POST("", middleware.RequireAdminOrPropertyManager(), buildingHandler.CreateBuilding)
@@ -293,6 +344,11 @@ func (s *Server) setupRoutes() {
 			// Unit management routes
 			units := protected.Group("/units")
 			units.Use(middleware.RequireOrgContext())
+			units.POST("/:id/attachments", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Upload("unit", "id"))
+			units.GET("/:id/attachments", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.List("unit", "id"))
+			units.GET("/:id/attachments/:attachmentId", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.Download("unit", "id"))
+			units.DELETE("/:id/attachments/:attachmentId", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Remove("unit", "id"))
+
 			{
 				units.POST("", middleware.RequireAdminOrPropertyManager(), unitHandler.CreateUnit)
 				units.GET("/:id", middleware.RequireAnyRole(), unitHandler.GetUnit)
@@ -325,10 +381,10 @@ func (s *Server) setupRoutes() {
 				tenants.DELETE("/:id", middleware.RequireAdmin(), tenantHandler.DeleteTenant)
 
 				// Tenant attachment endpoints — file uploads during check-in, etc.
-				tenants.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), tenantHandler.UploadTenantAttachment)
-				tenants.GET("/:id/attachments", middleware.RequireAnyRole(), tenantHandler.GetTenantAttachments)
-				tenants.GET("/:id/attachments/:attachmentId", middleware.RequireAnyRole(), tenantHandler.GetTenantAttachmentFile)
-				tenants.DELETE("/:id/attachments/:attachmentId", middleware.RequireAdminOrPropertyManager(), tenantHandler.DeleteTenantAttachment)
+				tenants.POST("/:id/attachments", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Upload("tenant", "id"))
+				tenants.GET("/:id/attachments", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.List("tenant", "id"))
+				tenants.GET("/:id/attachments/:attachmentId", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.Download("tenant", "id"))
+				tenants.DELETE("/:id/attachments/:attachmentId", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Remove("tenant", "id"))
 			}
 
 			leases := protected.Group("/leases")
@@ -340,10 +396,10 @@ func (s *Server) setupRoutes() {
 				leases.PUT("/:id", middleware.RequireAdminOrPropertyManager(), leaseHandler.UpdateLease)
 				leases.DELETE("/:id", middleware.RequireAdmin(), leaseHandler.DeleteLease)
 				leases.POST("/:id/terminate", middleware.RequireAdminOrPropertyManager(), leaseHandler.TerminateLease)
-				leases.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), leaseHandler.UploadLeaseAttachment)
-				leases.GET("/:id/attachments", middleware.RequireAnyRole(), leaseHandler.GetLeaseAttachments)
-				leases.GET("/:id/attachments/:attachmentId", middleware.RequireAnyRole(), leaseHandler.GetLeaseAttachmentFile)
-				leases.DELETE("/:id/attachments/:attachmentId", middleware.RequireAdminOrPropertyManager(), leaseHandler.DeleteLeaseAttachment)
+				leases.POST("/:id/attachments", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Upload("lease", "id"))
+				leases.GET("/:id/attachments", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.List("lease", "id"))
+				leases.GET("/:id/attachments/:attachmentId", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.Download("lease", "id"))
+				leases.DELETE("/:id/attachments/:attachmentId", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Remove("lease", "id"))
 				leases.POST("/:id/renew", middleware.RequireAdminOrPropertyManager(), leaseHandler.RenewLease)
 				leases.POST("/:id/charges", middleware.RequireAdminOrPropertyManager(), leaseHandler.AddLeaseCharge)
 				leases.PUT("/:id/charges/:chargeId", middleware.RequireAdminOrPropertyManager(), leaseHandler.UpdateLeaseCharge)
@@ -372,10 +428,10 @@ func (s *Server) setupRoutes() {
 				payments.POST("/:id/transactions", middleware.RequireAdminOrPropertyManager(), paymentHandler.RecordPaymentTransaction)
 				payments.GET("/:id/transactions", middleware.RequireAnyRole(), paymentHandler.GetPaymentTransactions)
 				payments.DELETE("/:id/transactions/:transactionId", middleware.RequireAdminOrPropertyManager(), paymentHandler.DeletePaymentTransaction)
-				payments.POST("/:id/transactions/:transactionId/attachments", middleware.RequireAdminOrPropertyManager(), paymentHandler.UploadPaymentTransactionAttachment)
-				payments.GET("/:id/transactions/:transactionId/attachments", middleware.RequireAnyRole(), paymentHandler.GetPaymentTransactionAttachments)
-				payments.GET("/:id/transactions/:transactionId/attachments/:attachmentId", middleware.RequireAnyRole(), paymentHandler.DownloadPaymentTransactionAttachment)
-				payments.DELETE("/:id/transactions/:transactionId/attachments/:attachmentId", middleware.RequireAdminOrPropertyManager(), paymentHandler.DeletePaymentTransactionAttachment)
+				payments.POST("/:id/transactions/:transactionId/attachments", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Upload("payment_transaction", "transactionId"))
+				payments.GET("/:id/transactions/:transactionId/attachments", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.List("payment_transaction", "transactionId"))
+				payments.GET("/:id/transactions/:transactionId/attachments/:attachmentId", attachmentMember, middleware.RequireAnyRole(), attachmentHandler.Download("payment_transaction", "transactionId"))
+				payments.DELETE("/:id/transactions/:transactionId/attachments/:attachmentId", attachmentMember, middleware.RequireAdminOrPropertyManager(), attachmentHandler.Remove("payment_transaction", "transactionId"))
 				payments.GET("/building/:building_id/report", middleware.RequireAnyRole(), paymentHandler.GetBuildingPaymentReport)
 				payments.GET("/property/:property_id/report", middleware.RequireAnyRole(), paymentHandler.GetPropertyPaymentReport)
 			}
@@ -450,6 +506,11 @@ func (s *Server) Start(addr string) error {
 
 	if (certFile == "") != (keyFile == "") {
 		return fmt.Errorf("TLS_CERT_FILE and TLS_KEY_FILE must both be set")
+	}
+	if s.attachmentService != nil {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		go s.attachmentService.RunCleanup(ctx)
 	}
 	if certFile == "" {
 		// No TLS - run plain HTTP

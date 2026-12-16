@@ -1,3 +1,5 @@
+import { TranslateModule } from '@ngx-translate/core';
+import { AttachmentDialogComponent } from '../../../shared/components/document-attachments/attachment-dialog.component';
 import {
   Component,
   OnInit,
@@ -59,6 +61,7 @@ export interface TenantRecord {
   standalone: true,
   imports: [
     CommonModule,
+    TranslateModule,
     FormsModule,
     MatTableModule,
     MatPaginatorModule,
@@ -81,6 +84,14 @@ export interface TenantRecord {
   styleUrls: ['./tenants-responsive.component.scss'],
 })
 export class TenantsComponent implements OnInit, AfterViewInit {
+  openAttachments(id: string | number): void {
+    this.dialog.open(AttachmentDialogComponent, {
+      width: '760px',
+      maxWidth: '95vw',
+      data: { entityType: 'tenant', entityId: Number(id) },
+    });
+  }
+
   private breakpointObserver = inject(BreakpointObserver);
   private tenantService = inject(TenantService);
   private router = inject(Router);

@@ -26,7 +26,7 @@ func TestCORSOnboardingPreflight(t *testing.T) {
 			req := httptest.NewRequest(http.MethodOptions, "/api/v1/ops/organizations/onboard", nil)
 			req.Header.Set("Origin", tc.origin)
 			req.Header.Set("Access-Control-Request-Method", "POST")
-			req.Header.Set("Access-Control-Request-Headers", "authorization,content-type")
+			req.Header.Set("Access-Control-Request-Headers", "authorization,content-type,idempotency-key")
 			result := httptest.NewRecorder()
 			router.ServeHTTP(result, req)
 			if result.Code != http.StatusNoContent {
@@ -35,7 +35,7 @@ func TestCORSOnboardingPreflight(t *testing.T) {
 			allowOrigin := result.Header().Get("Access-Control-Allow-Origin")
 			headers := strings.ToLower(result.Header().Get("Access-Control-Allow-Headers"))
 			if tc.allowed {
-				if allowOrigin != tc.origin || !strings.Contains(headers, "content-type") {
+				if allowOrigin != tc.origin || !strings.Contains(headers, "content-type") || !strings.Contains(headers, "idempotency-key") {
 					t.Errorf("allowed origin = %q, allowed headers = %q", allowOrigin, headers)
 				}
 			} else if allowOrigin != "" || headers != "" {

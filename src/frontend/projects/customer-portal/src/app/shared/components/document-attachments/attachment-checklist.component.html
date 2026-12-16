@@ -1,0 +1,61 @@
+<section class="paperwork-checklist" [attr.aria-label]="'CHECKLIST.LABELS.TITLE' | translate">
+  <h3>{{ 'CHECKLIST.LABELS.TITLE' | translate }}</h3>
+  @if (loading || saving) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (checklist; as state) {
+    @if (!state.configured) {
+      <p>{{ 'CHECKLIST.STATUS.NOT_CONFIGURED' | translate }}</p>
+    } @else {
+      <p role="status" aria-live="polite">
+        {{
+          'CHECKLIST.STATUS.COUNT'
+            | translate: { provided: state.provided, required: state.required }
+        }}
+        ·
+        {{
+          (state.complete ? 'CHECKLIST.STATUS.COMPLETE' : 'CHECKLIST.STATUS.INCOMPLETE') | translate
+        }}
+      </p>
+      <p>{{ 'CHECKLIST.LABELS.EXPLANATION' | translate }}</p>
+      @for (item of state.items; track item.id) {
+        <div class="checklist-item">
+          <div>
+            <strong>{{ item.name }}</strong>
+            <p>
+              {{ 'CHECKLIST.STATUS.' + item.status.toUpperCase() | translate }}
+              @if (item.expiry_date) {
+                · {{ item.expiry_date | date: 'mediumDate' }}
+              }
+            </p>
+          </div>
+          @if (canManage) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{
+                'CHECKLIST.LABELS.CHOOSE_FILE' | translate: { name: item.name }
+              }}</mat-label>
+              <mat-select
+                [value]="item.attachment_id ?? 0"
+                (selectionChange)="assign(item, $event.value)"
+                [disabled]="disabled || loading || saving || failed"
+              >
+                <mat-option [value]="0">{{ 'CHECKLIST.STATUS.MISSING' | translate }}</mat-option>
+                @for (file of attachments; track file.id) {
+                  <mat-option [value]="file.id">{{ file.file_name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          } @else if (item.file_name) {
+            <span>{{ item.file_name }}</span>
+          }
+        </div>
+      }
+    }
+  }
+  @if (failed) {
+    <p role="alert">{{ 'CHECKLIST.ERRORS.OPERATION' | translate }}</p>
+    <button mat-button type="button" (click)="load()" [disabled]="saving || loading">
+      {{ 'ATTACHMENTS.ACTIONS.RELOAD' | translate }}
+    </button>
+  }
+</section>

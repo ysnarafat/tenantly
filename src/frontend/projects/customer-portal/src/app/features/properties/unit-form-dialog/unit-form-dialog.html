@@ -80,6 +80,11 @@
       </mat-form-field>
     </div>
   </form>
+  @if (data.unit) {
+  <button mat-stroked-button type="button" (click)="openAttachments()">
+    <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.LABELS.TITLE' | translate }}
+  </button>
+  }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">

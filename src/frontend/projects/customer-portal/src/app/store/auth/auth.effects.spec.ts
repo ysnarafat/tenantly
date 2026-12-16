@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
-import { Observable, of } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
+import { AUTH_REFRESH_TIMEOUT_MS } from '../../core/services/auth.service';
 import { AuthEffects } from './auth.effects';
 import * as AuthActions from './auth.actions';
 import { environment } from '../../../environments/environment';
@@ -364,6 +365,23 @@ describe('AuthEffects', () => {
       req.flush({ error: 'Refresh token missing' }, { status: 401, statusText: 'Unauthorized' });
     });
   });
+
+  it('cancels a stalled refresh and processes a later refresh request', fakeAsync(() => {
+    const source = new Subject<Action>();
+    actions$ = source;
+    const results: Action[] = [];
+    const subscription = effects.refreshToken$.subscribe((action) => results.push(action));
+    source.next(AuthActions.refreshToken());
+    const stalled = httpMock.expectOne(`${environment.apiUrl}/auth/refresh`);
+    tick(AUTH_REFRESH_TIMEOUT_MS + 1);
+    expect(stalled.cancelled).toBeTrue();
+    expect(results[0].type).toBe(AuthActions.refreshTokenFailure.type);
+    source.next(AuthActions.refreshToken());
+    httpMock.expectOne(`${environment.apiUrl}/auth/refresh`).flush(mockLoginResponse);
+    expect(results[1].type).toBe(AuthActions.refreshTokenSuccess.type);
+    subscription.unsubscribe();
+    source.complete();
+  }));
 
   describe('refreshTokenSuccess$', () => {
     it('should update auth data in localStorage', (done) => {

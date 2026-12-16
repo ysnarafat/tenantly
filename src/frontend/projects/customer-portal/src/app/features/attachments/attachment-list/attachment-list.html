@@ -1,162 +1,168 @@
-<div class="attachment-list-container">
-  @if (showHeader) {
-  <div class="header">
-    <h1>{{ 'ATTACHMENT_LIST.PAGE_TITLE' | translate }}</h1>
+<div class="attachment-list">
+  <div class="page-header">
+    @if (showHeader) {
+    <h1>{{ 'NAV.ITEMS.DOCUMENTS' | translate }}</h1>
+    } @if (canManage) {
+    <button mat-flat-button type="button" (click)="upload()">
+      <mat-icon>attach_file</mat-icon>{{ 'ATTACHMENTS.ACTIONS.UPLOAD' | translate }}
+    </button>
+    }
   </div>
-  }
-
   <mat-card>
     <mat-card-content>
+      <div class="filters" aria-live="polite">
+        <button
+          mat-button
+          type="button"
+          (click)="filterExpiry('overdue')"
+          [attr.aria-pressed]="selectedExpiry === 'overdue'"
+        >
+          {{ 'ATTACHMENTS.STATUS.OVERDUE_COUNT' | translate: { count: overdue } }}
+        </button>
+        <button
+          mat-button
+          type="button"
+          (click)="filterExpiry('upcoming')"
+          [attr.aria-pressed]="selectedExpiry === 'upcoming'"
+        >
+          {{ 'ATTACHMENTS.STATUS.UPCOMING_COUNT' | translate: { count: upcoming } }}
+        </button>
+        @if (selectedExpiry) {
+        <button mat-button type="button" (click)="filterExpiry('')">
+          {{ 'ATTACHMENTS.ACTIONS.SHOW_ALL' | translate }}
+        </button>
+        }
+      </div>
       <div class="filters">
+        <mat-form-field appearance="outline"
+          ><mat-label>{{ 'ATTACHMENTS.LABELS.SEARCH' | translate }}</mat-label
+          ><input matInput [(ngModel)]="search" maxlength="200" (keyup.enter)="find()"
+        /></mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'ATTACHMENT_LIST.FILTERS.TYPE_LABEL' | translate }}</mat-label>
-          <mat-select [(value)]="selectedType" (selectionChange)="onTypeFilterChange()">
-            <mat-option value="ALL"
-              >{{ 'ATTACHMENT_LIST.FILTERS.ALL_TYPES' | translate }}</mat-option
-            >
-            @for (type of attachmentTypes; track type) {
-            <mat-option [value]="type"> {{ type }} </mat-option>
+          <mat-label>{{ 'ATTACHMENTS.LABELS.CATEGORY' | translate }}</mat-label>
+          <mat-select [(ngModel)]="selectedType" (selectionChange)="find()">
+            <mat-option value="">{{ 'ATTACHMENTS.LABELS.ALL_CATEGORIES' | translate }}</mat-option>
+            @for (type of types; track type) {
+            <mat-option [value]="type">{{ ('ATTACHMENTS.TYPES.' + type) | translate }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'ATTACHMENT_LIST.FILTERS.SEARCH_LABEL' | translate }}</mat-label>
-          <mat-icon matPrefix>search</mat-icon>
-          <input
-            matInput
-            [(ngModel)]="searchQuery"
-            (input)="onSearchChange()"
-            [placeholder]="'ATTACHMENT_LIST.FILTERS.SEARCH_PLACEHOLDER' | translate"
-          />
-        </mat-form-field>
+        <button mat-button type="button" (click)="find()" [disabled]="loading">
+          {{ 'ATTACHMENTS.ACTIONS.SEARCH' | translate }}
+        </button>
       </div>
-
-      <app-data-table
-        matSort
-        [dataSource]="filteredAttachments"
-        [displayedColumns]="displayedColumns"
-        [loading]="loading"
-        [loadingMessage]="'ATTACHMENT_LIST.LOADING' | translate"
-        [showPaginator]="false"
-        emptyIcon="attach_file"
-        [emptyMessage]="'ATTACHMENT_LIST.EMPTY.TITLE' | translate"
-      >
-        <ng-container matColumnDef="file_name">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
-            {{ 'ATTACHMENT_LIST.TABLE.FILE' | translate }}
-          </th>
-          <td
-            mat-cell
-            *matCellDef="let attachment"
-            [attr.data-label]="'ATTACHMENT_LIST.TABLE.FILE' | translate"
-          >
-            <div class="file-info">
-              <mat-icon class="file-icon">{{ getFileIcon(attachment.content_type) }}</mat-icon>
-              <div class="file-details">
-                <div class="file-name">{{ attachment.file_name }}</div>
-                <div class="content-type">{{ attachment.content_type }}</div>
-              </div>
-            </div>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="attachment_type">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
-            {{ 'ATTACHMENT_LIST.TABLE.TYPE' | translate }}
-          </th>
-          <td
-            mat-cell
-            *matCellDef="let attachment"
-            [attr.data-label]="'ATTACHMENT_LIST.TABLE.TYPE' | translate"
-          >
-            <mat-chip [color]="getTypeColor(attachment.attachment_type)" selected>
-              {{ attachment.attachment_type }}
-            </mat-chip>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="file_size">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
-            {{ 'ATTACHMENT_LIST.TABLE.SIZE' | translate }}
-          </th>
-          <td
-            mat-cell
-            *matCellDef="let attachment"
-            [attr.data-label]="'ATTACHMENT_LIST.TABLE.SIZE' | translate"
-          >
-            {{ formatFileSize(attachment.file_size) }}
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="description">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'ATTACHMENT_LIST.TABLE.DESCRIPTION' | translate }}
-          </th>
-          <td
-            mat-cell
-            *matCellDef="let attachment"
-            [attr.data-label]="'ATTACHMENT_LIST.TABLE.DESCRIPTION' | translate"
-          >
-            <div class="description">
-              {{ attachment.description || ('ATTACHMENT_LIST.NO_DESCRIPTION' | translate) }}
-            </div>
-            @if (attachment.tags) {
-            <div class="tags">
-              <mat-chip-listbox>
-                @for (tag of attachment.tags.split(','); track tag) {
-                <mat-chip [removable]="false"> {{ tag.trim() }} </mat-chip>
+      @if (loading) { <mat-progress-bar mode="indeterminate" /> } @if (failed) {
+      <p role="alert">{{ 'ATTACHMENTS.ERRORS.OPERATION' | translate }}</p>
+      <button mat-button type="button" (click)="load()">
+        {{ 'ATTACHMENTS.ACTIONS.RELOAD' | translate }}
+      </button>
+      }
+      <div class="document-table">
+        <table mat-table [dataSource]="documents">
+          <ng-container matColumnDef="file">
+            <th mat-header-cell *matHeaderCellDef>{{ 'ATTACHMENTS.LABELS.FILE' | translate }}</th>
+            <td mat-cell *matCellDef="let file">
+              <button mat-button type="button" (click)="download(file, true)">
+                {{ file.file_name }}
+              </button>
+              <p>{{ file.description }}</p>
+              @if (file.expiry_date) {
+              <p>
+                {{ 'ATTACHMENTS.LABELS.EXPIRY_DATE' | translate }}: {{ file.expiry_date | date:
+                'mediumDate' }} @if (file.expiry_status === 'overdue' || file.expiry_status ===
+                'upcoming') {
+                <strong
+                  >{{ ('ATTACHMENTS.STATUS.' + file.expiry_status.toUpperCase()) | translate
+                  }}</strong
+                >
                 }
-              </mat-chip-listbox>
-            </div>
-            }
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="created_at">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
-            {{ 'ATTACHMENT_LIST.TABLE.UPLOADED' | translate }}
-          </th>
-          <td
-            mat-cell
-            *matCellDef="let attachment"
-            [attr.data-label]="'ATTACHMENT_LIST.TABLE.UPLOADED' | translate"
-          >
-            {{ formatDate(attachment.created_at) }}
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'ATTACHMENT_LIST.TABLE.ACTIONS' | translate }}
-          </th>
-          <td
-            mat-cell
-            *matCellDef="let attachment"
-            [attr.data-label]="'ATTACHMENT_LIST.TABLE.ACTIONS' | translate"
-          >
-            <button mat-icon-button [matMenuTriggerFor]="menu">
-              <mat-icon>more_vert</mat-icon>
-            </button>
-            <mat-menu #menu="matMenu">
-              <button mat-menu-item (click)="viewAttachment(attachment)">
-                <mat-icon>visibility</mat-icon>
-                <span>{{ 'ATTACHMENT_LIST.MENU.VIEW' | translate }}</span>
-              </button>
-              <button mat-menu-item (click)="downloadAttachment(attachment)">
-                <mat-icon>download</mat-icon>
-                <span>{{ 'ATTACHMENT_LIST.MENU.DOWNLOAD' | translate }}</span>
-              </button>
-              @if (canDelete()) {
-              <button mat-menu-item (click)="deleteAttachment(attachment)" class="delete-action">
-                <mat-icon>delete</mat-icon>
-                <span>{{ 'ATTACHMENT_LIST.MENU.DELETE' | translate }}</span>
+              </p>
+              }
+              <small
+                >{{ (file.file_size / 1024).toFixed(1) }} KB @if (file.tags) { · {{ file.tags }}
+                }</small
+              >
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'ATTACHMENTS.LABELS.CATEGORY' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let file">
+              {{ ('ATTACHMENTS.TYPES.' + file.attachment_type) | translate }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="records">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'ATTACHMENTS.LABELS.RECORDS' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let file">
+              @for (link of file.links; track link.id) {
+              <button mat-button type="button" (click)="viewRecord(link)">
+                {{ ('ATTACHMENTS.ENTITIES.' + link.entity_type) | translate }} · {{ link.label }}
               </button>
               }
-            </mat-menu>
-          </td>
-        </ng-container>
-      </app-data-table>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="uploaded">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'ATTACHMENTS.LABELS.UPLOADED' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let file">{{ file.uploaded_at | date: 'mediumDate' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'ATTACHMENTS.LABELS.ACTIONS' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let file">
+              <button
+                mat-icon-button
+                type="button"
+                [matMenuTriggerFor]="actions"
+                [attr.aria-label]="'ATTACHMENTS.LABELS.ACTIONS' | translate"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actions="matMenu">
+                <button mat-menu-item (click)="download(file, true)">
+                  {{ 'ATTACHMENTS.ACTIONS.PREVIEW' | translate }}
+                </button>
+                <button mat-menu-item (click)="download(file)">
+                  {{ 'ATTACHMENTS.ACTIONS.DOWNLOAD' | translate }}
+                </button>
+                @if (canConfigureChecklists) {
+                <button mat-stroked-button type="button" (click)="configureChecklists()">
+                  {{ 'CHECKLIST.ACTIONS.CONFIGURE' | translate }}
+                </button>
+                } @if (canManage) {
+                <button mat-menu-item (click)="edit(file)">
+                  {{ 'ATTACHMENTS.ACTIONS.EDIT' | translate }}
+                </button>
+                <button mat-menu-item (click)="link(file)">
+                  {{ 'ATTACHMENTS.ACTIONS.LINK_RECORD' | translate }}
+                </button>
+                <button mat-menu-item (click)="remove(file)" [disabled]="loading">
+                  {{ 'ATTACHMENTS.ACTIONS.DELETE_FILE' | translate }}
+                </button>
+                }
+              </mat-menu>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+          <tr *matNoDataRow>
+            <td [attr.colspan]="columns.length">{{ 'ATTACHMENTS.STATUS.EMPTY' | translate }}</td>
+          </tr>
+        </table>
+      </div>
+      <mat-paginator
+        [length]="total"
+        [pageIndex]="page"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[10,20,50]"
+        [disabled]="loading"
+        (page)="changePage($event)"
+      />
     </mat-card-content>
   </mat-card>
 </div>
