@@ -70,7 +70,7 @@ func (h *ReportHandler) GetFinancialLedger(c *gin.Context) {
 		}
 	}
 
-	report, err := h.reportService.FinancialLedgerReport(orgID, filters, pageSize, offset)
+	report, err := h.requestService(c).FinancialLedgerReport(orgID, filters, pageSize, offset)
 	if err != nil {
 		log.Printf("ERROR GetFinancialLedger org=%d: %v", orgID, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate ledger report"})
@@ -94,7 +94,7 @@ func (h *ReportHandler) GetCollectionSummary(c *gin.Context) {
 		return
 	}
 
-	report, err := h.reportService.CollectionSummaryReport(orgID, startDate, endDate)
+	report, err := h.requestService(c).CollectionSummaryReport(orgID, startDate, endDate)
 	if err != nil {
 		log.Printf("ERROR GetCollectionSummary org=%d: %v", orgID, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate collection summary"})
@@ -118,7 +118,7 @@ func (h *ReportHandler) GetPaymentAnalysis(c *gin.Context) {
 		return
 	}
 
-	report, err := h.reportService.PaymentAnalysisReport(orgID, startDate, endDate)
+	report, err := h.requestService(c).PaymentAnalysisReport(orgID, startDate, endDate)
 	if err != nil {
 		log.Printf("ERROR GetPaymentAnalysis org=%d: %v", orgID, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate payment analysis"})
@@ -136,7 +136,7 @@ func (h *ReportHandler) GetTenantSummary(c *gin.Context) {
 		return
 	}
 
-	report, err := h.reportService.TenantSummaryReport(orgID)
+	report, err := h.requestService(c).TenantSummaryReport(orgID)
 	if err != nil {
 		log.Printf("ERROR GetTenantSummary org=%d: %v", orgID, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate tenant summary"})
@@ -160,7 +160,7 @@ func (h *ReportHandler) GetPropertyAnalytics(c *gin.Context) {
 		return
 	}
 
-	report, err := h.reportService.PropertyAnalyticsReport(orgID, startDate, endDate)
+	report, err := h.requestService(c).PropertyAnalyticsReport(orgID, startDate, endDate)
 	if err != nil {
 		log.Printf("ERROR GetPropertyAnalytics org=%d: %v", orgID, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate property analytics"})
@@ -178,26 +178,29 @@ func (h *ReportHandler) GetDashboardMetrics(c *gin.Context) {
 		return
 	}
 
-	h.cacheMu.Lock()
-	if entry, ok := h.dashboardCache[orgID]; ok && time.Now().Before(entry.expiresAt) {
+	if c.GetString("role") != "PropertyManager" {
+		h.cacheMu.Lock()
+		if entry, ok := h.dashboardCache[orgID]; ok && time.Now().Before(entry.expiresAt) {
+			h.cacheMu.Unlock()
+			c.JSON(http.StatusOK, entry.payload)
+			return
+		}
 		h.cacheMu.Unlock()
-		c.JSON(http.StatusOK, entry.payload)
-		return
+
 	}
-	h.cacheMu.Unlock()
 
 	now := time.Now()
 	startDate := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 	endDate := now
 
-	collectionReport, err := h.reportService.CollectionSummaryReport(orgID, startDate, endDate)
+	collectionReport, err := h.requestService(c).CollectionSummaryReport(orgID, startDate, endDate)
 	if err != nil {
 		log.Printf("ERROR GetDashboardMetrics collection org=%d: %v", orgID, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load dashboard metrics"})
 		return
 	}
 
-	paymentReport, err := h.reportService.PaymentAnalysisReport(orgID, startDate, endDate)
+	paymentReport, err := h.requestService(c).PaymentAnalysisReport(orgID, startDate, endDate)
 	if err != nil {
 		log.Printf("ERROR GetDashboardMetrics payment org=%d: %v", orgID, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load dashboard metrics"})
@@ -210,9 +213,19 @@ func (h *ReportHandler) GetDashboardMetrics(c *gin.Context) {
 		"generated_at":       now,
 	}
 
-	h.cacheMu.Lock()
-	h.dashboardCache[orgID] = &dashboardCacheEntry{payload: payload, expiresAt: now.Add(dashboardCacheTTL)}
-	h.cacheMu.Unlock()
+	if c.GetString("role") != "PropertyManager" {
+		h.cacheMu.Lock()
+		h.dashboardCache[orgID] = &dashboardCacheEntry{payload: payload, expiresAt: now.Add(dashboardCacheTTL)}
+		h.cacheMu.Unlock()
+
+	}
 
 	c.JSON(http.StatusOK, payload)
+}
+
+func (h *ReportHandler) requestService(c *gin.Context) interfaces.ReportServiceInterface {
+	if scoped, ok := c.Get("reportService"); ok {
+		return scoped.(interfaces.ReportServiceInterface)
+	}
+	return h.reportService
 }

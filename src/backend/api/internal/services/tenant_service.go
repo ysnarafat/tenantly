@@ -122,15 +122,10 @@ func (s *TenantService) GetTenantByID(id int, orgID int) (*models.TenantWithLeas
 		return nil, fmt.Errorf("tenant not found")
 	}
 
-	// Get active lease count
-	hasActiveLease, err := s.leaseRepo.HasActiveLeaseForTenant(id)
+	// Count only leases visible in this request's property scope.
+	activeLeases, err := s.leaseRepo.CountActiveLeasesForTenant(id, orgID)
 	if err != nil {
-		return nil, fmt.Errorf("failed to check active leases: %w", err)
-	}
-
-	activeLeases := 0
-	if hasActiveLease {
-		activeLeases = 1
+		return nil, fmt.Errorf("failed to count active leases: %w", err)
 	}
 
 	return &models.TenantWithLeases{

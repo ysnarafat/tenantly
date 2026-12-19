@@ -34,7 +34,7 @@ export class BuildingService {
 
   getBuildingsByProperty(
     propertyId: number,
-    pagination?: { page?: number; page_size?: number }
+    pagination?: { page?: number; page_size?: number; include_stats?: boolean }
   ): Observable<BuildingListResponse> {
     let params = new HttpParams();
     if (pagination?.page !== undefined) {
@@ -42,6 +42,9 @@ export class BuildingService {
     }
     if (pagination?.page_size !== undefined) {
       params = params.set('page_size', pagination.page_size.toString());
+    }
+    if (pagination?.include_stats) {
+      params = params.set('include_stats', true);
     }
     return this.http.get<BuildingListResponse>(
       `${environment.apiUrl}/properties/${propertyId}/buildings`,
@@ -61,11 +64,15 @@ export class BuildingService {
   }
 
   createBuilding(building: CreateBuildingRequest): Observable<Building> {
-    return this.http.post<Building>(this.apiUrl, building);
+    return this.http
+      .post<{ building: Building }>(this.apiUrl, building)
+      .pipe(map((res) => res.building));
   }
 
   updateBuilding(id: number, building: UpdateBuildingRequest): Observable<Building> {
-    return this.http.put<Building>(`${this.apiUrl}/${id}`, building);
+    return this.http
+      .put<{ building: Building }>(`${this.apiUrl}/${id}`, building)
+      .pipe(map((res) => res.building));
   }
 
   deleteBuilding(id: number): Observable<void> {

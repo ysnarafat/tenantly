@@ -14,8 +14,9 @@ import (
 
 // TenantRepository implements the TenantRepositoryInterface
 type TenantRepository struct {
-	db  *sqlx.DB
-	nid *appcrypto.NIDProtector
+	scope *PropertyScope
+	db    *sqlx.DB
+	nid   *appcrypto.NIDProtector
 }
 
 // NewTenantRepository creates a new TenantRepository. The NID protector encrypts
@@ -59,6 +60,12 @@ func (r *TenantRepository) Create(req *models.CreateTenantRequest) (*models.Tena
 	).Scan(&tenantID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create tenant: %w", err)
+	}
+
+	if r.scope != nil {
+		if _, err := tx.Exec("UPDATE tenants SET created_by = $1 WHERE id = $2", r.scope.UserID, tenantID); err != nil {
+			return nil, err
+		}
 	}
 
 	keyVersion := r.nid.CurrentVersion()
@@ -253,7 +260,7 @@ func (r *TenantRepository) GetAll(page, pageSize, orgID int) ([]*models.Tenant, 
 
 	var totalCount int
 	err := r.db.QueryRow(
-		fmt.Sprintf("SELECT COUNT(*) FROM %s t WHERE t.active = true AND t.organization_id = $1",
+		fmt.Sprintf("SELECT COUNT(*) FROM %s t WHERE t.active = true AND t.organization_id = $1"+r.scope.andTenants("t.id"),
 			columns.TenantTable),
 		orgID,
 	).Scan(&totalCount)
@@ -267,7 +274,7 @@ func (r *TenantRepository) GetAll(page, pageSize, orgID int) ([]*models.Tenant, 
 		       p.nid_number, p.nid_encrypted, p.nid_last_four, p.nid_hash
 		FROM %s t
 		LEFT JOIN %s p ON p.tenant_id = t.id
-		WHERE t.active = true AND t.organization_id = $1
+		WHERE t.active = true AND t.organization_id = $1`+r.scope.andTenants("t.id")+`
 		ORDER BY t.created_at DESC
 		LIMIT $2 OFFSET $3`,
 		columns.TenantTable, columns.TenantPiiTable)
@@ -390,4 +397,11 @@ func (r *TenantRepository) Update(id int, updates map[string]interface{}) error 
 	}
 
 	return tx.Commit()
+}
+
+// WithPropertyScope returns a request-local repository; shared repositories remain unchanged.
+func (r *TenantRepository) WithPropertyScope(scope *PropertyScope) *TenantRepository {
+	clone := *r
+	clone.scope = scope
+	return &clone
 }

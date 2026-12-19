@@ -1,0 +1,44 @@
+section {
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid var(--border-color, #cbd1db);
+  border-radius: 16px;
+  background: var(--bg-surface, #fff);
+  color: var(--text-primary, #222);
+}
+.manager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-color, #cbd1db);
+}
+small {
+  display: block;
+  color: var(--text-secondary, #626b78);
+  overflow-wrap: anywhere;
+}
+button {
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--color-primary, #3568d4);
+  color: var(--on-primary, #fff);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

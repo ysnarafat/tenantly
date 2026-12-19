@@ -27,7 +27,8 @@ func isUniqueViolation(err error) bool {
 
 // LeaseRepository handles lease data operations
 type LeaseRepository struct {
-	db *sqlx.DB
+	scope *PropertyScope
+	db    *sqlx.DB
 }
 
 // NewLeaseRepository creates a new lease repository
@@ -223,7 +224,7 @@ func (r *LeaseRepository) GetAll(page, pageSize, orgID int) ([]*models.LeaseWith
 	countQuery := `
 		SELECT COUNT(*)
 		FROM leases l
-		WHERE l.organization_id = $1
+		WHERE l.organization_id = $1` + r.scope.andUnits("l.unit_id") + `
 	`
 	err := r.db.QueryRow(countQuery, orgID).Scan(&total)
 	if err != nil {
@@ -245,7 +246,7 @@ func (r *LeaseRepository) GetAll(page, pageSize, orgID int) ([]*models.LeaseWith
 		JOIN properties p ON b.property_id = p.id
 		JOIN tenants t ON l.tenant_id = t.id
 		LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
-		WHERE l.organization_id = $1
+		WHERE l.organization_id = $1` + r.scope.andUnits("l.unit_id") + `
 		ORDER BY l.created_at DESC
 		LIMIT $2 OFFSET $3
 	`
@@ -304,7 +305,7 @@ func (r *LeaseRepository) GetByUnitID(unitID int, page, pageSize, orgID int) ([]
 	countQuery := `
 		SELECT COUNT(*)
 		FROM leases l
-		WHERE l.unit_id = $1 AND l.organization_id = $2
+		WHERE l.unit_id = $1 AND l.organization_id = $2` + r.scope.andUnits("l.unit_id") + `
 	`
 	err := r.db.QueryRow(countQuery, unitID, orgID).Scan(&total)
 	if err != nil {
@@ -326,7 +327,7 @@ func (r *LeaseRepository) GetByUnitID(unitID int, page, pageSize, orgID int) ([]
 		JOIN properties p ON b.property_id = p.id
 		JOIN tenants t ON l.tenant_id = t.id
 		LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
-		WHERE l.unit_id = $1 AND l.organization_id = $2
+		WHERE l.unit_id = $1 AND l.organization_id = $2` + r.scope.andUnits("l.unit_id") + `
 		ORDER BY l.start_date DESC
 		LIMIT $3 OFFSET $4
 	`
@@ -385,7 +386,7 @@ func (r *LeaseRepository) GetByTenantID(tenantID int, page, pageSize, orgID int)
 	countQuery := `
 		SELECT COUNT(*)
 		FROM leases l
-		WHERE l.tenant_id = $1 AND l.organization_id = $2
+		WHERE l.tenant_id = $1 AND l.organization_id = $2` + r.scope.andUnits("l.unit_id") + `
 	`
 	err := r.db.QueryRow(countQuery, tenantID, orgID).Scan(&total)
 	if err != nil {
@@ -407,7 +408,7 @@ func (r *LeaseRepository) GetByTenantID(tenantID int, page, pageSize, orgID int)
 		JOIN properties p ON b.property_id = p.id
 		JOIN tenants t ON l.tenant_id = t.id
 		LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
-		WHERE l.tenant_id = $1 AND l.organization_id = $2
+		WHERE l.tenant_id = $1 AND l.organization_id = $2` + r.scope.andUnits("l.unit_id") + `
 		ORDER BY l.start_date DESC
 		LIMIT $3 OFFSET $4
 	`
@@ -818,7 +819,7 @@ func (r *LeaseRepository) GetLeasesDueForMonth(orgID int) ([]models.LeaseDue, er
 		INNER JOIN properties p ON b.property_id = p.id
 		INNER JOIN tenants t ON l.tenant_id = t.id
 		LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
-		WHERE l.active = true
+		WHERE l.active = true` + r.scope.andUnits("l.unit_id") + `
 			AND l.organization_id = $2
 			AND l.start_date <= CURRENT_DATE
 			AND l.end_date >= $1
@@ -937,7 +938,7 @@ func scanLeaseWithDetails(row interface {
 func (r *LeaseRepository) GetActiveLeases(orgID int) ([]*models.LeaseWithDetails, error) {
 	query := `SELECT ` + leaseWithDetailsCols + `
 		FROM leases l` + leaseDetailJoins + `
-		WHERE l.active = true AND l.organization_id = $1
+		WHERE l.active = true` + r.scope.andUnits("l.unit_id") + ` AND l.organization_id = $1
 		ORDER BY t.name, u.unit_number`
 
 	rows, err := r.db.Query(query, orgID)
@@ -955,4 +956,21 @@ func (r *LeaseRepository) GetActiveLeases(orgID int) ([]*models.LeaseWithDetails
 		leases = append(leases, l)
 	}
 	return leases, rows.Err()
+}
+
+// WithPropertyScope returns a request-local repository; shared repositories remain unchanged.
+func (r *LeaseRepository) WithPropertyScope(scope *PropertyScope) *LeaseRepository {
+	clone := *r
+	clone.scope = scope
+	return &clone
+}
+
+// CountActiveLeasesForTenant is a scoped read summary. The separate validation
+// helper remains unscoped so assignments cannot bypass lease uniqueness checks.
+func (r *LeaseRepository) CountActiveLeasesForTenant(tenantID, orgID int) (int, error) {
+	var count int
+	query := `SELECT COUNT(*) FROM leases l WHERE l.tenant_id=$1 AND l.organization_id=$2 AND l.active=true
+  AND (l.end_date IS NULL OR l.end_date >= CURRENT_DATE)` + r.scope.andUnits("l.unit_id")
+	err := r.db.Get(&count, query, tenantID, orgID)
+	return count, err
 }

@@ -81,7 +81,7 @@ func (h *BillingRunHandler) UpdateElectricity(c *gin.Context) {
 		respondError(c, http.StatusBadRequest, "BILLING_ITEM_INVALID_BODY", "Invalid electricity amount", err)
 		return
 	}
-	run, err := h.service.UpdateElectricity(runID, itemID, c.GetInt("org_id"), c.GetInt("user_id"), req.MeterNumber, req.ElectricityAmount)
+	run, err := h.service.UpdateElectricity(runID, itemID, c.GetInt("org_id"), c.GetInt("user_id"), req.MeterNumber, *req.ElectricityAmount)
 	if err != nil {
 		respondError(c, http.StatusConflict, "BILLING_ITEM_UPDATE_FAILED", "Could not update electricity amount", err)
 		return

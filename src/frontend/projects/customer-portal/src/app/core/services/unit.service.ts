@@ -48,13 +48,16 @@ export class UnitService {
   // lease_active, property/building names) — a distinct return type from
   // getUnits()'s plain Unit[], which is why this doesn't share UnitListResponse.
   getUnitsByBuilding(
-    buildingId: number
+    buildingId: number,
+    page?: number
   ): Observable<{ units: UnitWithDetails[]; pagination: Pagination }> {
     return this.http
       .get<{
         data: UnitWithDetails[];
         meta: { total: number; page: number; page_size: number };
-      }>(`${environment.apiUrl}/buildings/${buildingId}/units/list`)
+      }>(`${environment.apiUrl}/buildings/${buildingId}/units/list`, {
+        params: page === undefined ? undefined : new HttpParams().set('page', page),
+      })
       .pipe(
         map((response) => ({
           units: response.data,

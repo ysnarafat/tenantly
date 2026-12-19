@@ -31,7 +31,7 @@ func (h *BuildingHandler) CreateBuilding(c *gin.Context) {
 
 	req.OrganizationID = c.GetInt("org_id")
 
-	building, err := h.buildingService.CreateBuilding(&req)
+	building, err := h.requestService(c).CreateBuilding(&req)
 	if err != nil {
 		// Handle specific error types
 		switch {
@@ -119,7 +119,7 @@ func (h *BuildingHandler) GetBuildings(c *gin.Context) {
 		}
 	}
 
-	buildings, err := h.buildingService.SearchBuildings(filters)
+	buildings, err := h.requestService(c).SearchBuildings(filters)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve buildings"})
 		return
@@ -154,7 +154,7 @@ func (h *BuildingHandler) GetBuilding(c *gin.Context) {
 	orgID := c.GetInt("org_id")
 
 	if includeStats {
-		building, err := h.buildingService.GetBuildingWithStats(id, orgID)
+		building, err := h.requestService(c).GetBuildingWithStats(id, orgID)
 		if err != nil {
 			if err.Error() == "failed to get building with stats: building not found" {
 				c.JSON(http.StatusNotFound, gin.H{"error": "Building not found"})
@@ -166,7 +166,7 @@ func (h *BuildingHandler) GetBuilding(c *gin.Context) {
 
 		c.JSON(http.StatusOK, gin.H{"building": building})
 	} else {
-		building, err := h.buildingService.GetBuilding(id, orgID)
+		building, err := h.requestService(c).GetBuilding(id, orgID)
 		if err != nil {
 			if err.Error() == "failed to get building: building not found" {
 				c.JSON(http.StatusNotFound, gin.H{"error": "Building not found"})
@@ -196,7 +196,7 @@ func (h *BuildingHandler) UpdateBuilding(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	building, err := h.buildingService.UpdateBuilding(id, &req, orgID)
+	building, err := h.requestService(c).UpdateBuilding(id, &req, orgID)
 	if err != nil {
 		// Handle specific error types
 		switch {
@@ -230,7 +230,7 @@ func (h *BuildingHandler) DeleteBuilding(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	err = h.buildingService.DeleteBuilding(id, orgID)
+	err = h.requestService(c).DeleteBuilding(id, orgID)
 	if err != nil {
 		// Handle specific error types
 		switch {
@@ -298,7 +298,7 @@ func (h *BuildingHandler) GetPropertyBuildings(c *gin.Context) {
 	}
 
 	// Get buildings with enhanced service method
-	response, err := h.buildingService.GetPropertyBuildingsWithPagination(propertyObj.ID, filters, req.SortBy, req.SortOrder, req.IncludeStats)
+	response, err := h.requestService(c).GetPropertyBuildingsWithPagination(propertyObj.ID, filters, req.SortBy, req.SortOrder, req.IncludeStats)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve property buildings"})
 		return
@@ -342,7 +342,7 @@ func (h *BuildingHandler) BulkCreateBuildings(c *gin.Context) {
 	req.PropertyID = propertyObj.ID
 	req.OrganizationID = c.GetInt("org_id")
 
-	buildings, err := h.buildingService.BulkCreateBuildings(&req)
+	buildings, err := h.requestService(c).BulkCreateBuildings(&req)
 	if err != nil {
 		// Handle specific error types. Matched by substring because the service
 		// interpolates the offending code into the message ("duplicate building
@@ -359,7 +359,7 @@ func (h *BuildingHandler) BulkCreateBuildings(c *gin.Context) {
 	}
 
 	// Get updated property statistics after bulk creation
-	propertyStats, err := h.buildingService.GetPropertyStatistics(propertyObj.ID)
+	propertyStats, err := h.requestService(c).GetPropertyStatistics(propertyObj.ID)
 	if err != nil {
 		// Log error but don't fail the response
 		propertyStats = nil
@@ -443,7 +443,7 @@ func (h *BuildingHandler) SearchBuildings(c *gin.Context) {
 		}
 	}
 
-	buildings, err := h.buildingService.SearchBuildings(filters)
+	buildings, err := h.requestService(c).SearchBuildings(filters)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to search buildings"})
 		return
@@ -475,7 +475,7 @@ func (h *BuildingHandler) GetBuildingAnalytics(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	analytics, err := h.buildingService.GetBuildingAnalytics(id, orgID)
+	analytics, err := h.requestService(c).GetBuildingAnalytics(id, orgID)
 	if err != nil {
 		if err.Error() == "building validation failed: building not found" {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Building not found"})
@@ -507,7 +507,7 @@ func (h *BuildingHandler) AdvancedSearchBuildings(c *gin.Context) {
 	orgID := c.GetInt("org_id")
 	req.OrganizationID = &orgID
 
-	response, err := h.buildingService.AdvancedSearchBuildings(&req)
+	response, err := h.requestService(c).AdvancedSearchBuildings(&req)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to search buildings"})
 		return
@@ -534,7 +534,7 @@ func (h *BuildingHandler) GetBuildingUnits(c *gin.Context) {
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "20"))
 
 	orgID := c.GetInt("org_id")
-	response, err := h.buildingService.GetBuildingUnits(id, orgID, page, pageSize)
+	response, err := h.requestService(c).GetBuildingUnits(id, orgID, page, pageSize)
 	if err != nil {
 		if strings.Contains(err.Error(), "building validation failed") {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Building not found"})
@@ -552,7 +552,7 @@ func (h *BuildingHandler) GetBuildingMetadataSchema(c *gin.Context) {
 	buildingTypeStr := c.Param("type")
 	buildingType := models.BuildingType(buildingTypeStr)
 
-	response, err := h.buildingService.GetBuildingMetadataSchema(buildingType)
+	response, err := h.requestService(c).GetBuildingMetadataSchema(buildingType)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "INVALID_BUILDING_TYPE", "Invalid building type", err)
 		return
@@ -569,7 +569,7 @@ func (h *BuildingHandler) ExportBuildingData(c *gin.Context) {
 		return
 	}
 
-	data, contentType, err := h.buildingService.ExportBuildingData(&req)
+	data, contentType, err := h.requestService(c).ExportBuildingData(&req)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to export building data"})
 		return
@@ -609,7 +609,7 @@ func (h *BuildingHandler) UpdateBuildingStatus(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	building, err := h.buildingService.UpdateBuildingStatus(id, orgID, &req)
+	building, err := h.requestService(c).UpdateBuildingStatus(id, orgID, &req)
 	if err != nil {
 		if strings.Contains(err.Error(), "building not found") {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Building not found"})
@@ -632,4 +632,11 @@ func (h *BuildingHandler) UpdateBuildingStatus(c *gin.Context) {
 		"message":  fmt.Sprintf("Building %s successfully", action),
 		"building": building,
 	})
+}
+
+func (h *BuildingHandler) requestService(c *gin.Context) interfaces.BuildingServiceInterface {
+	if scoped, ok := c.Get("buildingService"); ok {
+		return scoped.(interfaces.BuildingServiceInterface)
+	}
+	return h.buildingService
 }

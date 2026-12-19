@@ -41,12 +41,16 @@
         <mat-icon>edit</mat-icon>
         {{ 'COMMON.BUTTONS.EDIT' | translate }}
       </button>
-      <button mat-button color="warn" (click)="deleteProperty()">
+      @if (canDelete) {<button mat-button color="warn" (click)="deleteProperty()">
         <mat-icon>delete</mat-icon>
-        {{ 'COMMON.BUTTONS.DELETE' | translate }}
-      </button>
+        {{ 'COMMON.BUTTONS.DELETE' | translate }}</button
+      >}
     </div>
   </div>
+
+  <app-property-managers [propertyId]="propertyId()" />
+
+  <app-attachment-list entityType="property" [entityId]="propertyId()" [showHeader]="false" />
 
   <div class="stats-grid">
     <mat-card class="stat-card">

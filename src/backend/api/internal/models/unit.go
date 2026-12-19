@@ -102,11 +102,13 @@ type UpdateUnitRequest struct {
 // UnitWithDetails includes unit with property and building information
 type UnitWithDetails struct {
 	Unit
-	PropertyName string `json:"property_name"`
-	BuildingName string `json:"building_name"`
-	BuildingCode string `json:"building_code"`
-	TenantName   string `json:"tenant_name,omitempty"`
-	LeaseActive  bool   `json:"lease_active"`
+	PropertyName string   `json:"property_name"`
+	BuildingName string   `json:"building_name"`
+	BuildingCode string   `json:"building_code"`
+	TenantName   string   `json:"tenant_name,omitempty"`
+	LeaseActive  bool     `json:"lease_active"`
+	MonthlyRent  *float64 `json:"monthly_rent,omitempty"`
+	TenantPhone  string   `json:"tenant_phone,omitempty"`
 }
 
 // ShopMetadata represents shop-specific attributes

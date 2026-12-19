@@ -13,6 +13,7 @@ import { Property, PropertyType } from '../../../core/models';
 export interface PropertyFormDialogData {
   property?: Property;
   mode: 'create' | 'edit';
+  onDelete?: () => void;
 }
 
 @Component({
@@ -29,7 +30,7 @@ export interface PropertyFormDialogData {
     TranslateModule,
   ],
   templateUrl: './property-form-dialog.html',
-  styleUrls: ['./property-form-dialog.scss'],
+  styleUrl: '../property-dialog.scss',
 })
 export class PropertyFormDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -61,6 +62,8 @@ export class PropertyFormDialogComponent implements OnInit {
       ],
       city: [property?.city || '', [Validators.maxLength(50)]],
       postal_code: [property?.postal_code || '', [Validators.pattern(/^\d{4}$/)]],
+      active: [property?.active ?? true],
+      notes: [property?.metadata?.['notes'] ?? '', Validators.maxLength(500)],
       property_type: [property?.property_type || 'Residential', [Validators.required]],
     });
 
@@ -77,22 +80,27 @@ export class PropertyFormDialogComponent implements OnInit {
 
   onSubmit() {
     if (this.propertyForm.valid) {
-      const formValue = this.propertyForm.getRawValue();
-
-      // Remove property_code from updates (it's immutable)
-      if (this.data.mode === 'edit') {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { property_code, ...updateData } = formValue;
-        this.dialogRef.close(updateData);
-      } else {
-        this.dialogRef.close(formValue);
-      }
+      const { property_code, active, notes, ...fields } = this.propertyForm.getRawValue();
+      const metadata = {
+        ...this.data.property?.metadata,
+        notes: typeof notes === 'string' ? notes.trim() : '',
+      };
+      this.dialogRef.close(
+        this.isEditMode ? { ...fields, active, metadata } : { ...fields, property_code, metadata }
+      );
     } else {
       // Mark all fields as touched to show validation errors
       Object.keys(this.propertyForm.controls).forEach((key) => {
         this.propertyForm.get(key)?.markAsTouched();
       });
     }
+  }
+
+  requestDelete() {
+    const onDelete = this.data.onDelete;
+    if (!this.isEditMode || !onDelete) return;
+    this.dialogRef.afterClosed().subscribe(() => onDelete());
+    this.dialogRef.close();
   }
 
   onCancel() {

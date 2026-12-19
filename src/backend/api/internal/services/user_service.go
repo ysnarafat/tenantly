@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"log"
 	"regexp"
 	"strings"
 	"time"
@@ -22,6 +23,7 @@ type UserService struct {
 	auditService        interfaces.AuditServiceInterface
 	organizationService *OrganizationService
 	userOrgRoleRepo     interfaces.UserOrganizationRoleRepositoryInterface
+	passwordResetSender PasswordResetEmailSender
 	jwtSecret           string
 	jwtExpiration       time.Duration
 }
@@ -44,6 +46,11 @@ func NewUserServiceWithOrganization(userRepo interfaces.UserRepositoryInterface,
 		jwtSecret:           jwtSecret,
 		jwtExpiration:       jwtExpiration,
 	}
+}
+
+// SetPasswordResetSender configures account recovery delivery at startup.
+func (s *UserService) SetPasswordResetSender(sender PasswordResetEmailSender) {
+	s.passwordResetSender = sender
 }
 
 // Password validation constants
@@ -305,9 +312,28 @@ func (s *UserService) login(req *models.LoginRequest, clientIP, userAgent, audie
 	var userOrgs []models.UserOrganizationRole
 	defaultOrgID := 0
 	if audience == "customer" && s.userOrgRoleRepo != nil {
-		userOrgs, _ = s.userOrgRoleRepo.GetByUserID(user.ID)
-		if len(userOrgs) > 0 {
-			defaultOrgID = userOrgs[0].OrganizationID
+		userOrgs, err = s.userOrgRoleRepo.GetByUserID(user.ID)
+		if err != nil {
+			return nil, fmt.Errorf("failed to load organization memberships")
+		}
+		if len(userOrgs) == 0 {
+			return nil, fmt.Errorf("no active organization membership")
+		}
+		selected := userOrgs[0]
+		for _, membership := range userOrgs {
+			if user.OrganizationID != nil && membership.OrganizationID == *user.OrganizationID {
+				selected = membership
+				break
+			}
+		}
+		defaultOrgID = selected.OrganizationID
+		scopedUser := *user
+		scopedUser.OrganizationID = &defaultOrgID
+		scopedUser.Role = selected.Role
+		user = &scopedUser
+		token, refreshToken, err = s.generateTokensForOrg(user, defaultOrgID, selected.Role)
+		if err != nil {
+			return nil, err
 		}
 	}
 	// Fallback: use the user's organization_id field if no junction entries
@@ -337,8 +363,8 @@ func (s *UserService) SetOrganization(userID int, req *models.SetOrganizationReq
 	}
 
 	user, err := s.userRepo.GetByID(userID)
-	if err != nil {
-		return nil, fmt.Errorf("user not found: %w", err)
+	if err != nil || user == nil || !user.Active {
+		return nil, fmt.Errorf("user account is unavailable")
 	}
 
 	token, refreshToken, err := s.generateTokensForOrg(user, orgRole.OrganizationID, orgRole.Role)
@@ -636,6 +662,9 @@ func (s *UserService) generateTokensForAudience(user *models.User, audience stri
 		"exp":      time.Now().Add(7 * 24 * time.Hour).Unix(), // 7 days
 	}
 
+	if user.OrganizationID != nil {
+		refreshClaims["organization_id"] = *user.OrganizationID
+	}
 	refreshToken := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims)
 	refreshTokenString, err := refreshToken.SignedString([]byte(s.jwtSecret))
 	if err != nil {
@@ -665,12 +694,13 @@ func (s *UserService) generateTokensForOrg(user *models.User, orgID int, role st
 	}
 
 	refreshClaims := jwt.MapClaims{
-		"user_id":  user.ID,
-		"username": user.Username,
-		"aud":      "customer",
-		"type":     "refresh",
-		"iat":      time.Now().Unix(),
-		"exp":      time.Now().Add(7 * 24 * time.Hour).Unix(),
+		"organization_id": orgID,
+		"user_id":         user.ID,
+		"username":        user.Username,
+		"aud":             "customer",
+		"type":            "refresh",
+		"iat":             time.Now().Unix(),
+		"exp":             time.Now().Add(7 * 24 * time.Hour).Unix(),
 	}
 
 	refreshToken := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims)
@@ -726,7 +756,28 @@ func (s *UserService) RefreshToken(refreshTokenString string) (*models.LoginResp
 		return nil, fmt.Errorf("invalid refresh token audience")
 	}
 
-	// Generate new tokens
+	// Preserve the selected organization and re-read its current role. A
+	// refresh must never silently switch organizations or resurrect a removed role.
+	if s.userOrgRoleRepo != nil {
+		orgID := 0
+		if selected, ok := claims["organization_id"].(float64); ok {
+			orgID = int(selected)
+		} else if user.OrganizationID != nil {
+			orgID = *user.OrganizationID
+		}
+		if orgID < 1 {
+			return nil, fmt.Errorf("organization selection required")
+		}
+		membership, err := s.userOrgRoleRepo.GetByUserAndOrg(user.ID, orgID)
+		if err != nil || membership == nil {
+			return nil, fmt.Errorf("organization membership is unavailable")
+		}
+		scopedUser := *user
+		scopedUser.OrganizationID = &orgID
+		scopedUser.Role = membership.Role
+		user = &scopedUser
+	}
+	// Generate new tokens using the revalidated organization context.
 	accessToken, newRefreshToken, err := s.generateTokensForAudience(user, "customer")
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate new tokens: %w", err)
@@ -828,6 +879,7 @@ func (s *UserService) ChangePassword(userID int, currentPassword, newPassword st
 
 // ResetPassword generates a secure password reset token
 func (s *UserService) ResetPassword(email string) error {
+	email = strings.ToLower(strings.TrimSpace(email))
 	user, err := s.userRepo.GetByEmail(email)
 	if err != nil {
 		// Don't reveal if email exists or not for security
@@ -848,7 +900,7 @@ func (s *UserService) ResetPassword(email string) error {
 		return nil
 	}
 
-	if !user.Active {
+	if user == nil || !user.Active {
 		// Don't reveal if user is inactive
 		return nil
 	}
@@ -887,9 +939,12 @@ func (s *UserService) ResetPassword(email string) error {
 		)
 	}
 
-	// In a production system, you would send an email here
-	// For now, we'll just log that the token was generated
-	// TODO: Integrate with email service to send reset link
+	// Preserve the neutral response even when delivery fails. Never log the token or recipient.
+	if s.passwordResetSender == nil {
+		log.Print("password reset email delivery is not configured")
+	} else if err := s.passwordResetSender.SendPasswordReset(user.Email, resetToken); err != nil {
+		log.Print("password reset email delivery failed; check SMTP configuration and availability")
+	}
 
 	return nil
 }
@@ -923,31 +978,10 @@ func (s *UserService) ConfirmPasswordReset(token, newPassword string) error {
 		return fmt.Errorf("failed to hash password: %w", err)
 	}
 
-	// Update password
-	updates := map[string]interface{}{
-		"password_hash": string(hashedPassword),
-		"updated_at":    time.Now(),
-	}
-
-	if err := s.userRepo.Update(user.ID, updates); err != nil {
-		return fmt.Errorf("failed to update password: %w", err)
-	}
-
-	// Mark token as used
-	if err := s.userRepo.MarkResetTokenUsed(resetToken.ID); err != nil {
-		// Log error but don't fail the operation
-		if s.auditService != nil {
-			_ = s.auditService.LogSystemAction(
-				"PASSWORD_RESET_TOKEN_CLEANUP_FAILED",
-				models.TableUsers,
-				&user.ID,
-				nil,
-				map[string]interface{}{
-					"token_id": resetToken.ID,
-					"error":    err.Error(),
-				},
-			)
-		}
+	// Consume the token and update the password in one transaction. Concurrent
+	// submissions, expired tokens and token reuse must never change the password.
+	if err := s.userRepo.CompletePasswordReset(token, string(hashedPassword)); err != nil {
+		return fmt.Errorf("invalid or expired reset token")
 	}
 
 	// Log successful password reset
@@ -977,7 +1011,7 @@ func (s *UserService) generateSecureToken() (string, error) {
 	}
 
 	// Encode as base64 URL-safe string
-	return base64.URLEncoding.EncodeToString(bytes), nil
+	return base64.RawURLEncoding.EncodeToString(bytes), nil
 }
 
 // RegisterWithInvitation registers a new user using an invitation token

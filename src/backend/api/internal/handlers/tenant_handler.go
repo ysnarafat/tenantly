@@ -33,7 +33,7 @@ func (h *TenantHandler) CreateTenant(c *gin.Context) {
 	orgID := c.GetInt("org_id")
 	req.OrganizationID = orgID
 
-	tenant, err := h.tenantService.CreateTenant(&req, userID)
+	tenant, err := h.requestService(c).CreateTenant(&req, userID)
 	if err != nil {
 		// Check for uniqueness errors
 		if err.Error() == "email already exists" || err.Error() == "NID number already exists" {
@@ -53,7 +53,7 @@ func (h *TenantHandler) GetAllTenants(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))
 
-	response, err := h.tenantService.GetAllTenants(page, pageSize, orgID)
+	response, err := h.requestService(c).GetAllTenants(page, pageSize, orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_ALL_TENANTS_FAILED", "Failed to retrieve tenants", err)
 		return
@@ -71,7 +71,7 @@ func (h *TenantHandler) GetTenantByID(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	tenant, err := h.tenantService.GetTenantByID(id, orgID)
+	tenant, err := h.requestService(c).GetTenantByID(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Tenant not found"})
 		return
@@ -92,7 +92,7 @@ func (h *TenantHandler) RevealNID(c *gin.Context) {
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
 
-	nid, err := h.tenantService.RevealNID(id, orgID, userID)
+	nid, err := h.requestService(c).RevealNID(id, orgID, userID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Tenant not found"})
 		return
@@ -118,7 +118,7 @@ func (h *TenantHandler) UpdateTenant(c *gin.Context) {
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
 
-	tenant, err := h.tenantService.UpdateTenant(id, &req, userID, orgID)
+	tenant, err := h.requestService(c).UpdateTenant(id, &req, userID, orgID)
 	if err != nil {
 		if err.Error() == "email already exists" || err.Error() == "NID number already exists" {
 			respondError(c, http.StatusConflict, "UPDATE_TENANT_CONFLICT", err.Error(), err)
@@ -142,7 +142,7 @@ func (h *TenantHandler) DeleteTenant(c *gin.Context) {
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
 
-	if err := h.tenantService.DeleteTenant(id, userID, orgID); err != nil {
+	if err := h.requestService(c).DeleteTenant(id, userID, orgID); err != nil {
 		if err.Error() == "cannot delete tenant with active leases" {
 			respondError(c, http.StatusConflict, "DELETE_TENANT_CONFLICT", err.Error(), err)
 			return
@@ -166,7 +166,7 @@ func (h *TenantHandler) UploadTenantAttachment(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	existingTenant, err := h.tenantService.GetTenantByID(id, orgID)
+	existingTenant, err := h.requestService(c).GetTenantByID(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Tenant not found"})
 		return
@@ -202,7 +202,7 @@ func (h *TenantHandler) UploadTenantAttachment(c *gin.Context) {
 	}
 
 	// Handle attachment upload
-	attachment, err := h.tenantService.UploadTenantAttachment(id, file.Filename, dataBytes, userID, orgID)
+	attachment, err := h.requestService(c).UploadTenantAttachment(id, file.Filename, dataBytes, userID, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "UPLOAD_ATTACHMENT_FAILED", "Failed to upload attachment", err)
 		return
@@ -221,7 +221,7 @@ func (h *TenantHandler) GetTenantAttachments(c *gin.Context) {
 
 	orgID := c.GetInt("org_id")
 
-	attachments, err := h.tenantService.GetTenantAttachments(id, orgID)
+	attachments, err := h.requestService(c).GetTenantAttachments(id, orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_TENANT_ATTACHMENTS_FAILED", "Failed to get tenant attachments", err)
 		return
@@ -246,7 +246,7 @@ func (h *TenantHandler) GetTenantAttachmentFile(c *gin.Context) {
 
 	orgID := c.GetInt("org_id")
 
-	data, fileName, contentType, err := h.tenantService.GetTenantAttachmentFile(id, attachmentID, orgID)
+	data, fileName, contentType, err := h.requestService(c).GetTenantAttachmentFile(id, attachmentID, orgID)
 	if err != nil {
 		respondError(c, http.StatusNotFound, "GET_TENANT_ATTACHMENT_FAILED", "Attachment not found", err)
 		return
@@ -276,7 +276,7 @@ func (h *TenantHandler) DeleteTenantAttachment(c *gin.Context) {
 	userRole := c.GetString("role")
 
 	// Verify tenant exists and belongs to org
-	tenant, err := h.tenantService.GetTenantByID(id, orgID)
+	tenant, err := h.requestService(c).GetTenantByID(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Tenant not found"})
 		return
@@ -291,10 +291,17 @@ func (h *TenantHandler) DeleteTenantAttachment(c *gin.Context) {
 		return
 	}
 
-	if err := h.tenantService.DeleteTenantAttachment(id, attachmentID, userID, orgID); err != nil {
+	if err := h.requestService(c).DeleteTenantAttachment(id, attachmentID, userID, orgID); err != nil {
 		respondError(c, http.StatusBadRequest, "DELETE_TENANT_ATTACHMENT_FAILED", "Failed to delete attachment", err)
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Attachment deleted successfully"})
+}
+
+func (h *TenantHandler) requestService(c *gin.Context) interfaces.TenantServiceInterface {
+	if scoped, ok := c.Get("tenantService"); ok {
+		return scoped.(interfaces.TenantServiceInterface)
+	}
+	return h.tenantService
 }

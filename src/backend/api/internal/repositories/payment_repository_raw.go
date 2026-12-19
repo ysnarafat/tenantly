@@ -142,7 +142,7 @@ func (r *PaymentRepository) Update(id int, req *models.UpdatePaymentRequest) (*m
 // GetWithDetailsAndFilters returns a paginated, filtered list of payments with related details
 // This is kept as raw SQL because it supports 6 optional dynamic filters
 func (r *PaymentRepository) GetWithDetailsAndFilters(filters map[string]interface{}, limit, offset int) ([]*models.PaymentWithDetails, int, error) {
-	conditions := []string{}
+	conditions := []string{r.scope.properties("p.property_id")}
 	args := []interface{}{}
 	idx := 1
 
@@ -215,7 +215,7 @@ func (r *PaymentRepository) GetActiveLeasesForPeriod(orgID, month, year int, bui
 	lastDay := firstDay.AddDate(0, 1, -1)
 
 	args := []interface{}{orgID, firstDay, lastDay}
-	where := `l.organization_id = $1
+	where := `l.organization_id = $1` + r.scope.andUnits("l.unit_id") + `
 		AND l.active = true
 		AND l.start_date <= $3
 		AND (l.end_date IS NULL OR l.end_date >= $2)`
@@ -306,12 +306,12 @@ func (r *PaymentRepository) GetTenantPaymentSummary(orgID int) ([]*models.Tenant
 			COALESCE(SUM(p.amount_paid), 0)  AS total_paid
 		FROM tenants t
 		LEFT JOIN tenant_pii pii ON pii.tenant_id = t.id
-		LEFT JOIN leases l  ON l.tenant_id = t.id AND l.active = true
+		LEFT JOIN leases l  ON l.tenant_id = t.id AND l.active = true` + r.scope.andUnits("l.unit_id") + `
 		LEFT JOIN units u   ON l.unit_id = u.id
 		LEFT JOIN buildings b  ON u.building_id = b.id
 		LEFT JOIN properties pr ON u.property_id = pr.id
-		LEFT JOIN payments p ON p.tenant_id = t.id AND p.organization_id = $1
-		WHERE t.organization_id = $1
+		LEFT JOIN payments p ON p.tenant_id = t.id AND p.organization_id = $1` + r.scope.andProperties("p.property_id") + `
+		WHERE t.organization_id = $1` + r.scope.andTenants("t.id") + `
 		GROUP BY t.id, t.name, pii.phone_number, pii.email
 		ORDER BY t.name`
 
@@ -364,7 +364,7 @@ func (r *PaymentRepository) GetPaymentAnalyticsByPeriod(orgID int, startDate, en
 	methodRows, err := r.db.Query(`
 		SELECT COALESCE(NULLIF(payment_method, ''), 'cash') AS method, COUNT(*) AS cnt
 		FROM payments
-		WHERE organization_id = $1
+		WHERE organization_id = $1`+r.scope.andProperties("payments.property_id")+`
 		  AND created_at >= $2 AND created_at <= $3
 		GROUP BY method`,
 		orgID, startDate, endDate)
@@ -389,7 +389,7 @@ func (r *PaymentRepository) GetPaymentAnalyticsByPeriod(orgID int, startDate, en
 	statusRows, err := r.db.Query(`
 		SELECT status, COUNT(*) AS cnt
 		FROM payments
-		WHERE organization_id = $1
+		WHERE organization_id = $1`+r.scope.andProperties("payments.property_id")+`
 		  AND created_at >= $2 AND created_at <= $3
 		GROUP BY status`,
 		orgID, startDate, endDate)
@@ -413,7 +413,7 @@ func (r *PaymentRepository) GetPaymentAnalyticsByPeriod(orgID int, startDate, en
 	dailyRows, err := r.db.Query(`
 		SELECT TO_CHAR(COALESCE(payment_date, created_at), 'YYYY-MM-DD') AS day, COUNT(*) AS cnt
 		FROM payments
-		WHERE organization_id = $1
+		WHERE organization_id = $1`+r.scope.andProperties("payments.property_id")+`
 		  AND created_at >= $2 AND created_at <= $3
 		GROUP BY day
 		ORDER BY day`,
@@ -452,7 +452,7 @@ func (r *PaymentRepository) GetAgingBuckets(orgID int) (map[string]float64, erro
 			COALESCE(SUM(CASE WHEN (year * 12 + month) = ($2 * 12 + $3) - 2  THEN GREATEST(amount_due - amount_paid, 0) ELSE 0 END), 0),
 			COALESCE(SUM(CASE WHEN (year * 12 + month) < ($2 * 12 + $3) - 2  THEN GREATEST(amount_due - amount_paid, 0) ELSE 0 END), 0)
 		FROM payments
-		WHERE organization_id = $1
+		WHERE organization_id = $1` + r.scope.andProperties("payments.property_id") + `
 		  AND status IN ('Due', 'Partial', 'Overdue')`
 
 	var current, d30, d60, d90plus float64
@@ -477,7 +477,7 @@ func (r *PaymentRepository) GetMonthlyCollectionTrend(orgID int, months int) ([]
 		       COALESCE(SUM(amount_due), 0)   AS amount_due,
 		       COALESCE(SUM(amount_paid), 0)  AS amount_collected
 		FROM payments
-		WHERE organization_id = $1
+		WHERE organization_id = $1` + r.scope.andProperties("payments.property_id") + `
 		  AND (year * 12 + month) >= ($2 * 12 + $3 - $4 + 1)
 		  AND (year * 12 + month) <= ($2 * 12 + $3)
 		GROUP BY year, month

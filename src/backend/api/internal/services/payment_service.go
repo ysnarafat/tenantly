@@ -14,6 +14,7 @@ import (
 )
 
 type PaymentService struct {
+	assignments                      interfaces.PropertyAssignmentRepository
 	paymentRepo                      interfaces.PaymentRepositoryInterface
 	paymentTransactionRepo           interfaces.PaymentTransactionRepositoryInterface
 	paymentTransactionAttachmentRepo interfaces.PaymentTransactionAttachmentRepositoryInterface
@@ -762,13 +763,6 @@ func (s *PaymentService) GetDashboardSummaryWithBuildingContext(orgID int) (*mod
 	if err != nil {
 		return nil, fmt.Errorf("failed to get dashboard summary: %w", err)
 	}
-	buildingLevel, err := s.paymentRepo.GetBuildingLevelSummary()
-	if err != nil {
-		return nil, fmt.Errorf("failed to get building-level summary: %w", err)
-	}
-	if count, ok := buildingLevel["total_buildings"].(int); ok {
-		summary.BuildingCount = count
-	}
 	return summary, nil
 }
 
@@ -841,7 +835,7 @@ func (s *PaymentService) CanUserAccessPayment(userID int, userRole string, payme
 		return true // Can access all org payments
 	case "PropertyManager":
 		// Can only access payments for properties they manage
-		return s.canPropertyManagerAccessPayment(userID, payment.PropertyID)
+		return s.canPropertyManagerAccessPayment(userID, userOrgID, payment.PropertyID)
 	case "Accountant":
 		return true // Read-only access to all payments in org
 	default:
@@ -850,23 +844,16 @@ func (s *PaymentService) CanUserAccessPayment(userID int, userRole string, payme
 }
 
 // canPropertyManagerAccessPayment checks if a PropertyManager manages the specified property
-func (s *PaymentService) canPropertyManagerAccessPayment(userID int, propertyID int) bool {
-	// Get user to verify they manage this property
-	user, err := s.userRepo.GetByID(userID)
-	if err != nil {
+func (s *PaymentService) SetPropertyAssignments(repo interfaces.PropertyAssignmentRepository) {
+	s.assignments = repo
+}
+
+func (s *PaymentService) canPropertyManagerAccessPayment(userID, orgID, propertyID int) bool {
+	if s.assignments == nil {
 		return false
 	}
-
-	// PropertyManagers should have property assignment info
-	// This assumes user model has a field indicating which properties they manage
-	// For now, we'll check if they're assigned to this property via metadata or a relationship
-	if user == nil {
-		return false
-	}
-
-	// TODO: Implement property manager assignment lookup
-	// For now, allow access if user is PropertyManager (assumes assignment validation elsewhere)
-	return true
+	allowed, err := s.assignments.CanAccessResource(userID, orgID, "property_id", propertyID)
+	return err == nil && allowed
 }
 
 // LogPaymentAccess logs access to payment data for audit trail

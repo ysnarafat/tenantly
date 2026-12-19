@@ -62,6 +62,24 @@ func (s *SMTPInvitationEmailSender) SendInvitation(email, organizationName, toke
 	return s.send(email, "Tenantly organization invitation", body)
 }
 
+// PasswordResetEmailSender delivers account recovery messages without exposing tokens to logs.
+type PasswordResetEmailSender interface {
+	SendPasswordReset(email, token string) error
+}
+
+func (s *SMTPInvitationEmailSender) SendPasswordReset(email, token string) error {
+	if token == "" {
+		return fmt.Errorf("password reset token is required")
+	}
+	link, err := s.applicationURL("/reset-password", token)
+	if err != nil {
+		return err
+	}
+	body := "Reset your Tenantly password using this one-time link:\r\n\r\n" + link +
+		"\r\n\r\nThis link expires in one hour. If you did not request a password reset, ignore this email.\r\n"
+	return s.send(email, "Reset your Tenantly password", body)
+}
+
 func (s *SMTPInvitationEmailSender) SendSalesInquiry(email string, units int, intent, plan, source, name, phone, topic, message string) error {
 	body := fmt.Sprintf("Reply to: %s\r\nName: %s\r\nPhone: %s\r\nRental units: %d\r\nInquiry: %s\r\nTopic: %s\r\nPlan: %s\r\nVisitor source: %s\r\n\r\nMessage:\r\n%s\r\n",
 		email, name, phone, units, intent, topic, plan, source, message)
@@ -144,11 +162,17 @@ func (s *SMTPInvitationEmailSender) send(recipient, subject, body string) error 
 }
 
 func (s *SMTPInvitationEmailSender) invitationURL(token string) (string, error) {
+	return s.applicationURL("/accept-invitation", token)
+}
+
+func (s *SMTPInvitationEmailSender) applicationURL(path, token string) (string, error) {
 	base, err := url.Parse(s.appURL)
 	if err != nil || (base.Scheme != "https" && base.Scheme != "http") || base.Host == "" {
 		return "", fmt.Errorf("invalid invitation application URL")
 	}
-	base.Path = strings.TrimRight(base.Path, "/") + "/accept-invitation"
+	base.Path = strings.TrimRight(base.Path, "/") + path
+	base.RawQuery = ""
+	base.Fragment = ""
 	query := base.Query()
 	query.Set("token", token)
 	base.RawQuery = query.Encode()

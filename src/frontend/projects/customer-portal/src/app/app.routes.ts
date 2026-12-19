@@ -48,6 +48,20 @@ export const routes: Routes = [
     canActivate: [GuestGuard],
   },
   {
+    path: 'forgot-password',
+    title: 'Forgot password',
+    loadComponent: () =>
+      import('./features/auth/password-recovery/password-recovery').then((m) => m.PasswordRecovery),
+    canActivate: [GuestGuard],
+  },
+  {
+    path: 'reset-password',
+    title: 'Reset password',
+    data: { resetting: true },
+    loadComponent: () =>
+      import('./features/auth/password-recovery/password-recovery').then((m) => m.PasswordRecovery),
+  },
+  {
     path: 'accept-invitation',
     title: 'Activate your account',
     loadComponent: () =>
@@ -183,7 +197,7 @@ export const routes: Routes = [
       import('./features/attachments/attachment-list/attachment-list').then(
         (m) => m.AttachmentList
       ),
-    canActivate: [AuthGuard, permissionGuard(Permission.MANAGE_DOCUMENTS)],
+    canActivate: [AuthGuard, permissionGuard(Permission.VIEW_DOCUMENTS)],
   },
   {
     path: 'users',

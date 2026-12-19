@@ -7,11 +7,17 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule } from '@ngx-translate/core';
-import { Building, BuildingType, CreateBuildingRequest, Property } from '../../../core/models';
+import {
+  Building,
+  BuildingMetadata,
+  BuildingType,
+  CreateBuildingRequest,
+  Property,
+} from '../../../core/models';
 import { BuildingService } from '../../../core/services/building.service';
 import { notifyError } from '../../../shared/utils/notify.utils';
 
@@ -19,6 +25,7 @@ export interface BuildingFormDialogData {
   building?: Building;
   property: Property;
   mode: 'create' | 'edit';
+  onDelete?: () => void;
 }
 
 @Component({
@@ -32,12 +39,12 @@ export interface BuildingFormDialogData {
     MatButtonModule,
     MatSelectModule,
     MatIconModule,
-    MatCheckboxModule,
+    MatChipsModule,
     MatProgressSpinnerModule,
     TranslateModule,
   ],
   templateUrl: './building-form-dialog.html',
-  styleUrls: ['./building-form-dialog.scss'],
+  styleUrl: '../property-dialog.scss',
 })
 export class BuildingFormDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -48,6 +55,14 @@ export class BuildingFormDialogComponent implements OnInit {
 
   buildingForm!: FormGroup;
   buildingTypes: BuildingType[] = ['Residential', 'Commercial', 'Mixed'];
+  readonly amenityOptions = [
+    'security',
+    'generator',
+    'parking',
+    'rooftop_garden',
+    'gym',
+    'water_tank',
+  ];
   currentYear = new Date().getFullYear();
   loading = signal(false);
 
@@ -83,8 +98,26 @@ export class BuildingFormDialogComponent implements OnInit {
         [Validators.required, Validators.pattern(/^[A-Z0-9-]+$/)],
       ],
       building_type: [building?.building_type || 'Residential', [Validators.required]],
-      total_floors: [building?.total_floors || null, [Validators.min(1), Validators.max(200)]],
-      has_elevator: [building?.has_elevator || false],
+      total_floors: [
+        building?.total_floors ?? 1,
+        [Validators.required, Validators.min(1), Validators.max(200)],
+      ],
+      active_status: [building?.active_status ?? true],
+      planned_units: [
+        building?.metadata?.['planned_units'] ?? null,
+        [Validators.min(1), Validators.pattern(/^\d+$/)],
+      ],
+      elevator_count: [
+        building?.metadata?.['elevator_count'] ?? (building?.has_elevator ? 1 : 0),
+        [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)],
+      ],
+      parking_spaces: [
+        building?.metadata?.parking_spaces ?? null,
+        [Validators.min(0), Validators.pattern(/^\d+$/)],
+      ],
+      address_override: [building?.metadata?.['address_override'] ?? '', Validators.maxLength(180)],
+      amenities: [building?.metadata?.amenities ?? []],
+      notes: [building?.metadata?.['notes'] ?? '', Validators.maxLength(500)],
       construction_year: [
         building?.construction_year || null,
         [Validators.min(1800), Validators.max(this.currentYear + 5)],
@@ -106,6 +139,8 @@ export class BuildingFormDialogComponent implements OnInit {
   }
 
   onSubmit() {
+    if (this.loading()) return;
+
     if (this.buildingForm.invalid) {
       Object.keys(this.buildingForm.controls).forEach((key) => {
         this.buildingForm.get(key)?.markAsTouched();
@@ -113,20 +148,49 @@ export class BuildingFormDialogComponent implements OnInit {
       return;
     }
 
+    const {
+      building_code,
+      active_status,
+      planned_units,
+      elevator_count,
+      parking_spaces,
+      address_override,
+      amenities,
+      notes,
+      ...fields
+    } = this.buildingForm.getRawValue();
+    const metadata: BuildingMetadata = {
+      ...this.data.building?.metadata,
+      planned_units,
+      elevator_count,
+      address_override: typeof address_override === 'string' ? address_override.trim() : '',
+      notes: typeof notes === 'string' ? notes.trim() : '',
+      amenities: [
+        ...new Set<string>([
+          ...(this.data.building?.metadata?.amenities ?? []).filter(
+            (value) => !this.amenityOptions.includes(value)
+          ),
+          ...amenities,
+        ]),
+      ],
+    };
+    if (parking_spaces === null) delete metadata.parking_spaces;
+    else metadata.parking_spaces = parking_spaces;
+    const details = { ...fields, has_elevator: elevator_count > 0, metadata };
+
     if (this.isEditMode) {
-      const formValue = this.buildingForm.getRawValue();
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { building_code, ...updateData } = formValue;
-      this.dialogRef.close(updateData);
+      this.dialogRef.close({ ...details, active_status });
       return;
     }
 
     const payload: CreateBuildingRequest = {
-      ...this.buildingForm.getRawValue(),
+      ...details,
+      building_code,
       property_id: this.data.property.id,
     };
 
     this.loading.set(true);
+    this.dialogRef.disableClose = true;
     this.buildingService.createBuilding(payload).subscribe({
       next: (building) => {
         this.loading.set(false);
@@ -134,6 +198,7 @@ export class BuildingFormDialogComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
+        this.dialogRef.disableClose = false;
         if (err?.error?.code === 'BUILDING_CODE_EXISTS') {
           const codeControl = this.buildingForm.get('building_code')!;
           codeControl.setErrors({
@@ -146,6 +211,13 @@ export class BuildingFormDialogComponent implements OnInit {
         }
       },
     });
+  }
+
+  requestDelete() {
+    const onDelete = this.data.onDelete;
+    if (!this.isEditMode || !onDelete) return;
+    this.dialogRef.afterClosed().subscribe(() => onDelete());
+    this.dialogRef.close();
   }
 
   onCancel() {

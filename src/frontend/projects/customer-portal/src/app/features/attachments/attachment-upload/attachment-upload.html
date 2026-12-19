@@ -1,0 +1,51 @@
+<h2 mat-dialog-title>{{ 'DOCUMENT_UPLOAD.TITLE.UPLOAD' | translate }}</h2>
+<mat-dialog-content>
+  <p>{{ 'DOCUMENT_UPLOAD.FIELDS.POLICY' | translate }}</p>
+  @if (!data.entityId) {
+  <label
+    >{{ 'DOCUMENT_UPLOAD.FIELDS.TYPE' | translate }}
+    <select [(ngModel)]="entityType" (ngModelChange)="loadTargets()" [disabled]="uploading()">
+      @for (type of types; track type) {
+      <option [value]="type">{{ ('DOCUMENT_UPLOAD.ENTITIES.' + type) | translate }}</option>
+      }
+    </select>
+  </label>
+  <label
+    >{{ 'DOCUMENT_UPLOAD.FIELDS.TARGET' | translate }}
+    <select [(ngModel)]="entityId" [disabled]="loading() || uploading()">
+      <option [ngValue]="null">{{ 'DOCUMENT_UPLOAD.FIELDS.SELECT' | translate }}</option>
+      @for (target of targets(); track target.id) {
+      <option [ngValue]="target.id">{{ target.name }}</option>
+      }
+    </select>
+  </label>
+  @if (!loading() && !targets().length) {
+  <p>{{ 'DOCUMENT_UPLOAD.FIELDS.EMPTY' | translate }}</p>
+  } }
+  <label
+    >{{ 'DOCUMENT_UPLOAD.FIELDS.FILE' | translate }}
+    <input
+      type="file"
+      accept="application/pdf,image/jpeg,image/png,image/gif,image/webp"
+      [disabled]="uploading()"
+      (change)="selectFile($event)"
+    />
+  </label>
+  @if (error()) {
+  <p class="error" role="alert">{{ error() | translate }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="null" [disabled]="uploading()">
+    {{ 'COMMON.BUTTONS.CANCEL' | translate }}
+  </button>
+  <button
+    mat-flat-button
+    type="button"
+    (click)="upload()"
+    [disabled]="!file || !entityId || uploading() || loading()"
+  >
+    {{ (uploading() ? 'DOCUMENT_UPLOAD.BUTTONS.UPLOADING' : 'DOCUMENT_UPLOAD.BUTTONS.UPLOAD') |
+    translate }}
+  </button>
+</mat-dialog-actions>

@@ -21,8 +21,8 @@ export async function loginViaUI(page: Page, username: string, password: string)
   // backend looks the account up by username (UserService.Login →
   // GetByUsername) — not by email, even though some seed accounts also have
   // an email address that looks like a login.
-  await page.getByLabel(/username/i).fill(username);
-  await page.getByLabel(/password/i).fill(password);
+  await page.getByLabel('Username', { exact: true }).fill(username);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: /login|sign in/i }).click();
   await page.waitForURL('**/dashboard', { timeout: 10_000 });
 }
