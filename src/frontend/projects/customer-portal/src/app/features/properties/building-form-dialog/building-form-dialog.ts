@@ -20,7 +20,6 @@ import {
 } from '../../../core/models';
 import { BuildingService } from '../../../core/services/building.service';
 import { notifyError } from '../../../shared/utils/notify.utils';
-import { PropertyAttachmentPicker } from '../property-attachment-picker/property-attachment-picker';
 
 export interface BuildingFormDialogData {
   building?: Building;
@@ -43,7 +42,6 @@ export interface BuildingFormDialogData {
     MatChipsModule,
     MatProgressSpinnerModule,
     TranslateModule,
-    PropertyAttachmentPicker,
   ],
   templateUrl: './building-form-dialog.html',
   styleUrl: '../property-dialog.scss',

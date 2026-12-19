@@ -29,6 +29,7 @@ describe('PropertyCard', () => {
 
     fixture = TestBed.createComponent(PropertyCardComponent);
     component = fixture.componentInstance;
+    component.canDelete = true;
     component.property = {
       id: 1,
       property_name: 'Test Property',
@@ -41,6 +42,12 @@ describe('PropertyCard', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('hides destructive property, building and unit actions without admin permission', () => {
+    component.canDelete = false;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.actions-right button[color="warn"]')).toBeNull();
   });
 
   describe('Delete action consistency (matching Tenant/Lease)', () => {

@@ -62,7 +62,9 @@
       [attr.aria-expanded]="property.expanded"
       [attr.aria-controls]="property.expanded ? 'property-buildings-' + property.id : null"
       (click)="onToggleProperty()"
-    ></button>
+    >
+      <span class="visually-hidden">{{ property.property_name }}</span>
+    </button>
   </div>
 
   @if (property.expanded) {
@@ -173,15 +175,15 @@
               >
                 <mat-icon>edit</mat-icon>
               </button>
-              <button
+              @if (canDelete) {<button
                 mat-icon-button
                 color="warn"
                 [matTooltip]="'PROPERTY_LIST.CARD.DELETE_BUILDING' | translate"
                 [attr.aria-label]="'PROPERTY_LIST.CARD.DELETE_BUILDING' | translate"
                 (click)="$event.stopPropagation(); deleteBuilding.emit(building)"
               >
-                <mat-icon>delete</mat-icon>
-              </button>
+                <mat-icon>delete</mat-icon></button
+              >}
               <span class="card-chevron" aria-hidden="true">
                 <mat-icon>{{ building.expanded ? 'expand_less' : 'expand_more' }}</mat-icon>
               </span>
@@ -323,15 +325,15 @@
                       >
                         <mat-icon>edit</mat-icon>
                       </button>
-                      <button
+                      @if (canDelete) {<button
                         mat-icon-button
                         color="warn"
                         [matTooltip]="'PROPERTY_LIST.CARD.DELETE_UNIT' | translate"
                         [attr.aria-label]="'PROPERTY_LIST.CARD.DELETE_UNIT' | translate"
                         (click)="onDeleteUnit(unit, building, $event)"
                       >
-                        <mat-icon>delete</mat-icon>
-                      </button>
+                        <mat-icon>delete</mat-icon></button
+                      >}
                     </div>
                   </td>
                 </ng-container>
@@ -388,10 +390,10 @@
         <mat-icon>edit</mat-icon>
         {{ 'PROPERTY_LIST.CARD.EDIT_PROPERTY' | translate }}
       </button>
-      <button mat-button color="warn" (click)="onDeleteProperty()">
+      @if (canDelete) {<button mat-button color="warn" (click)="onDeleteProperty()">
         <mat-icon>delete</mat-icon>
-        {{ 'PROPERTY_LIST.CARD.DELETE_PROPERTY' | translate }}
-      </button>
+        {{ 'PROPERTY_LIST.CARD.DELETE_PROPERTY' | translate }}</button
+      >}
     </div>
   </mat-card-actions>
 </mat-card>

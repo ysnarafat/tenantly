@@ -1,3 +1,5 @@
+import { AuthService } from '../../../core/services/auth.service';
+import { AttachmentList } from '../../attachments/attachment-list/attachment-list';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -38,6 +40,7 @@ import { notifySuccess, notifyError } from '../../../shared/utils/notify.utils';
   selector: 'app-building-detail',
   standalone: true,
   imports: [
+    AttachmentList,
     CommonModule,
     FormsModule,
     RouterModule,
@@ -55,6 +58,10 @@ import { notifySuccess, notifyError } from '../../../shared/utils/notify.utils';
   styleUrl: './building-detail.scss',
 })
 export class BuildingDetail implements OnInit {
+  private readonly auth = inject(AuthService);
+  get canDelete(): boolean {
+    return ['Admin', 'ORG_ADMIN'].includes(this.auth.getUserRole());
+  }
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private buildingService = inject(BuildingService);
@@ -139,7 +146,7 @@ export class BuildingDetail implements OnInit {
       width: '760px',
       data: {
         mode: 'edit',
-        onDelete: () => this.deleteBuilding(),
+        onDelete: this.canDelete ? () => this.deleteBuilding() : undefined,
         building,
         property: { id: building.property_id, property_name: building.property_name } as Property,
       },

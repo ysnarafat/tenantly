@@ -30,7 +30,7 @@ func (h *UnitHandler) CreateUnit(c *gin.Context) {
 
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
-	unit, err := h.unitService.CreateUnit(&req, userID, orgID)
+	unit, err := h.requestService(c).CreateUnit(&req, userID, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "CREATE_UNIT_FAILED", "Failed to create unit", err)
 		return
@@ -57,7 +57,7 @@ func (h *UnitHandler) BulkCreateUnits(c *gin.Context) {
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
 
-	units, err := h.unitService.BulkCreateUnits(&req, userID, orgID)
+	units, err := h.requestService(c).BulkCreateUnits(&req, userID, orgID)
 	if err != nil {
 		switch {
 		case strings.Contains(err.Error(), "duplicate unit number"), strings.Contains(err.Error(), "already exists in this building"):
@@ -91,7 +91,7 @@ func (h *UnitHandler) GetUnit(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	unit, err := h.unitService.GetUnit(id, orgID)
+	unit, err := h.requestService(c).GetUnit(id, orgID)
 	if err != nil {
 		respondError(c, http.StatusNotFound, "GET_UNIT_FAILED", "Unit not found", err)
 		return
@@ -116,7 +116,7 @@ func (h *UnitHandler) UpdateUnit(c *gin.Context) {
 
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
-	unit, err := h.unitService.UpdateUnit(id, &req, userID, orgID)
+	unit, err := h.requestService(c).UpdateUnit(id, &req, userID, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "UPDATE_UNIT_FAILED", "Failed to update unit", err)
 		return
@@ -135,7 +135,7 @@ func (h *UnitHandler) DeleteUnit(c *gin.Context) {
 
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
-	if err := h.unitService.DeleteUnit(id, userID, orgID); err != nil {
+	if err := h.requestService(c).DeleteUnit(id, userID, orgID); err != nil {
 		respondError(c, http.StatusBadRequest, "DELETE_UNIT_FAILED", "Failed to delete unit", err)
 		return
 	}
@@ -155,7 +155,7 @@ func (h *UnitHandler) GetUnitsByBuilding(c *gin.Context) {
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "20"))
 	orgID := c.GetInt("org_id")
 
-	units, total, err := h.unitService.GetUnitsByBuilding(buildingID, page, pageSize, orgID)
+	units, total, err := h.requestService(c).GetUnitsByBuilding(buildingID, page, pageSize, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "GET_UNITS_BY_BUILDING_FAILED", "Failed to retrieve units", err)
 		return
@@ -183,7 +183,7 @@ func (h *UnitHandler) GetUnitsByProperty(c *gin.Context) {
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "20"))
 	orgID := c.GetInt("org_id")
 
-	units, total, err := h.unitService.GetUnitsByProperty(propertyID, page, pageSize, orgID)
+	units, total, err := h.requestService(c).GetUnitsByProperty(propertyID, page, pageSize, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "GET_UNITS_BY_PROPERTY_FAILED", "Failed to retrieve units", err)
 		return
@@ -208,11 +208,18 @@ func (h *UnitHandler) GetUnitHierarchyContext(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	context, err := h.unitService.GetUnitHierarchyContext(id, orgID)
+	context, err := h.requestService(c).GetUnitHierarchyContext(id, orgID)
 	if err != nil {
 		respondError(c, http.StatusNotFound, "GET_UNIT_HIERARCHY_FAILED", "Unit not found", err)
 		return
 	}
 
 	c.JSON(http.StatusOK, context)
+}
+
+func (h *UnitHandler) requestService(c *gin.Context) interfaces.UnitServiceInterface {
+	if scoped, ok := c.Get("unitService"); ok {
+		return scoped.(interfaces.UnitServiceInterface)
+	}
+	return h.unitService
 }

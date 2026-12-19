@@ -42,6 +42,6 @@ type CreateBillingRunRequest struct {
 }
 
 type UpdateBillingRunItemRequest struct {
-	MeterNumber       string  `json:"meter_number" binding:"max=50"`
-	ElectricityAmount float64 `json:"electricity_amount" binding:"required,gte=0"`
+	MeterNumber       string   `json:"meter_number" binding:"max=50"`
+	ElectricityAmount *float64 `json:"electricity_amount" binding:"required,gte=0"`
 }

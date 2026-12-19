@@ -2610,75 +2610,22 @@ func TestGeneratePropertyPaymentReport_BuildingBreakdownSkipOnError(t *testing.T
 // ---------------------------------------------------------------------------
 
 func TestGetDashboardSummaryWithBuildingContext(t *testing.T) {
-	tests := []struct {
-		name              string
-		dashboardFail     bool
-		buildingLevelFail bool
-		buildingCount     int
-		wantErr           bool
-		errContains       string
-	}{
-		{
-			name:          "happy path â€“ summary with building count set",
-			buildingCount: 3,
-			wantErr:       false,
-		},
-		{
-			name:          "dashboard summary repo failure",
-			dashboardFail: true,
-			wantErr:       true,
-			errContains:   "failed to get dashboard summary",
-		},
-		{
-			name:              "building level summary failure",
-			buildingLevelFail: true,
-			wantErr:           true,
-			errContains:       "failed to get building-level summary",
-		},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			svc, payRepo, _, _, _, _ := newPaymentServiceWithMocks()
-
-			payRepo.shouldFailDashboard = tc.dashboardFail
-			payRepo.shouldFailBldgLevel = tc.buildingLevelFail
-
-			if !tc.dashboardFail && !tc.buildingLevelFail {
-				payRepo.buildingLevelResult = map[string]interface{}{
-					"total_buildings": tc.buildingCount,
-				}
-				payRepo.dashboardResult = &models.DashboardSummary{
-					TotalDue:       1000,
-					TotalPaid:      800,
-					CollectionRate: 80,
-				}
-			}
-
-			summary, err := svc.GetDashboardSummaryWithBuildingContext(1)
-
-			if tc.wantErr {
-				if err == nil {
-					t.Errorf("expected error containing %q, got nil", tc.errContains)
-				} else if tc.errContains != "" && !paymentTestContains(err.Error(), tc.errContains) {
-					t.Errorf("expected error %q, got %q", tc.errContains, err.Error())
-				}
-				return
-			}
-
-			if err != nil {
-				t.Errorf("unexpected error: %v", err)
-				return
-			}
-			if summary == nil {
-				t.Errorf("expected non-nil summary")
-				return
-			}
-			if summary.BuildingCount != tc.buildingCount {
-				t.Errorf("BuildingCount: want %d got %d", tc.buildingCount, summary.BuildingCount)
-			}
-		})
-	}
+	t.Run("uses organization-scoped counts without global fallback", func(t *testing.T) {
+		svc, repo, _, _, _, _ := newPaymentServiceWithMocks()
+		repo.dashboardResult = &models.DashboardSummary{TotalDue: 1000, TotalPaid: 800, BuildingCount: 3}
+		repo.shouldFailBldgLevel = true // An unscoped aggregate must never be consulted.
+		summary, err := svc.GetDashboardSummaryWithBuildingContext(1)
+		if err != nil || summary.BuildingCount != 3 {
+			t.Fatalf("unexpected summary: %+v, %v", summary, err)
+		}
+	})
+	t.Run("propagates scoped repository failure", func(t *testing.T) {
+		svc, repo, _, _, _, _ := newPaymentServiceWithMocks()
+		repo.shouldFailDashboard = true
+		if _, err := svc.GetDashboardSummaryWithBuildingContext(1); err == nil {
+			t.Fatal("expected repository error")
+		}
+	})
 }
 
 // ---------------------------------------------------------------------------
@@ -3054,3 +3001,7 @@ func paymentTestContains(s, substr string) bool {
 	}
 	return false
 }
+
+func (m *MockPaymentUserRepo) CompletePasswordReset(token, passwordHash string) error { return nil }
+
+func (m *MockLeaseRepo) CountActiveLeasesForTenant(tenantID, orgID int) (int, error) { return 0, nil }

@@ -1,8 +1,9 @@
+import { selectUserRole } from '../../../store/auth/auth.selectors';
 import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Actions } from '@ngrx/effects';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { EMPTY, of } from 'rxjs';
 import { Building, Property } from '../../../core/models';
@@ -53,6 +54,7 @@ describe('PropertyListComponent', () => {
         provideTranslateService(),
         provideMockStore({
           selectors: [
+            { selector: selectUserRole, value: 'Admin' },
             { selector: selectAllProperties, value: [active, inactive] },
             { selector: selectPropertyLoading, value: false },
             { selector: selectPropertyError, value: null },
@@ -72,6 +74,16 @@ describe('PropertyListComponent', () => {
     fixture = TestBed.createComponent(PropertyListComponent);
     fixture.detectChanges();
     host = fixture.nativeElement;
+  });
+
+  it('hides property creation and destructive actions for a property manager', () => {
+    const store = TestBed.inject(MockStore);
+    store.overrideSelector(selectUserRole, 'PropertyManager');
+    store.refreshState();
+    fixture.detectChanges();
+    expect(host.querySelector('.add-property-btn')).toBeNull();
+    expect(host.querySelector('.mobile-fab')).toBeNull();
+    expect(host.querySelector('app-property-card button[color="warn"]')).toBeNull();
   });
 
   it('starts with properties and buildings collapsed and loads units on expansion', () => {

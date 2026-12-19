@@ -9,7 +9,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule } from '@ngx-translate/core';
 import { Property, PropertyType } from '../../../core/models';
-import { PropertyAttachmentPicker } from '../property-attachment-picker/property-attachment-picker';
 
 export interface PropertyFormDialogData {
   property?: Property;
@@ -29,7 +28,6 @@ export interface PropertyFormDialogData {
     MatSelectModule,
     MatIconModule,
     TranslateModule,
-    PropertyAttachmentPicker,
   ],
   templateUrl: './property-form-dialog.html',
   styleUrl: '../property-dialog.scss',

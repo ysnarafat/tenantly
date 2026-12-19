@@ -13,7 +13,8 @@ import (
 
 // UnitRepository implements the UnitRepositoryInterface
 type UnitRepository struct {
-	db *sqlx.DB
+	scope *PropertyScope
+	db    *sqlx.DB
 }
 
 // NewUnitRepository creates a new UnitRepository
@@ -533,7 +534,7 @@ func (r *UnitRepository) GetByOrganizationID(orgID int) ([]*models.Unit, error) 
 		SELECT id, property_id, building_id, unit_number, unit_name, floor, section,
 		       unit_type, metadata, active, created_at, updated_at
 		FROM units
-		WHERE organization_id = $1 AND active = true
+		WHERE organization_id = $1` + r.scope.andProperties("property_id") + ` AND active = true
 		ORDER BY created_at DESC`
 
 	rows, err := r.db.Query(query, orgID)
@@ -571,4 +572,11 @@ func (r *UnitRepository) GetByOrganizationID(orgID int) ([]*models.Unit, error) 
 	}
 
 	return units, nil
+}
+
+// WithPropertyScope returns a request-local repository; shared repositories remain unchanged.
+func (r *UnitRepository) WithPropertyScope(scope *PropertyScope) *UnitRepository {
+	clone := *r
+	clone.scope = scope
+	return &clone
 }

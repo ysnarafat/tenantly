@@ -79,10 +79,10 @@ func main() {
 		fmt.Println("Migrations applied successfully")
 
 	case "down":
-		if err := m.Down(); err != nil && err != migrate.ErrNoChange {
+		if err := m.Steps(-1); err != nil && err != migrate.ErrNoChange {
 			log.Fatal("Failed to rollback migrations:", err)
 		}
-		fmt.Println("Migrations rolled back successfully")
+		fmt.Println("Last migration rolled back successfully")
 
 	case "force":
 		if len(os.Args) < 3 {

@@ -1,3 +1,6 @@
+import { AuthService } from '../../../core/services/auth.service';
+import { AttachmentList } from '../../attachments/attachment-list/attachment-list';
+import { PropertyManagers } from '../property-managers/property-managers';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -36,7 +39,9 @@ import { notifySuccess, notifyError } from '../../../shared/utils/notify.utils';
   selector: 'app-property-detail',
   standalone: true,
   imports: [
+    AttachmentList,
     FormsModule,
+    PropertyManagers,
     RouterModule,
     MatCardModule,
     MatButtonModule,
@@ -52,6 +57,10 @@ import { notifySuccess, notifyError } from '../../../shared/utils/notify.utils';
   styleUrl: './property-detail.scss',
 })
 export class PropertyDetail implements OnInit {
+  private readonly auth = inject(AuthService);
+  get canDelete(): boolean {
+    return ['Admin', 'ORG_ADMIN'].includes(this.auth.getUserRole());
+  }
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private propertyService = inject(PropertyService);
@@ -138,7 +147,11 @@ export class PropertyDetail implements OnInit {
     const ref = this.dialog.open(PropertyFormDialogComponent, {
       maxWidth: '95vw',
       width: '600px',
-      data: { mode: 'edit', property, onDelete: () => this.deleteProperty() },
+      data: {
+        mode: 'edit',
+        property,
+        onDelete: this.canDelete ? () => this.deleteProperty() : undefined,
+      },
     });
 
     ref.afterClosed().subscribe((result: UpdatePropertyRequest | undefined) => {

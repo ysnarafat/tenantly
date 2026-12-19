@@ -10,7 +10,8 @@ import (
 )
 
 type PropertyRepository struct {
-	db *sqlx.DB
+	scope *PropertyScope
+	db    *sqlx.DB
 }
 
 func NewPropertyRepository(db *sqlx.DB) *PropertyRepository {
@@ -149,7 +150,7 @@ func (r *PropertyRepository) GetByIDWithStats(id int) (*models.PropertyWithStats
 // List retrieves properties with filtering and pagination
 func (r *PropertyRepository) List(filters map[string]interface{}, limit, offset int) ([]*models.Property, int, error) {
 	// Build WHERE clause
-	whereConditions := []string{"1=1"}
+	whereConditions := []string{r.scope.properties("properties.id")}
 	args := []interface{}{}
 	argIndex := 1
 
@@ -523,7 +524,7 @@ func (r *PropertyRepository) GetByOrganizationID(orgID int) ([]*models.Property,
 		       (SELECT COUNT(*) FROM buildings b WHERE b.property_id = properties.id AND b.active_status = true) as total_buildings,
 		       metadata, active, created_at, updated_at
 		FROM properties
-		WHERE organization_id = $1 AND active = true
+		WHERE organization_id = $1 AND active = true` + r.scope.andProperties("properties.id") + `
 		ORDER BY created_at DESC`
 
 	rows, err := r.db.Query(query, orgID)
@@ -556,4 +557,11 @@ func (r *PropertyRepository) GetByOrganizationID(orgID int) ([]*models.Property,
 	}
 
 	return properties, nil
+}
+
+// WithPropertyScope returns a request-local repository; shared repositories remain unchanged.
+func (r *PropertyRepository) WithPropertyScope(scope *PropertyScope) *PropertyRepository {
+	clone := *r
+	clone.scope = scope
+	return &clone
 }

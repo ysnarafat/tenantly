@@ -1,3 +1,4 @@
+import { AttachmentPreview } from '../attachment-preview/attachment-preview';
 import { Component, OnInit, inject, Input } from '@angular/core';
 
 import { MatTableModule } from '@angular/material/table';
@@ -7,6 +8,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatDialog } from '@angular/material/dialog';
+import { AttachmentUpload } from '../attachment-upload/attachment-upload';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -16,6 +19,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { DataTable } from '../../../shared/components/data-table/data-table';
 import {
   AttachmentService,
+  AttachmentEntity,
   Attachment,
   AttachmentType,
 } from '../../../core/services/attachment.service';
@@ -50,6 +54,7 @@ export class AttachmentList implements OnInit {
   @Input() entityId?: number;
   @Input() showHeader = true;
 
+  private dialog = inject(MatDialog);
   private attachmentService = inject(AttachmentService);
   private authService = inject(AuthService);
   private snackBar = inject(MatSnackBar);
@@ -159,22 +164,31 @@ export class AttachmentList implements OnInit {
   }
 
   canUpload(): boolean {
-    return this.authService.isAdmin() || this.authService.isPropertyManager();
+    return ['ORG_ADMIN', 'Admin', 'PropertyManager'].includes(this.authService.getUserRole());
   }
 
   canEdit(): boolean {
-    return this.authService.isAdmin() || this.authService.isPropertyManager();
+    return ['ORG_ADMIN', 'Admin', 'PropertyManager'].includes(this.authService.getUserRole());
   }
 
   canDelete(): boolean {
-    return this.authService.isAdmin();
+    return this.canUpload();
   }
 
   uploadAttachment() {
-    // TODO: Implement upload attachment dialog
-    this.snackBar.open('Upload attachment functionality will be implemented', 'Close', {
-      duration: 3000,
-    });
+    this.dialog
+      .open(AttachmentUpload, {
+        width: '480px',
+        maxWidth: '95vw',
+        data: {
+          entityType: this.entityType as AttachmentEntity | undefined,
+          entityId: this.entityId,
+        },
+      })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result) this.loadAttachments();
+      });
   }
 
   downloadAttachment(attachment: Attachment) {
@@ -195,19 +209,23 @@ export class AttachmentList implements OnInit {
   }
 
   viewAttachment(attachment: Attachment) {
-    if (attachment.content_type.startsWith('image/')) {
-      // TODO: Implement image viewer
-      this.snackBar.open('Image viewer will be implemented', 'Close', { duration: 3000 });
-    } else {
+    if (!attachment.content_type.startsWith('image/')) {
       this.downloadAttachment(attachment);
+      return;
     }
-  }
-
-  editAttachment(attachment: Attachment): void {
-    // TODO: Implement edit attachment dialog
-    void attachment; // Suppress unused variable warning
-    this.snackBar.open('Edit attachment functionality will be implemented', 'Close', {
-      duration: 3000,
+    this.attachmentService.downloadAttachment(attachment.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        this.dialog
+          .open(AttachmentPreview, {
+            maxWidth: '95vw',
+            width: '800px',
+            data: { url, name: attachment.file_name },
+          })
+          .afterClosed()
+          .subscribe(() => URL.revokeObjectURL(url));
+      },
+      error: () => notifyError(this.snackBar, 'Error loading attachment preview'),
     });
   }
 

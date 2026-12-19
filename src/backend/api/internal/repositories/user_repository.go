@@ -58,8 +58,20 @@ func (r *UserRepository) Create(user *models.User) error {
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		RETURNING id, created_at, updated_at`
 
-	return r.db.QueryRow(query, user.Username, user.Email, user.PasswordHash, user.Role, user.Active, user.FirstName, user.LastName, user.OrganizationID, user.Status).
-		Scan(&user.ID, &user.CreatedAt, &user.UpdatedAt)
+	tx, err := r.db.Beginx()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := tx.QueryRow(query, user.Username, user.Email, user.PasswordHash, user.Role, user.Active, user.FirstName, user.LastName, user.OrganizationID, user.Status).Scan(&user.ID, &user.CreatedAt, &user.UpdatedAt); err != nil {
+		return err
+	}
+	if user.OrganizationID != nil && user.Role != "SUPER_ADMIN" {
+		if _, err := tx.Exec(`INSERT INTO user_organization_roles(user_id,organization_id,role) VALUES($1,$2,$3)`, user.ID, *user.OrganizationID, user.Role); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 // GetByID looks up a user by primary key regardless of active status — unlike
@@ -149,11 +161,14 @@ func (r *UserRepository) Update(id int, updates map[string]interface{}) error {
 		return fmt.Errorf("no fields to update")
 	}
 
-	query := "UPDATE users SET updated_at = NOW()"
+	query := "UPDATE users SET updated_at = (NOW() AT TIME ZONE 'UTC')"
 	args := []interface{}{}
 	argIndex := 1
 
 	for field, value := range updates {
+		if field == "updated_at" {
+			continue
+		}
 		query += fmt.Sprintf(", %s = $%d", field, argIndex)
 		args = append(args, value)
 		argIndex++
@@ -162,8 +177,23 @@ func (r *UserRepository) Update(id int, updates map[string]interface{}) error {
 	query += fmt.Sprintf(" WHERE id = $%d", argIndex)
 	args = append(args, id)
 
-	_, err := r.db.Exec(query, args...)
-	return err
+	tx, err := r.db.Beginx()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.Exec(query, args...); err != nil {
+		return err
+	}
+	// Role edits for the primary organization must update the membership that
+	// authorizes requests, atomically with the user record.
+	if role, ok := updates["role"].(string); ok {
+		if _, err := tx.Exec(`UPDATE user_organization_roles SET role=$1, updated_at=(NOW() AT TIME ZONE 'UTC')
+    WHERE user_id=$2 AND organization_id=(SELECT organization_id FROM users WHERE id=$2)`, role, id); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 func (r *UserRepository) Delete(id int) error {
@@ -209,7 +239,7 @@ func (r *UserRepository) CreateResetToken(token *models.ResetPasswordToken) erro
 		VALUES ($1, $2, $3, $4)
 		RETURNING id, created_at`
 
-	return r.db.QueryRow(query, token.UserID, token.Token, token.ExpiresAt, token.Used).
+	return r.db.QueryRow(query, token.UserID, token.Token, token.ExpiresAt.UTC(), token.Used).
 		Scan(&token.ID, &token.CreatedAt)
 }
 
@@ -218,7 +248,7 @@ func (r *UserRepository) GetResetToken(token string) (*models.ResetPasswordToken
 	query := `
 		SELECT id, user_id, token, expires_at, used, created_at
 		FROM password_reset_tokens 
-		WHERE token = $1 AND used = false AND expires_at > NOW()`
+		WHERE token = $1 AND used = false AND expires_at > (NOW() AT TIME ZONE 'UTC')`
 
 	err := r.db.QueryRow(query, token).Scan(
 		&resetToken.ID, &resetToken.UserID, &resetToken.Token,
@@ -237,7 +267,36 @@ func (r *UserRepository) MarkResetTokenUsed(tokenID int) error {
 }
 
 func (r *UserRepository) CleanupExpiredTokens() error {
-	query := "DELETE FROM password_reset_tokens WHERE expires_at < NOW() OR used = true"
+	query := "DELETE FROM password_reset_tokens WHERE expires_at < (NOW() AT TIME ZONE 'UTC') OR used = true"
 	_, err := r.db.Exec(query)
 	return err
+}
+
+// CompletePasswordReset serializes redemptions and rolls back consumption if the password update fails.
+func (r *UserRepository) CompletePasswordReset(token, passwordHash string) error {
+	tx, err := r.db.Beginx()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	var userID int
+	err = tx.QueryRow(`UPDATE password_reset_tokens SET used = true
+  WHERE token = $1 AND used = false AND expires_at > (NOW() AT TIME ZONE 'UTC')
+  RETURNING user_id`, token).Scan(&userID)
+	if err != nil {
+		return err
+	}
+	result, err := tx.Exec(`UPDATE users SET password_hash = $1, updated_at = (NOW() AT TIME ZONE 'UTC')
+  WHERE id = $2 AND active = true`, passwordHash, userID)
+	if err != nil {
+		return err
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if count != 1 {
+		return fmt.Errorf("user account is unavailable")
+	}
+	return tx.Commit()
 }

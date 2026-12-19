@@ -38,6 +38,8 @@ const STANDALONE_ROUTE_PREFIXES = [
   '/contact',
   '/request-demo',
   '/login',
+  '/forgot-password',
+  '/reset-password',
   '/accept-invitation',
   '/select-organization',
   '/unauthorized',

@@ -60,6 +60,7 @@ const defaultUnitPage: UnitPageState = { status: 'all', pageIndex: 0, pageSize: 
   styleUrls: ['./property-card.scss'],
 })
 export class PropertyCardComponent {
+  @Input() canDelete = false;
   private readonly displayedProperty = signal<DisplayedProperty | undefined>(undefined);
   private readonly unitPages = signal<Partial<Record<number, UnitPageState>>>({});
 

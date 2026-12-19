@@ -26,7 +26,7 @@ func (r *UserOrganizationRoleRepository) GetByUserID(userID int) ([]models.UserO
 		FROM user_organization_roles uor
 		INNER JOIN organizations o ON o.id = uor.organization_id
 		WHERE uor.user_id = $1 AND o.active = true
-		ORDER BY o.name ASC`
+		ORDER BY o.name ASC, o.id ASC`
 
 	rows, err := r.db.Query(query, userID)
 	if err != nil {

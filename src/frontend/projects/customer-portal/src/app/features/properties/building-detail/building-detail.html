@@ -50,12 +50,14 @@
         <mat-icon>edit</mat-icon>
         {{ 'COMMON.BUTTONS.EDIT' | translate }}
       </button>
-      <button mat-button color="warn" (click)="deleteBuilding()">
+      @if (canDelete) {<button mat-button color="warn" (click)="deleteBuilding()">
         <mat-icon>delete</mat-icon>
-        {{ 'COMMON.BUTTONS.DELETE' | translate }}
-      </button>
+        {{ 'COMMON.BUTTONS.DELETE' | translate }}</button
+      >}
     </div>
   </div>
+
+  <app-attachment-list entityType="building" [entityId]="buildingId()" [showHeader]="false" />
 
   <div class="stats-grid">
     <mat-card class="stat-card">

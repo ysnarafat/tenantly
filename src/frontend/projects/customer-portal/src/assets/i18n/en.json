@@ -1561,5 +1561,87 @@
   },
   "LEASE_CUSTOM_FIELDS": {
     "SECTION_TITLE": "Custom Fields"
+  },
+  "RECOVERY": {
+    "TITLE": {
+      "REQUEST": "Forgot password?",
+      "RESET": "Choose a new password"
+    },
+    "FIELDS": {
+      "EMAIL": "Email address",
+      "PASSWORD": "New password",
+      "CONFIRM": "Confirm new password",
+      "DESCRIPTION": "Enter your account email to request a password reset link.",
+      "POLICY": "Use 8–72 characters, including uppercase and lowercase letters, a number and a symbol."
+    },
+    "BUTTONS": {
+      "SEND": "Send reset link",
+      "RESET": "Reset password",
+      "SHOW": "Show passwords",
+      "HIDE": "Hide passwords",
+      "NEW_LINK": "Request a new link",
+      "LOGIN": "Back to sign in"
+    },
+    "SUCCESS": {
+      "REQUEST": "If an active account exists for that email, we have sent a password reset link. Check your inbox and spam folder.",
+      "RESET": "Your password has been reset. You can now sign in with your new password."
+    },
+    "ERRORS": {
+      "INVALID_LINK": "This reset link is missing, invalid or expired. Please request a new link.",
+      "REQUEST": "Unable to process your request. Please try again.",
+      "RATE_LIMIT": "Too many attempts. Please wait a minute and try again.",
+      "EMAIL": "Enter a valid email address.",
+      "PASSWORD": "Your password must meet the requirements above.",
+      "MATCH": "The passwords must match."
+    }
+  },
+  "ASSIGNMENTS": {
+    "TITLE": {
+      "MANAGERS": "Property managers"
+    },
+    "FIELDS": {
+      "DESCRIPTION": "Assign managers to give them access to this property, its tenants, leases and payments. Removing an assignment revokes access immediately.",
+      "LOADING": "Loading managers…",
+      "EMPTY": "No active PropertyManager users in this organization. Create one in user management first.",
+      "SAVED": "Property assignments updated."
+    },
+    "BUTTONS": {
+      "ASSIGN": "Assign",
+      "REMOVE": "Remove access",
+      "RETRY": "Retry"
+    },
+    "ERRORS": {
+      "LOAD": "Unable to load property managers.",
+      "SAVE": "Unable to save this assignment. Please try again."
+    }
+  },
+  "DOCUMENT_UPLOAD": {
+    "TITLE": {
+      "UPLOAD": "Upload document"
+    },
+    "FIELDS": {
+      "POLICY": "PDF, JPEG, PNG, GIF or WebP. Maximum 10 MB per file.",
+      "TYPE": "Attach to",
+      "TARGET": "Choose a record",
+      "SELECT": "Select a record",
+      "FILE": "Document",
+      "EMPTY": "No accessible records of this type. Create a record or ask an administrator for property access.",
+      "AFTER_SAVE": "After saving, add documents from the property or building details, or the Documents page."
+    },
+    "ENTITIES": {
+      "property": "Property",
+      "building": "Building",
+      "tenant": "Tenant",
+      "lease": "Lease"
+    },
+    "BUTTONS": {
+      "UPLOAD": "Upload document",
+      "UPLOADING": "Uploading…"
+    },
+    "ERRORS": {
+      "FILE": "Choose a supported, nonempty file up to 10 MB.",
+      "TARGETS": "Unable to load records. Please try again.",
+      "UPLOAD": "Upload failed. Check the file and your access, then try again."
+    }
   }
 }

@@ -606,8 +606,7 @@ func TestConfirmPasswordReset_Success(t *testing.T) {
 
 	mockRepo.On("GetResetToken", "valid-token").Return(resetToken, nil)
 	mockRepo.On("GetByID", 1).Return(user, nil)
-	mockRepo.On("Update", 1, mock.AnythingOfType("map[string]interface {}")).Return(nil)
-	mockRepo.On("MarkResetTokenUsed", 1).Return(nil)
+	mockRepo.On("CompletePasswordReset", "valid-token", mock.AnythingOfType("string")).Return(nil)
 	mockAudit.On("LogUserAction", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return(nil)
 
 	err := userService.ConfirmPasswordReset("valid-token", "NewPassword123!")
@@ -643,4 +642,8 @@ func TestChangePassword_Success(t *testing.T) {
 
 	assert.NoError(t, err)
 	mockRepo.AssertExpectations(t)
+}
+
+func (m *MockUserRepository) CompletePasswordReset(token, passwordHash string) error {
+	return m.Called(token, passwordHash).Error(0)
 }

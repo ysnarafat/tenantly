@@ -40,7 +40,7 @@ func (h *PaymentHandler) CreatePayment(c *gin.Context) {
 	req.OrganizationID = c.GetInt("org_id")
 	userID := c.GetInt("user_id")
 
-	payment, err := h.paymentService.CreatePayment(&req, userID)
+	payment, err := h.requestService(c).CreatePayment(&req, userID)
 	if err != nil {
 		if err.Error() == "a payment already exists for this unit for the selected month/year" {
 			respondError(c, http.StatusConflict, "PAYMENT_ALREADY_EXISTS", "A payment already exists for this unit for the selected month/year", err)
@@ -55,7 +55,7 @@ func (h *PaymentHandler) CreatePayment(c *gin.Context) {
 	}
 
 	// Log successful payment creation
-	h.paymentService.LogPaymentAccess(userID, "CREATE", payment.ID, true)
+	h.requestService(c).LogPaymentAccess(userID, "CREATE", payment.ID, true)
 
 	c.JSON(http.StatusCreated, payment)
 }
@@ -72,21 +72,21 @@ func (h *PaymentHandler) GetPayment(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	payment, err := h.paymentService.GetPayment(id, orgID)
+	payment, err := h.requestService(c).GetPayment(id, orgID)
 	if err != nil {
 		respondError(c, http.StatusNotFound, "GET_PAYMENT_FAILED", "Payment not found", err)
 		return
 	}
 
 	// Verify user has access to this payment
-	if !h.paymentService.CanUserAccessPayment(userID, userRole, payment, orgID) {
+	if !h.requestService(c).CanUserAccessPayment(userID, userRole, payment, orgID) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "insufficient permissions to access this payment"})
-		h.paymentService.LogPaymentAccess(userID, "GET", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "GET", id, false)
 		return
 	}
 
 	// Log successful access
-	h.paymentService.LogPaymentAccess(userID, "GET", id, true)
+	h.requestService(c).LogPaymentAccess(userID, "GET", id, true)
 
 	c.JSON(http.StatusOK, payment)
 }
@@ -103,25 +103,25 @@ func (h *PaymentHandler) DownloadReceipt(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	payment, err := h.paymentService.GetPayment(id, orgID)
+	payment, err := h.requestService(c).GetPayment(id, orgID)
 	if err != nil {
 		respondError(c, http.StatusNotFound, "GET_PAYMENT_FAILED", "Payment not found", err)
 		return
 	}
 
-	if !h.paymentService.CanUserAccessPayment(userID, userRole, payment, orgID) {
+	if !h.requestService(c).CanUserAccessPayment(userID, userRole, payment, orgID) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "insufficient permissions to access this payment"})
-		h.paymentService.LogPaymentAccess(userID, "DOWNLOAD_RECEIPT", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "DOWNLOAD_RECEIPT", id, false)
 		return
 	}
 
-	pdfBytes, err := h.paymentService.GenerateReceiptPDF(id, orgID)
+	pdfBytes, err := h.requestService(c).GenerateReceiptPDF(id, orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GENERATE_RECEIPT_FAILED", "Failed to generate receipt", err)
 		return
 	}
 
-	h.paymentService.LogPaymentAccess(userID, "DOWNLOAD_RECEIPT", id, true)
+	h.requestService(c).LogPaymentAccess(userID, "DOWNLOAD_RECEIPT", id, true)
 
 	filename := fmt.Sprintf("receipt-%s.pdf", payment.ReceiptNumber)
 	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
@@ -135,7 +135,7 @@ func (h *PaymentHandler) DownloadReceipt(c *gin.Context) {
 func (h *PaymentHandler) DownloadReceiptByToken(c *gin.Context) {
 	token := c.Param("token")
 
-	pdfBytes, filename, err := h.paymentService.DownloadReceiptByToken(token)
+	pdfBytes, filename, err := h.requestService(c).DownloadReceiptByToken(token)
 	if err != nil {
 		respondError(c, http.StatusNotFound, "RECEIPT_LINK_INVALID", "This receipt link is invalid or has expired", err)
 		return
@@ -164,34 +164,34 @@ func (h *PaymentHandler) UpdatePayment(c *gin.Context) {
 	orgID := c.GetInt("org_id")
 
 	// Get existing payment for access verification
-	existingPayment, err := h.paymentService.GetPayment(id, orgID)
+	existingPayment, err := h.requestService(c).GetPayment(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "payment not found"})
 		return
 	}
 
 	// Verify user has access to update this payment
-	if !h.paymentService.CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
+	if !h.requestService(c).CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "insufficient permissions to update this payment"})
-		h.paymentService.LogPaymentAccess(userID, "UPDATE", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "UPDATE", id, false)
 		return
 	}
 
 	// Additional: Accountants should not be able to update (read-only)
 	if userRole == "Accountant" {
 		c.JSON(http.StatusForbidden, gin.H{"error": "accountants have read-only access to payments"})
-		h.paymentService.LogPaymentAccess(userID, "UPDATE", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "UPDATE", id, false)
 		return
 	}
 
-	payment, err := h.paymentService.UpdatePayment(id, &req, userID, orgID)
+	payment, err := h.requestService(c).UpdatePayment(id, &req, userID, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "UPDATE_PAYMENT_FAILED", "Failed to update payment", err)
 		return
 	}
 
 	// Log successful update
-	h.paymentService.LogPaymentAccess(userID, "UPDATE", id, true)
+	h.requestService(c).LogPaymentAccess(userID, "UPDATE", id, true)
 
 	c.JSON(http.StatusOK, payment)
 }
@@ -217,23 +217,23 @@ func (h *PaymentHandler) RecordPaymentTransaction(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	existingPayment, err := h.paymentService.GetPayment(id, orgID)
+	existingPayment, err := h.requestService(c).GetPayment(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "payment not found"})
 		return
 	}
-	if !h.paymentService.CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
+	if !h.requestService(c).CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "insufficient permissions to update this payment"})
-		h.paymentService.LogPaymentAccess(userID, "RECORD_PAYMENT", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "RECORD_PAYMENT", id, false)
 		return
 	}
 	if userRole == "Accountant" {
 		c.JSON(http.StatusForbidden, gin.H{"error": "accountants have read-only access to payments"})
-		h.paymentService.LogPaymentAccess(userID, "RECORD_PAYMENT", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "RECORD_PAYMENT", id, false)
 		return
 	}
 
-	payment, err := h.paymentService.RecordPaymentTransaction(id, &req, userID, orgID)
+	payment, err := h.requestService(c).RecordPaymentTransaction(id, &req, userID, orgID)
 	if err != nil {
 		if strings.Contains(err.Error(), "exceeds the remaining due balance") {
 			respondError(c, http.StatusConflict, "RECORD_PAYMENT_TRANSACTION_EXCEEDS_DUE", err.Error(), err)
@@ -243,7 +243,7 @@ func (h *PaymentHandler) RecordPaymentTransaction(c *gin.Context) {
 		return
 	}
 
-	h.paymentService.LogPaymentAccess(userID, "RECORD_PAYMENT", id, true)
+	h.requestService(c).LogPaymentAccess(userID, "RECORD_PAYMENT", id, true)
 	c.JSON(http.StatusCreated, payment)
 }
 
@@ -260,17 +260,17 @@ func (h *PaymentHandler) GetPaymentTransactions(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	existingPayment, err := h.paymentService.GetPayment(id, orgID)
+	existingPayment, err := h.requestService(c).GetPayment(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "payment not found"})
 		return
 	}
-	if !h.paymentService.CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
+	if !h.requestService(c).CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "insufficient permissions to view this payment"})
 		return
 	}
 
-	txns, err := h.paymentService.GetPaymentTransactions(id, orgID)
+	txns, err := h.requestService(c).GetPaymentTransactions(id, orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_PAYMENT_TRANSACTIONS_FAILED", "Failed to get payment transactions", err)
 		return
@@ -298,29 +298,29 @@ func (h *PaymentHandler) DeletePaymentTransaction(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	existingPayment, err := h.paymentService.GetPayment(id, orgID)
+	existingPayment, err := h.requestService(c).GetPayment(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "payment not found"})
 		return
 	}
-	if !h.paymentService.CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
+	if !h.requestService(c).CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "insufficient permissions to update this payment"})
-		h.paymentService.LogPaymentAccess(userID, "DELETE_PAYMENT_TRANSACTION", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "DELETE_PAYMENT_TRANSACTION", id, false)
 		return
 	}
 	if userRole == "Accountant" {
 		c.JSON(http.StatusForbidden, gin.H{"error": "accountants have read-only access to payments"})
-		h.paymentService.LogPaymentAccess(userID, "DELETE_PAYMENT_TRANSACTION", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "DELETE_PAYMENT_TRANSACTION", id, false)
 		return
 	}
 
-	payment, err := h.paymentService.DeletePaymentTransaction(id, transactionID, userID, orgID)
+	payment, err := h.requestService(c).DeletePaymentTransaction(id, transactionID, userID, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "DELETE_PAYMENT_TRANSACTION_FAILED", "Failed to delete payment transaction", err)
 		return
 	}
 
-	h.paymentService.LogPaymentAccess(userID, "DELETE_PAYMENT_TRANSACTION", id, true)
+	h.requestService(c).LogPaymentAccess(userID, "DELETE_PAYMENT_TRANSACTION", id, true)
 	c.JSON(http.StatusOK, payment)
 }
 
@@ -345,19 +345,19 @@ func (h *PaymentHandler) UploadPaymentTransactionAttachment(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	existingPayment, err := h.paymentService.GetPayment(id, orgID)
+	existingPayment, err := h.requestService(c).GetPayment(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "payment not found"})
 		return
 	}
-	if !h.paymentService.CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
+	if !h.requestService(c).CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "insufficient permissions to update this payment"})
-		h.paymentService.LogPaymentAccess(userID, "UPLOAD_PAYMENT_ATTACHMENT", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "UPLOAD_PAYMENT_ATTACHMENT", id, false)
 		return
 	}
 	if userRole == "Accountant" {
 		c.JSON(http.StatusForbidden, gin.H{"error": "accountants have read-only access to payments"})
-		h.paymentService.LogPaymentAccess(userID, "UPLOAD_PAYMENT_ATTACHMENT", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "UPLOAD_PAYMENT_ATTACHMENT", id, false)
 		return
 	}
 
@@ -385,13 +385,13 @@ func (h *PaymentHandler) UploadPaymentTransactionAttachment(c *gin.Context) {
 		return
 	}
 
-	attachment, err := h.paymentService.UploadPaymentTransactionAttachment(id, transactionID, fileHeader.Filename, data, userID, orgID)
+	attachment, err := h.requestService(c).UploadPaymentTransactionAttachment(id, transactionID, fileHeader.Filename, data, userID, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "UPLOAD_ATTACHMENT_FAILED", "Failed to upload attachment", err)
 		return
 	}
 
-	h.paymentService.LogPaymentAccess(userID, "UPLOAD_PAYMENT_ATTACHMENT", id, true)
+	h.requestService(c).LogPaymentAccess(userID, "UPLOAD_PAYMENT_ATTACHMENT", id, true)
 	c.JSON(http.StatusCreated, attachment)
 }
 
@@ -413,17 +413,17 @@ func (h *PaymentHandler) GetPaymentTransactionAttachments(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	existingPayment, err := h.paymentService.GetPayment(id, orgID)
+	existingPayment, err := h.requestService(c).GetPayment(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "payment not found"})
 		return
 	}
-	if !h.paymentService.CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
+	if !h.requestService(c).CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "insufficient permissions to view this payment"})
 		return
 	}
 
-	attachments, err := h.paymentService.GetPaymentTransactionAttachments(id, transactionID, orgID)
+	attachments, err := h.requestService(c).GetPaymentTransactionAttachments(id, transactionID, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "GET_PAYMENT_ATTACHMENTS_FAILED", "Failed to get payment attachments", err)
 		return
@@ -456,24 +456,24 @@ func (h *PaymentHandler) DownloadPaymentTransactionAttachment(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	existingPayment, err := h.paymentService.GetPayment(id, orgID)
+	existingPayment, err := h.requestService(c).GetPayment(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "payment not found"})
 		return
 	}
-	if !h.paymentService.CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
+	if !h.requestService(c).CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "insufficient permissions to view this payment"})
-		h.paymentService.LogPaymentAccess(userID, "DOWNLOAD_PAYMENT_ATTACHMENT", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "DOWNLOAD_PAYMENT_ATTACHMENT", id, false)
 		return
 	}
 
-	data, fileName, contentType, err := h.paymentService.GetPaymentTransactionAttachmentFile(id, transactionID, attachmentID, orgID)
+	data, fileName, contentType, err := h.requestService(c).GetPaymentTransactionAttachmentFile(id, transactionID, attachmentID, orgID)
 	if err != nil {
 		respondError(c, http.StatusNotFound, "GET_PAYMENT_ATTACHMENT_FAILED", "Attachment not found", err)
 		return
 	}
 
-	h.paymentService.LogPaymentAccess(userID, "DOWNLOAD_PAYMENT_ATTACHMENT", id, true)
+	h.requestService(c).LogPaymentAccess(userID, "DOWNLOAD_PAYMENT_ATTACHMENT", id, true)
 	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%q", fileName))
 	c.Data(http.StatusOK, contentType, data)
 }
@@ -501,28 +501,28 @@ func (h *PaymentHandler) DeletePaymentTransactionAttachment(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	existingPayment, err := h.paymentService.GetPayment(id, orgID)
+	existingPayment, err := h.requestService(c).GetPayment(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "payment not found"})
 		return
 	}
-	if !h.paymentService.CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
+	if !h.requestService(c).CanUserAccessPayment(userID, userRole, existingPayment, orgID) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "insufficient permissions to update this payment"})
-		h.paymentService.LogPaymentAccess(userID, "DELETE_PAYMENT_ATTACHMENT", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "DELETE_PAYMENT_ATTACHMENT", id, false)
 		return
 	}
 	if userRole == "Accountant" {
 		c.JSON(http.StatusForbidden, gin.H{"error": "accountants have read-only access to payments"})
-		h.paymentService.LogPaymentAccess(userID, "DELETE_PAYMENT_ATTACHMENT", id, false)
+		h.requestService(c).LogPaymentAccess(userID, "DELETE_PAYMENT_ATTACHMENT", id, false)
 		return
 	}
 
-	if err := h.paymentService.DeletePaymentTransactionAttachment(id, transactionID, attachmentID, userID, orgID); err != nil {
+	if err := h.requestService(c).DeletePaymentTransactionAttachment(id, transactionID, attachmentID, userID, orgID); err != nil {
 		respondError(c, http.StatusBadRequest, "DELETE_PAYMENT_ATTACHMENT_FAILED", "Failed to delete attachment", err)
 		return
 	}
 
-	h.paymentService.LogPaymentAccess(userID, "DELETE_PAYMENT_ATTACHMENT", id, true)
+	h.requestService(c).LogPaymentAccess(userID, "DELETE_PAYMENT_ATTACHMENT", id, true)
 	c.JSON(http.StatusOK, gin.H{"message": "Attachment deleted successfully"})
 }
 
@@ -567,11 +567,11 @@ func (h *PaymentHandler) GetPayments(c *gin.Context) {
 	var err error
 
 	if buildingID, ok := filters["building_id"].(int); ok {
-		payments, total, err = h.paymentService.GetPaymentsByBuilding(buildingID, page, pageSize, filters)
+		payments, total, err = h.requestService(c).GetPaymentsByBuilding(buildingID, page, pageSize, filters)
 	} else if propertyID, ok := filters["property_id"].(int); ok {
-		payments, total, err = h.paymentService.GetPaymentsByProperty(propertyID, page, pageSize, filters)
+		payments, total, err = h.requestService(c).GetPaymentsByProperty(propertyID, page, pageSize, filters)
 	} else {
-		payments, total, err = h.paymentService.GetPayments(page, pageSize, filters)
+		payments, total, err = h.requestService(c).GetPayments(page, pageSize, filters)
 	}
 
 	if err != nil {
@@ -585,7 +585,7 @@ func (h *PaymentHandler) GetPayments(c *gin.Context) {
 	}
 
 	// Log payment list access with filters for audit trail
-	h.paymentService.LogPaymentAccess(userID, "LIST", 0, true)
+	h.requestService(c).LogPaymentAccess(userID, "LIST", 0, true)
 
 	c.JSON(http.StatusOK, models.PaymentListResponse{
 		Payments:   payments,
@@ -599,7 +599,7 @@ func (h *PaymentHandler) GetPayments(c *gin.Context) {
 // GetDashboardSummary handles GET /dashboard/summary
 func (h *PaymentHandler) GetDashboardSummary(c *gin.Context) {
 	orgID := c.GetInt("org_id")
-	summary, err := h.paymentService.GetDashboardSummaryWithBuildingContext(orgID)
+	summary, err := h.requestService(c).GetDashboardSummaryWithBuildingContext(orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_DASHBOARD_SUMMARY_FAILED", "Failed to retrieve dashboard summary", err)
 		return
@@ -623,7 +623,7 @@ func (h *PaymentHandler) GetBuildingPaymentReport(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	report, err := h.paymentService.GenerateBuildingPaymentReport(buildingID, orgID, startDate, endDate)
+	report, err := h.requestService(c).GenerateBuildingPaymentReport(buildingID, orgID, startDate, endDate)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_BUILDING_PAYMENT_REPORT_FAILED", "Failed to generate building payment report", err)
 		return
@@ -648,7 +648,7 @@ func (h *PaymentHandler) GetPropertyPaymentReport(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	report, err := h.paymentService.GeneratePropertyPaymentReport(propertyID, orgID, startDate, endDate)
+	report, err := h.requestService(c).GeneratePropertyPaymentReport(propertyID, orgID, startDate, endDate)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_PROPERTY_PAYMENT_REPORT_FAILED", "Failed to generate property payment report", err)
 		return
@@ -671,7 +671,7 @@ func (h *PaymentHandler) BulkCreatePayments(c *gin.Context) {
 		req.OrganizationID = orgID
 	}
 
-	payments, errs := h.paymentService.ProcessBulkPayments(requests, userID)
+	payments, errs := h.requestService(c).ProcessBulkPayments(requests, userID)
 
 	errMessages := make([]string, 0, len(errs))
 	for _, e := range errs {
@@ -679,7 +679,7 @@ func (h *PaymentHandler) BulkCreatePayments(c *gin.Context) {
 	}
 
 	// Log bulk operation
-	h.paymentService.LogPaymentAccess(userID, "BULK_CREATE", 0, len(errs) == 0)
+	h.requestService(c).LogPaymentAccess(userID, "BULK_CREATE", 0, len(errs) == 0)
 
 	c.JSON(http.StatusMultiStatus, gin.H{
 		"created": payments,
@@ -700,7 +700,7 @@ func (h *PaymentHandler) SearchLeases(c *gin.Context) {
 		return
 	}
 
-	result, err := h.paymentService.SearchLeases(orgID, query)
+	result, err := h.requestService(c).SearchLeases(orgID, query)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "SEARCH_LEASES_FAILED", "Failed to search leases", err)
 		return
@@ -720,7 +720,7 @@ func (h *PaymentHandler) GenerateMonthlyPayments(c *gin.Context) {
 	orgID := c.GetInt("org_id")
 	userID := c.GetInt("user_id")
 
-	result, err := h.paymentService.GenerateMonthlyPayments(&req, orgID, userID)
+	result, err := h.requestService(c).GenerateMonthlyPayments(&req, orgID, userID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GENERATE_MONTHLY_PAYMENTS_FAILED", "Failed to generate monthly payments", err)
 		return
@@ -745,4 +745,11 @@ func parseDateRange(c *gin.Context) (time.Time, time.Time, error) {
 
 	endDate = endDate.Add(23*time.Hour + 59*time.Minute + 59*time.Second)
 	return startDate, endDate, nil
+}
+
+func (h *PaymentHandler) requestService(c *gin.Context) interfaces.PaymentServiceInterface {
+	if scoped, ok := c.Get("paymentService"); ok {
+		return scoped.(interfaces.PaymentServiceInterface)
+	}
+	return h.paymentService
 }

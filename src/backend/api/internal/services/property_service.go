@@ -262,13 +262,13 @@ func (s *PropertyService) GetPropertyAggregations(id, orgID int) (map[string]int
 // ValidatePropertyAccess validates if a user has access to a property based on their role
 func (s *PropertyService) ValidatePropertyAccess(userRole string, propertyID int) error {
 	// Admin has access to all properties
-	if userRole == "Admin" {
+	if userRole == "Admin" || userRole == "ORG_ADMIN" {
 		return nil
 	}
 
-	// PropertyManager has access to all properties
+	// PropertyManager access requires an assignment-aware resource check.
 	if userRole == "PropertyManager" {
-		return nil
+		return fmt.Errorf("property assignment check required")
 	}
 
 	// Accountant has read-only access to all properties

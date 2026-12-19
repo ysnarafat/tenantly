@@ -18,16 +18,22 @@ import (
 )
 
 type Server struct {
-	config *config.Config
-	db     *sqlx.DB
-	router *gin.Engine
+	passwordResetSender services.PasswordResetEmailSender
+	config              *config.Config
+	db                  *sqlx.DB
+	router              *gin.Engine
 }
 
 func New(cfg *config.Config, db *sqlx.DB) *Server {
+	return newWithPasswordResetSender(cfg, db, nil)
+}
+
+func newWithPasswordResetSender(cfg *config.Config, db *sqlx.DB, sender services.PasswordResetEmailSender) *Server {
 	s := &Server{
-		config: cfg,
-		db:     db,
-		router: gin.Default(),
+		config:              cfg,
+		passwordResetSender: sender,
+		db:                  db,
+		router:              gin.Default(),
 	}
 
 	// Empty/nil means Gin ignores X-Forwarded-For entirely and uses the real
@@ -101,6 +107,7 @@ func (s *Server) setupRoutes() {
 
 	// Initialize services
 	attachmentRepo := repositories.NewAttachmentRepository(s.db)
+	documentHandler := handlers.NewDocumentHandler(services.NewDocumentService(repositories.NewDocumentRepository(s.db), auditService))
 	invitationEmailSender := services.NewSMTPInvitationEmailSender(
 		s.config.EmailProvider.SMTPHost,
 		s.config.EmailProvider.SMTPPort,
@@ -112,6 +119,14 @@ func (s *Server) setupRoutes() {
 	organizationService := services.NewOrganizationService(organizationRepo, userInvitationRepo, auditService, invitationEmailSender)
 	operationsService := services.NewOperationsService(operationsRepo, auditService, invitationEmailSender)
 	userService := services.NewUserServiceWithOrganization(userRepo, auditService, organizationService, userOrgRoleRepo, s.config.JWTSecret, s.config.JWTExpiration)
+	resetSender := s.passwordResetSender
+	if resetSender == nil {
+		resetSender = invitationEmailSender
+	}
+	userService.SetPasswordResetSender(resetSender)
+	assignmentRepo := repositories.NewPropertyAssignmentRepository(s.db)
+	paymentAssignments := services.NewPropertyAssignmentService(assignmentRepo, auditService)
+	assignmentHandler := handlers.NewPropertyAssignmentHandler(paymentAssignments)
 	propertyService := services.NewPropertyService(propertyRepo, auditService)
 	buildingService := services.NewBuildingService(buildingRepo, propertyRepo, auditService, metadataValidator)
 	unitService := services.NewUnitService(unitRepo, buildingRepo, propertyRepo, auditService)
@@ -119,6 +134,7 @@ func (s *Server) setupRoutes() {
 	mfaService := services.NewMFAService(mfaRepo, s.config.NIDProtector, s.config.JWTSecret)
 	leaseService := services.NewLeaseService(leaseRepo, tenantRepo, unitRepo, leaseChargeRepo, attachmentRepo, auditService)
 	paymentService := services.NewPaymentService(paymentRepo, paymentTransactionRepo, paymentTransactionAttachmentRepo, receiptAccessTokenRepo, notificationRepo, leaseRepo, unitRepo, buildingRepo, propertyRepo, auditService, userRepo, s.config.PublicAppURL)
+	paymentService.SetPropertyAssignments(assignmentRepo)
 	billingRunService := services.NewBillingRunService(billingRunRepo, auditService)
 	reportService := services.NewReportService(paymentRepo, propertyRepo)
 	// Initialize handlers
@@ -148,12 +164,13 @@ func (s *Server) setupRoutes() {
 	{
 		// Authentication routes (public)
 		loginRateLimiter := middleware.NewRateLimiter(10, time.Minute)
+		resetRateLimiter := middleware.NewRateLimiter(5, time.Minute)
 		auth := v1.Group("/auth")
 		{
 			auth.POST("/login", middleware.RateLimitMiddleware(loginRateLimiter, auditService), userHandler.Login)
 			auth.POST("/refresh", userHandler.RefreshToken)
-			auth.POST("/reset-password", userHandler.ResetPassword)
-			auth.POST("/confirm-reset-password", userHandler.ConfirmPasswordReset)
+			auth.POST("/reset-password", middleware.RateLimitMiddleware(resetRateLimiter, auditService), userHandler.ResetPassword)
+			auth.POST("/confirm-reset-password", middleware.RateLimitMiddleware(resetRateLimiter, auditService), userHandler.ConfirmPasswordReset)
 			auth.POST("/register-with-invitation", userHandler.RegisterWithInvitation)
 		}
 		opsAuth := v1.Group("/ops/auth")
@@ -186,6 +203,8 @@ func (s *Server) setupRoutes() {
 		protected := v1.Group("/")
 		protected.Use(middleware.AuthRequired(s.config.JWTSecret, auditService))
 		protected.Use(middleware.RequireTokenAudience("customer"))
+		protected.Use(middleware.RequirePropertyAssignments(assignmentRepo))
+		protected.Use(s.propertyScopedServices())
 		// Session timeout middleware can be added later if needed
 		// protected.Use(middleware.SessionTimeoutMiddleware(auditService))
 		{
@@ -210,6 +229,8 @@ func (s *Server) setupRoutes() {
 
 			// User management routes (role-based access)
 			users := protected.Group("/users")
+			users.Use(middleware.RequireOrgContext())
+			users.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				users.GET("", middleware.RequireSuperAdminOrAdmin(), userHandler.GetUsers)
 				users.POST("", middleware.RequireSuperAdminOrAdmin(), userHandler.CreateUser)
@@ -241,6 +262,7 @@ func (s *Server) setupRoutes() {
 
 			support := protected.Group("/support")
 			support.Use(middleware.RequireOrgContext())
+			support.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			support.Use(middleware.RequireOrgAdminContext(userOrgRoleRepo))
 			{
 				support.POST("/cases", operationsHandler.CreateTenantSupportCase)
@@ -249,13 +271,29 @@ func (s *Server) setupRoutes() {
 				support.POST("/cases/:case_id/messages", operationsHandler.CreateTenantSupportCaseMessage)
 			}
 
+			documents := protected.Group("/attachments")
+			documents.Use(middleware.RequireOrgContext())
+			documents.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
+			{
+				documents.GET("", middleware.RequireAnyRole(), documentHandler.List)
+				documents.GET("/targets", middleware.RequireAnyRole(), documentHandler.Targets)
+				documents.POST("", middleware.RequireAdminOrPropertyManager(), documentHandler.Upload)
+				documents.GET("/:attachment_id", middleware.RequireAnyRole(), documentHandler.Get)
+				documents.GET("/:attachment_id/download", middleware.RequireAnyRole(), documentHandler.Download)
+				documents.DELETE("/:attachment_id", middleware.RequireAdminOrPropertyManager(), documentHandler.Delete)
+			}
+
 			// Property management routes
 			properties := protected.Group("/properties")
 			properties.Use(middleware.RequireOrgContext())
+			properties.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				properties.GET("", middleware.RequireAnyRole(), propertyHandler.GetProperties)
+				properties.GET("/:id/managers", middleware.RequireRole(middleware.RoleOrgAdmin, middleware.RoleAdmin), assignmentHandler.List)
+				properties.PUT("/:id/managers/:user_id", middleware.RequireRole(middleware.RoleOrgAdmin, middleware.RoleAdmin), assignmentHandler.Set)
+				properties.DELETE("/:id/managers/:user_id", middleware.RequireRole(middleware.RoleOrgAdmin, middleware.RoleAdmin), assignmentHandler.Set)
 				properties.POST("", middleware.RequireAdminOrPropertyManager(), propertyHandler.CreateProperty)
-				properties.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), handlers.PortfolioAttachmentUploadUnavailable)
+				properties.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), documentHandler.Upload)
 				properties.GET("/search", middleware.RequireAnyRole(), propertyHandler.SearchProperties)
 				properties.GET("/:id", middleware.RequireAnyRole(), propertyHandler.GetProperty)
 				properties.PUT("/:id", middleware.RequireAdminOrPropertyManager(), propertyHandler.UpdateProperty)
@@ -273,10 +311,11 @@ func (s *Server) setupRoutes() {
 			// Building management routes
 			buildings := protected.Group("/buildings")
 			buildings.Use(middleware.RequireOrgContext())
+			buildings.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				buildings.GET("", middleware.RequireAnyRole(), buildingHandler.GetBuildings)
 				buildings.POST("", middleware.RequireAdminOrPropertyManager(), buildingHandler.CreateBuilding)
-				buildings.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), handlers.PortfolioAttachmentUploadUnavailable)
+				buildings.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), documentHandler.Upload)
 				buildings.GET("/search", middleware.RequireAnyRole(), buildingHandler.AdvancedSearchBuildings)
 				buildings.GET("/export", middleware.RequireAnyRole(), buildingHandler.ExportBuildingData)
 				buildings.GET("/types/:type/metadata", middleware.RequireAnyRole(), buildingHandler.GetBuildingMetadataSchema)
@@ -295,6 +334,7 @@ func (s *Server) setupRoutes() {
 			// Unit management routes
 			units := protected.Group("/units")
 			units.Use(middleware.RequireOrgContext())
+			units.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				units.POST("", middleware.RequireAdminOrPropertyManager(), unitHandler.CreateUnit)
 				units.GET("/:id", middleware.RequireAnyRole(), unitHandler.GetUnit)
@@ -308,6 +348,7 @@ func (s *Server) setupRoutes() {
 			// so real handlers can't land here later without access control already in place.
 			shops := protected.Group("/shops")
 			shops.Use(middleware.RequireOrgContext())
+			shops.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				shops.GET("", middleware.RequireAnyRole(), s.handlePlaceholder("Get shops"))
 				shops.POST("", middleware.RequireAdminOrPropertyManager(), s.handlePlaceholder("Create shop"))
@@ -318,6 +359,7 @@ func (s *Server) setupRoutes() {
 
 			tenants := protected.Group("/tenants")
 			tenants.Use(middleware.RequireOrgContext())
+			tenants.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				tenants.GET("", middleware.RequireAnyRole(), tenantHandler.GetAllTenants)
 				tenants.POST("", middleware.RequireAdminOrPropertyManager(), tenantHandler.CreateTenant)
@@ -335,6 +377,7 @@ func (s *Server) setupRoutes() {
 
 			leases := protected.Group("/leases")
 			leases.Use(middleware.RequireOrgContext())
+			leases.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				leases.GET("", middleware.RequireAnyRole(), leaseHandler.GetAllLeases)
 				leases.POST("", middleware.RequireAdminOrPropertyManager(), leaseHandler.CreateLease)
@@ -362,6 +405,7 @@ func (s *Server) setupRoutes() {
 
 			payments := protected.Group("/payments")
 			payments.Use(middleware.RequireOrgContext())
+			payments.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				payments.GET("", middleware.RequireAnyRole(), paymentHandler.GetPayments)
 				payments.POST("", middleware.RequireAdminOrPropertyManager(), paymentHandler.CreatePayment)
@@ -384,6 +428,7 @@ func (s *Server) setupRoutes() {
 
 			billingRuns := protected.Group("/billing-runs")
 			billingRuns.Use(middleware.RequireOrgContext())
+			billingRuns.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				billingRuns.POST("", middleware.RequireAdminOrPropertyManager(), billingRunHandler.Create)
 				billingRuns.GET("/period", middleware.RequireAdminOrPropertyManager(), billingRunHandler.GetByPeriod)
@@ -394,12 +439,14 @@ func (s *Server) setupRoutes() {
 
 			dashboard := protected.Group("/dashboard")
 			dashboard.Use(middleware.RequireOrgContext())
+			dashboard.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				dashboard.GET("/summary", middleware.RequireAnyRole(), paymentHandler.GetDashboardSummary)
 			}
 
 			reports := protected.Group("/reports")
 			reports.Use(middleware.RequireOrgContext())
+			reports.Use(middleware.RequireCurrentMembership(userOrgRoleRepo, userRepo))
 			{
 				reports.GET("/ledger", middleware.RequireAnyRole(), reportHandler.GetFinancialLedger)
 				reports.GET("/collection-summary", middleware.RequireAnyRole(), reportHandler.GetCollectionSummary)

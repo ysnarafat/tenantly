@@ -33,7 +33,7 @@ func (h *LeaseHandler) CreateLease(c *gin.Context) {
 	orgID := c.GetInt("org_id")
 	req.OrganizationID = orgID
 
-	lease, err := h.leaseService.CreateLease(&req, userID)
+	lease, err := h.requestService(c).CreateLease(&req, userID)
 	if err != nil {
 		if err.Error() == "unit already has an active lease" {
 			respondError(c, http.StatusConflict, "CREATE_LEASE_CONFLICT", err.Error(), err)
@@ -55,7 +55,7 @@ func (h *LeaseHandler) GetLeaseByID(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	lease, err := h.leaseService.GetLeaseByID(id, orgID)
+	lease, err := h.requestService(c).GetLeaseByID(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Lease not found"})
 		return
@@ -70,7 +70,7 @@ func (h *LeaseHandler) GetAllLeases(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))
 
-	response, err := h.leaseService.GetAllLeases(page, pageSize, orgID)
+	response, err := h.requestService(c).GetAllLeases(page, pageSize, orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_ALL_LEASES_FAILED", "Failed to retrieve leases", err)
 		return
@@ -96,7 +96,7 @@ func (h *LeaseHandler) UpdateLease(c *gin.Context) {
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
 
-	lease, err := h.leaseService.UpdateLease(id, &req, userID, orgID)
+	lease, err := h.requestService(c).UpdateLease(id, &req, userID, orgID)
 	if err != nil {
 		if err.Error() == "end date must be after start date" {
 			respondError(c, http.StatusBadRequest, "UPDATE_LEASE_INVALID_DATES", err.Error(), err)
@@ -120,7 +120,7 @@ func (h *LeaseHandler) DeleteLease(c *gin.Context) {
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
 
-	if err := h.leaseService.DeleteLease(id, userID, orgID); err != nil {
+	if err := h.requestService(c).DeleteLease(id, userID, orgID); err != nil {
 		respondError(c, http.StatusBadRequest, "DELETE_LEASE_FAILED", "Failed to delete lease", err)
 		return
 	}
@@ -153,7 +153,7 @@ func (h *LeaseHandler) TerminateLease(c *gin.Context) {
 		}
 	}
 
-	if err := h.leaseService.TerminateLease(id, userID, orgID, terminationDateStr); err != nil {
+	if err := h.requestService(c).TerminateLease(id, userID, orgID, terminationDateStr); err != nil {
 		if err.Error() == "lease is not active" {
 			respondError(c, http.StatusConflict, "TERMINATE_LEASE_INACTIVE", err.Error(), err)
 			return
@@ -187,7 +187,7 @@ func (h *LeaseHandler) RenewLease(c *gin.Context) {
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
 
-	lease, err := h.leaseService.RenewLease(id, &req, userID, orgID)
+	lease, err := h.requestService(c).RenewLease(id, &req, userID, orgID)
 	if err != nil {
 		if err.Error() == "only an active lease can be renewed" {
 			respondError(c, http.StatusConflict, "RENEW_LEASE_INACTIVE", err.Error(), err)
@@ -218,7 +218,7 @@ func (h *LeaseHandler) AddLeaseCharge(c *gin.Context) {
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
 
-	charge, err := h.leaseService.AddLeaseCharge(leaseID, &req, userID, orgID)
+	charge, err := h.requestService(c).AddLeaseCharge(leaseID, &req, userID, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "ADD_LEASE_CHARGE_FAILED", "Failed to add lease charge", err)
 		return
@@ -249,7 +249,7 @@ func (h *LeaseHandler) UpdateLeaseCharge(c *gin.Context) {
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
 
-	charge, err := h.leaseService.UpdateLeaseCharge(leaseID, chargeID, &req, userID, orgID)
+	charge, err := h.requestService(c).UpdateLeaseCharge(leaseID, chargeID, &req, userID, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "UPDATE_LEASE_CHARGE_FAILED", "Failed to update lease charge", err)
 		return
@@ -274,7 +274,7 @@ func (h *LeaseHandler) DeleteLeaseCharge(c *gin.Context) {
 	userID := c.GetInt("user_id")
 	orgID := c.GetInt("org_id")
 
-	if err := h.leaseService.RemoveLeaseCharge(leaseID, chargeID, userID, orgID); err != nil {
+	if err := h.requestService(c).RemoveLeaseCharge(leaseID, chargeID, userID, orgID); err != nil {
 		respondError(c, http.StatusBadRequest, "DELETE_LEASE_CHARGE_FAILED", "Failed to remove lease charge", err)
 		return
 	}
@@ -294,7 +294,7 @@ func (h *LeaseHandler) GetLeasesByUnit(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))
 
-	response, err := h.leaseService.GetLeasesByUnit(unitID, page, pageSize, orgID)
+	response, err := h.requestService(c).GetLeasesByUnit(unitID, page, pageSize, orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_LEASES_BY_UNIT_FAILED", "Failed to retrieve leases", err)
 		return
@@ -315,7 +315,7 @@ func (h *LeaseHandler) GetLeasesByTenant(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))
 
-	response, err := h.leaseService.GetLeasesByTenant(tenantID, page, pageSize, orgID)
+	response, err := h.requestService(c).GetLeasesByTenant(tenantID, page, pageSize, orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_LEASES_BY_TENANT_FAILED", "Failed to retrieve leases", err)
 		return
@@ -328,7 +328,7 @@ func (h *LeaseHandler) GetLeasesByTenant(c *gin.Context) {
 func (h *LeaseHandler) GetLeasesDue(c *gin.Context) {
 	orgID := c.GetInt("org_id")
 
-	leasesDue, err := h.leaseService.GetLeasesDue(orgID)
+	leasesDue, err := h.requestService(c).GetLeasesDue(orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_LEASES_DUE_FAILED", "Failed to retrieve due leases", err)
 		return
@@ -341,7 +341,7 @@ func (h *LeaseHandler) GetLeasesDue(c *gin.Context) {
 func (h *LeaseHandler) GetDueSummary(c *gin.Context) {
 	orgID := c.GetInt("org_id")
 
-	summary, err := h.leaseService.GetDueSummary(orgID)
+	summary, err := h.requestService(c).GetDueSummary(orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_DUE_SUMMARY_FAILED", "Failed to retrieve due summary", err)
 		return
@@ -362,7 +362,7 @@ func (h *LeaseHandler) UploadLeaseAttachment(c *gin.Context) {
 	userRole := c.GetString("role")
 	orgID := c.GetInt("org_id")
 
-	existingLease, err := h.leaseService.GetLeaseByID(id, orgID)
+	existingLease, err := h.requestService(c).GetLeaseByID(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Lease not found"})
 		return
@@ -398,7 +398,7 @@ func (h *LeaseHandler) UploadLeaseAttachment(c *gin.Context) {
 	}
 
 	// Handle attachment upload
-	attachment, err := h.leaseService.UploadLeaseAttachment(id, file.Filename, dataBytes, userID, orgID)
+	attachment, err := h.requestService(c).UploadLeaseAttachment(id, file.Filename, dataBytes, userID, orgID)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "UPLOAD_ATTACHMENT_FAILED", "Failed to upload attachment", err)
 		return
@@ -417,7 +417,7 @@ func (h *LeaseHandler) GetLeaseAttachments(c *gin.Context) {
 
 	orgID := c.GetInt("org_id")
 
-	attachments, err := h.leaseService.GetLeaseAttachments(id, orgID)
+	attachments, err := h.requestService(c).GetLeaseAttachments(id, orgID)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "GET_LEASE_ATTACHMENTS_FAILED", "Failed to get lease attachments", err)
 		return
@@ -442,7 +442,7 @@ func (h *LeaseHandler) GetLeaseAttachmentFile(c *gin.Context) {
 
 	orgID := c.GetInt("org_id")
 
-	data, fileName, contentType, err := h.leaseService.GetLeaseAttachmentFile(id, attachmentID, orgID)
+	data, fileName, contentType, err := h.requestService(c).GetLeaseAttachmentFile(id, attachmentID, orgID)
 	if err != nil {
 		respondError(c, http.StatusNotFound, "GET_LEASE_ATTACHMENT_FAILED", "Attachment not found", err)
 		return
@@ -472,7 +472,7 @@ func (h *LeaseHandler) DeleteLeaseAttachment(c *gin.Context) {
 	userRole := c.GetString("role")
 
 	// Verify lease exists and belongs to org
-	lease, err := h.leaseService.GetLeaseByID(id, orgID)
+	lease, err := h.requestService(c).GetLeaseByID(id, orgID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Lease not found"})
 		return
@@ -487,10 +487,17 @@ func (h *LeaseHandler) DeleteLeaseAttachment(c *gin.Context) {
 		return
 	}
 
-	if err := h.leaseService.DeleteLeaseAttachment(id, attachmentID, userID, orgID); err != nil {
+	if err := h.requestService(c).DeleteLeaseAttachment(id, attachmentID, userID, orgID); err != nil {
 		respondError(c, http.StatusBadRequest, "DELETE_LEASE_ATTACHMENT_FAILED", "Failed to delete attachment", err)
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Attachment deleted successfully"})
+}
+
+func (h *LeaseHandler) requestService(c *gin.Context) interfaces.LeaseServiceInterface {
+	if scoped, ok := c.Get("leaseService"); ok {
+		return scoped.(interfaces.LeaseServiceInterface)
+	}
+	return h.leaseService
 }

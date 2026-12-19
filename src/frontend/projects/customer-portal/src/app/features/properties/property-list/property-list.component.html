@@ -27,10 +27,12 @@
         </button>
       </div>
     </div>
-    <button mat-flat-button color="primary" class="add-property-btn" (click)="addProperty()">
-      <mat-icon>add</mat-icon>
-      <span class="button-label">{{ 'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate }}</span>
-    </button>
+    @if (canAdminister()) {
+      <button mat-flat-button color="primary" class="add-property-btn" (click)="addProperty()">
+        <mat-icon>add</mat-icon>
+        <span class="button-label">{{ 'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate }}</span>
+      </button>
+    }
   </div>
 
   <!-- Separated Filter Toolbar -->
@@ -114,6 +116,7 @@
     <div class="properties-grid">
       @for (property of displayedProperties(); track property.id) {
         <app-property-card
+          [canDelete]="canAdminister()"
           [property]="property"
           (toggleProperty)="toggleProperty($event)"
           (editProperty)="editProperty($event)"
@@ -159,10 +162,17 @@
         } @else {
           <h2>{{ 'PROPERTY_LIST.EMPTY_STATE.TITLE' | translate }}</h2>
           <p>{{ 'PROPERTY_LIST.EMPTY_STATE.DESCRIPTION' | translate }}</p>
-          <button mat-flat-button color="primary" class="add-property-btn" (click)="addProperty()">
-            <mat-icon>add</mat-icon>
-            <span>{{ 'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate }}</span>
-          </button>
+          @if (canAdminister()) {
+            <button
+              mat-flat-button
+              color="primary"
+              class="add-property-btn"
+              (click)="addProperty()"
+            >
+              <mat-icon>add</mat-icon>
+              <span>{{ 'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate }}</span>
+            </button>
+          }
         }
       </mat-card>
     }
@@ -213,14 +223,16 @@
   }
 
   <!-- Mobile Context Floating Action Button -->
-  <button
-    mat-fab
-    color="primary"
-    class="mobile-fab"
-    type="button"
-    (click)="addProperty()"
-    [attr.aria-label]="'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate"
-  >
-    <mat-icon>add</mat-icon>
-  </button>
+  @if (canAdminister()) {
+    <button
+      mat-fab
+      color="primary"
+      class="mobile-fab"
+      type="button"
+      (click)="addProperty()"
+      [attr.aria-label]="'PROPERTY_LIST.BUTTONS.ADD_PROPERTY' | translate"
+    >
+      <mat-icon>add</mat-icon>
+    </button>
+  }
 </div>

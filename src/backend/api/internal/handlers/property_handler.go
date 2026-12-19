@@ -38,7 +38,7 @@ func (h *PropertyHandler) CreateProperty(c *gin.Context) {
 	orgID := c.GetInt("org_id")
 	req.OrganizationID = orgID
 
-	property, err := h.propertyService.CreateProperty(&req, userID.(int))
+	property, err := h.requestService(c).CreateProperty(&req, userID.(int))
 	if err != nil {
 		if err.Error() == "property name already exists" || err.Error() == "property code already exists" {
 			respondError(c, http.StatusConflict, "PROPERTY_CONFLICT", "A property with this name or code already exists", err)
@@ -81,7 +81,7 @@ func (h *PropertyHandler) GetProperties(c *gin.Context) {
 		filters["search"] = search
 	}
 
-	properties, total, err := h.propertyService.ListProperties(filters, page, pageSize)
+	properties, total, err := h.requestService(c).ListProperties(filters, page, pageSize)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve properties"})
 		return
@@ -120,7 +120,7 @@ func (h *PropertyHandler) GetProperty(c *gin.Context) {
 	orgID := c.GetInt("org_id")
 
 	if includeStats {
-		property, err := h.propertyService.GetPropertyWithStats(id, orgID)
+		property, err := h.requestService(c).GetPropertyWithStats(id, orgID)
 		if err != nil {
 			if strings.Contains(err.Error(), "property not found") {
 				c.JSON(http.StatusNotFound, gin.H{"error": "Property not found"})
@@ -134,7 +134,7 @@ func (h *PropertyHandler) GetProperty(c *gin.Context) {
 
 		// Add building information if requested
 		if includeBuildings {
-			buildingStats, err := h.propertyService.GetPropertyBuildingSummary(id)
+			buildingStats, err := h.requestService(c).GetPropertyBuildingSummary(id)
 			if err == nil {
 				response["building_summary"] = buildingStats
 			}
@@ -142,7 +142,7 @@ func (h *PropertyHandler) GetProperty(c *gin.Context) {
 
 		c.JSON(http.StatusOK, response)
 	} else {
-		property, err := h.propertyService.GetProperty(id, orgID)
+		property, err := h.requestService(c).GetProperty(id, orgID)
 		if err != nil {
 			if strings.Contains(err.Error(), "property not found") {
 				c.JSON(http.StatusNotFound, gin.H{"error": "Property not found"})
@@ -156,7 +156,7 @@ func (h *PropertyHandler) GetProperty(c *gin.Context) {
 
 		// Add basic building count if requested
 		if includeBuildings {
-			buildingCount, err := h.propertyService.GetPropertyBuildingCount(id)
+			buildingCount, err := h.requestService(c).GetPropertyBuildingCount(id)
 			if err == nil {
 				response["building_count"] = buildingCount
 			}
@@ -189,7 +189,7 @@ func (h *PropertyHandler) UpdateProperty(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	property, err := h.propertyService.UpdateProperty(id, &req, userID.(int), orgID)
+	property, err := h.requestService(c).UpdateProperty(id, &req, userID.(int), orgID)
 	if err != nil {
 		if strings.Contains(err.Error(), "property not found") {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Property not found"})
@@ -223,7 +223,7 @@ func (h *PropertyHandler) DeleteProperty(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	err = h.propertyService.DeleteProperty(id, userID.(int), orgID)
+	err = h.requestService(c).DeleteProperty(id, userID.(int), orgID)
 	if err != nil {
 		if strings.Contains(err.Error(), "property not found") {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Property not found"})
@@ -251,7 +251,7 @@ func (h *PropertyHandler) GetPropertyAggregations(c *gin.Context) {
 	}
 
 	orgID := c.GetInt("org_id")
-	aggregations, err := h.propertyService.GetPropertyAggregations(id, orgID)
+	aggregations, err := h.requestService(c).GetPropertyAggregations(id, orgID)
 	if err != nil {
 		if strings.Contains(err.Error(), "property not found") {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Property not found"})
@@ -287,7 +287,7 @@ func (h *PropertyHandler) SearchProperties(c *gin.Context) {
 		}
 	}
 
-	properties, total, err := h.propertyService.SearchProperties(searchTerm, filters, page, pageSize)
+	properties, total, err := h.requestService(c).SearchProperties(searchTerm, filters, page, pageSize)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to search properties"})
 		return
@@ -310,4 +310,11 @@ func (h *PropertyHandler) SearchProperties(c *gin.Context) {
 			"has_prev":     hasPrev,
 		},
 	})
+}
+
+func (h *PropertyHandler) requestService(c *gin.Context) *services.PropertyService {
+	if scoped, ok := c.Get("propertyService"); ok {
+		return scoped.(*services.PropertyService)
+	}
+	return h.propertyService
 }

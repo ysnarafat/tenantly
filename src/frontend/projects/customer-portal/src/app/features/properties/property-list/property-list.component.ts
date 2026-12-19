@@ -1,3 +1,4 @@
+import { selectUserRole } from '../../../store/auth/auth.selectors';
 import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 
 import { RouterModule } from '@angular/router';
@@ -72,6 +73,9 @@ export class PropertyListComponent implements OnInit {
   private dialog = inject(MatDialog);
   private paymentService = inject(PaymentService);
   private snackBar = inject(MatSnackBar);
+
+  readonly role = this.store.selectSignal(selectUserRole);
+  readonly canAdminister = computed(() => ['Admin', 'ORG_ADMIN'].includes(this.role() ?? ''));
 
   // Store selectors
   properties = this.store.selectSignal(selectAllProperties);
@@ -354,6 +358,7 @@ export class PropertyListComponent implements OnInit {
 
   // Property CRUD handlers
   addProperty() {
+    if (!this.canAdminister()) return;
     const dialogRef = this.dialog.open(PropertyFormDialogComponent, {
       maxWidth: '95vw',
       width: '600px',
@@ -371,7 +376,11 @@ export class PropertyListComponent implements OnInit {
     const dialogRef = this.dialog.open(PropertyFormDialogComponent, {
       maxWidth: '95vw',
       width: '600px',
-      data: { mode: 'edit', property, onDelete: () => this.deleteProperty(property) },
+      data: {
+        mode: 'edit',
+        property,
+        onDelete: this.canAdminister() ? () => this.deleteProperty(property) : undefined,
+      },
     });
 
     dialogRef.afterClosed().subscribe((result) => {
@@ -419,7 +428,12 @@ export class PropertyListComponent implements OnInit {
     const dialogRef = this.dialog.open(BuildingFormDialogComponent, {
       maxWidth: '95vw',
       width: '760px',
-      data: { mode: 'edit', building, property, onDelete: () => this.deleteBuilding(building) },
+      data: {
+        mode: 'edit',
+        building,
+        property,
+        onDelete: this.canAdminister() ? () => this.deleteBuilding(building) : undefined,
+      },
     });
 
     dialogRef.afterClosed().subscribe((result) => {
