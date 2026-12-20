@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly encrypted Tenantly database backup
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Asia/Dhaka
+Persistent=true
+RandomizedDelaySec=300
+Unit=tenantly-db-backup.service
+
+[Install]
+WantedBy=timers.target
