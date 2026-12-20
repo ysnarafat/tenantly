@@ -36,7 +36,7 @@ if (selected('api')) {
     process.exit(1);
   }
   run('src/backend/api', 'go', ['vet', './...']);
-  run('src/backend/api', 'go', ['test', './internal/...']);
+  run('src/backend/api', 'go', ['test', './...']);
   run('src/backend/api', 'go', ['build', './...']);
 }
 if (selected('frontend')) {

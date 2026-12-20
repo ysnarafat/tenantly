@@ -1,0 +1,140 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.dialog-heading {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  h2 {
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  h2::before {
+    display: none;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 0.875rem;
+    color: var(--md-on-surface-variant);
+  }
+}
+
+.dialog-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.dialog-form {
+  container: property-editor / inline-size;
+  display: grid;
+  gap: 12px;
+  padding-block: 16px;
+}
+
+.dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 12px 16px;
+}
+
+.dialog-grid > mat-form-field {
+  min-inline-size: 0;
+}
+
+.unit-area-select {
+  margin-inline-end: 0.5rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+@container property-editor (min-width: 30rem) {
+  .dialog-grid-wide-first {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+@container property-editor (min-width: 36rem) {
+  .dialog-grid-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dialog-grid-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.amenities {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dialog-actions {
+  gap: 8px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--md-outline-variant);
+
+  .save-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+
+  button {
+    border-radius: 9999px;
+  }
+
+  button[color='warn'] {
+    color: var(--md-error);
+  }
+}
+
+@media (max-width: 480px) {
+  .dialog-header,
+  .dialog-actions {
+    padding-inline: 16px;
+  }
+
+  .dialog-header {
+    gap: 12px;
+  }
+
+  .dialog-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .dialog-actions button {
+    min-height: 44px;
+  }
+}

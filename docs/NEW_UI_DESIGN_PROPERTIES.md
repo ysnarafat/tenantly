@@ -1,7 +1,10 @@
 # Idea: Properties list + detail page redesign
 
-Status: **idea / not started**. Captured from two mockups the user shared, with an
-effort estimate. No implementation yet.
+Status: **historical design proposal**. Property/building detail pages and the
+property hierarchy redesign have since been implemented. The estimates and
+"already exists" notes below describe the original proposal, not the current
+backlog. Maintenance/ticketing and market insights remain outside the pilot; see
+[MVP_PILOT_PLAN.md](MVP_PILOT_PLAN.md) for the current release scope.
 
 ## Mockups being targeted
 

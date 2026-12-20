@@ -1,3 +1,6 @@
+import { AuthService } from '../../../core/services/auth.service';
+import { AttachmentService } from '../../../core/services/attachment.service';
+import { PropertyAssignmentService } from '../../../core/services/property-assignment.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -123,6 +126,9 @@ describe('PropertyDetail', () => {
     await TestBed.configureTestingModule({
       imports: [PropertyDetail, TranslateModule.forRoot()],
       providers: [
+        { provide: AuthService, useValue: { getUserRole: () => 'Admin' } },
+        { provide: AttachmentService, useValue: { getAttachmentsByEntity: () => of([]) } },
+        { provide: PropertyAssignmentService, useValue: { list: () => of({ managers: [] }) } },
         { provide: PropertyService, useValue: propertyServiceSpy },
         { provide: BuildingService, useValue: buildingServiceSpy },
         { provide: UnitService, useValue: unitServiceSpy },

@@ -155,9 +155,9 @@ test.describe('Payments page', () => {
       await page.locator('.tree-filters-row button').last().click();
 
       // Either data cards or empty state should appear — not a spinner indefinitely
-      await expect(
-        page.locator('.empty-card, [class*="property-card"]')
-      ).toBeVisible({ timeout: 15_000 });
+      await expect(page.locator('.empty-card, [class*="property-card"]')).toBeVisible({
+        timeout: 15_000,
+      });
     });
 
     test('changing month filter and reloading updates tree', async ({ page }) => {

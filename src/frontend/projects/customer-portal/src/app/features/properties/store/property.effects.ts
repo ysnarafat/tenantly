@@ -1,3 +1,4 @@
+import { collectPropertyPages } from '../collect-property-pages';
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
@@ -17,10 +18,12 @@ export class PropertyEffects {
     this.actions$.pipe(
       ofType(PropertyActions.loadProperties),
       mergeMap(({ active }) =>
-        this.propertyService.getProperties({ active }).pipe(
-          map((response) =>
-            PropertyActions.loadPropertiesSuccess({ properties: response.properties })
-          ),
+        collectPropertyPages((page) =>
+          this.propertyService
+            .getProperties({ active, page })
+            .pipe(map(({ properties, pagination }) => ({ items: properties, pagination })))
+        ).pipe(
+          map((properties) => PropertyActions.loadPropertiesSuccess({ properties })),
           catchError((error) => of(PropertyActions.loadPropertiesFailure({ error: error.message })))
         )
       )

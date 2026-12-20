@@ -19,8 +19,8 @@ func NewAttachmentRepository(db *sqlx.DB) *AttachmentRepository {
 	return &AttachmentRepository{db: db}
 }
 
-const tenantAttachmentCols = `id, tenant_id, file_name, content_type, file_size, blob, uploaded_at`
-const leaseAttachmentCols = `id, lease_id, file_name, content_type, file_size, blob, uploaded_at`
+const tenantAttachmentCols = `id, tenant_id, NULL::bigint AS lease_id, file_name, content_type, file_size, blob, uploaded_at`
+const leaseAttachmentCols = `id, NULL::bigint AS tenant_id, lease_id, file_name, content_type, file_size, blob, uploaded_at`
 
 func scanAttachment(row interface {
 	Scan(...interface{}) error

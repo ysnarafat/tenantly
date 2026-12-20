@@ -1,64 +1,91 @@
-<h2 mat-dialog-title>
-  <mat-icon>{{ isEditMode ? 'edit' : 'add_business' }}</mat-icon>
-  {{ (isEditMode ? 'BUILDING_FORM_DIALOG.TITLE_EDIT' : 'BUILDING_FORM_DIALOG.TITLE_CREATE') |
-  translate }}
-</h2>
-
-<mat-dialog-content>
-  <div class="property-context">
-    <mat-icon>business</mat-icon>
-    <span>{{ propertyName }}</span>
+<header class="dialog-header">
+  <span class="dialog-icon"><mat-icon>domain</mat-icon></span>
+  <div class="dialog-heading">
+    <h2 mat-dialog-title>
+      {{ (isEditMode ? 'BUILDING_FORM_DIALOG.TITLE_EDIT' : 'BUILDING_FORM_DIALOG.TITLE_CREATE') |
+      translate }}
+    </h2>
+    <p>
+      {{ data.property.property_name }} @if (data.property.property_code) { ({{
+      data.property.property_code }}) }
+    </p>
   </div>
-
-  <form [formGroup]="buildingForm" class="building-form">
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.BUILDING_NAME' | translate }}</mat-label>
-      <input
-        matInput
-        formControlName="building_name"
-        [placeholder]="'BUILDING_FORM_DIALOG.PLACEHOLDERS.BUILDING_NAME' | translate"
-        required
-      />
-      <mat-icon matPrefix>apartment</mat-icon>
-      <mat-error>{{ getErrorMessage('building_name') }}</mat-error>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.BUILDING_CODE' | translate }}</mat-label>
-      <input
-        matInput
-        formControlName="building_code"
-        [placeholder]="'BUILDING_FORM_DIALOG.PLACEHOLDERS.BUILDING_CODE' | translate"
-        required
-      />
-      <mat-icon matPrefix>tag</mat-icon>
-      @if (!isEditMode) {
-      <mat-hint>{{ 'BUILDING_FORM_DIALOG.HINTS.BUILDING_CODE' | translate }}</mat-hint>
-      }
-      <mat-error>{{ getErrorMessage('building_code') }}</mat-error>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.BUILDING_TYPE' | translate }}</mat-label>
-      <mat-select formControlName="building_type" required>
-        @for (type of buildingTypes; track type) {
-        <mat-option [value]="type"> {{ type }} </mat-option>
+  <button
+    mat-icon-button
+    type="button"
+    (click)="onCancel()"
+    [disabled]="loading()"
+    [attr.aria-label]="'COMMON.BUTTONS.CLOSE' | translate"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+<mat-dialog-content>
+  <form id="building-editor" [formGroup]="buildingForm" (ngSubmit)="onSubmit()" class="dialog-form">
+    <div class="dialog-grid dialog-grid-wide-first">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.BUILDING_NAME' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="building_name"
+          [placeholder]="'BUILDING_FORM_DIALOG.PLACEHOLDERS.BUILDING_NAME' | translate"
+          required
+        />
+        <mat-icon matPrefix>apartment</mat-icon>
+        <mat-error>{{ getErrorMessage('building_name') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.BUILDING_CODE' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="building_code"
+          [placeholder]="'BUILDING_FORM_DIALOG.PLACEHOLDERS.BUILDING_CODE' | translate"
+          required
+        />
+        <mat-icon matPrefix>tag</mat-icon>
+        @if (!isEditMode) {
+        <mat-hint>{{ 'BUILDING_FORM_DIALOG.HINTS.BUILDING_CODE' | translate }}</mat-hint>
         }
-      </mat-select>
-      <mat-icon matPrefix>category</mat-icon>
-      <mat-error>{{ getErrorMessage('building_type') }}</mat-error>
-    </mat-form-field>
-
-    <div class="form-row">
-      <mat-form-field appearance="outline" class="half-width">
+        <mat-error>{{ getErrorMessage('building_code') }}</mat-error>
+      </mat-form-field>
+    </div>
+    <div class="dialog-grid" [class.dialog-grid-three]="isEditMode">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.BUILDING_TYPE' | translate }}</mat-label>
+        <mat-select formControlName="building_type" required>
+          @for (type of buildingTypes; track type) {
+          <mat-option [value]="type">
+            {{ ('PROPERTY_LIST.TYPES.' + type) | translate }}
+          </mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>category</mat-icon>
+        <mat-error>{{ getErrorMessage('building_type') }}</mat-error>
+      </mat-form-field>
+      @if (isEditMode) {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PROPERTY_LIST.TABLE.STATUS' | translate }}</mat-label>
+        <mat-select formControlName="active_status">
+          <mat-option [value]="true">{{ 'COMMON.STATUS.ACTIVE' | translate }}</mat-option>
+          <mat-option [value]="false">{{ 'COMMON.STATUS.INACTIVE' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      }
+      <mat-form-field appearance="outline">
         <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.TOTAL_FLOORS' | translate }}</mat-label>
-        <input matInput type="number" formControlName="total_floors" placeholder="e.g., 10" />
+        <input matInput type="number" formControlName="total_floors" required />
         <mat-icon matPrefix>layers</mat-icon>
         <mat-hint>{{ 'BUILDING_FORM_DIALOG.HINTS.TOTAL_FLOORS' | translate }}</mat-hint>
         <mat-error>{{ getErrorMessage('total_floors') }}</mat-error>
       </mat-form-field>
-
-      <mat-form-field appearance="outline" class="half-width">
+    </div>
+    <div class="dialog-grid dialog-grid-four">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.PLANNED_UNITS' | translate }}</mat-label>
+        <input matInput type="number" formControlName="planned_units" />
+        <mat-error>{{ getErrorMessage('planned_units') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.CONSTRUCTION_YEAR' | translate }}</mat-label>
         <input
           matInput
@@ -70,33 +97,68 @@
         <mat-hint>{{ 'BUILDING_FORM_DIALOG.HINTS.CONSTRUCTION_YEAR' | translate }}</mat-hint>
         <mat-error>{{ getErrorMessage('construction_year') }}</mat-error>
       </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.ELEVATORS' | translate }}</mat-label>
+        <input matInput type="number" formControlName="elevator_count" />
+        <mat-error>{{ getErrorMessage('elevator_count') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.PARKING' | translate }}</mat-label>
+        <input matInput type="number" formControlName="parking_spaces" />
+        <mat-error>{{ getErrorMessage('parking_spaces') }}</mat-error>
+      </mat-form-field>
     </div>
-
-    <div class="checkbox-field">
-      <mat-checkbox formControlName="has_elevator">
-        <mat-icon>elevator</mat-icon>
-        {{ 'BUILDING_FORM_DIALOG.FIELDS.HAS_ELEVATOR' | translate }}
-      </mat-checkbox>
+    <mat-form-field appearance="outline"
+      ><mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.ADDRESS_OVERRIDE' | translate }}</mat-label
+      ><input matInput formControlName="address_override" />
+      <mat-error>{{ getErrorMessage('address_override') }}</mat-error>
+    </mat-form-field>
+    <div class="amenities">
+      <strong id="building-amenities-label"
+        >{{ 'BUILDING_FORM_DIALOG.FIELDS.AMENITIES' | translate }}</strong
+      >
+      <mat-chip-listbox
+        formControlName="amenities"
+        multiple
+        aria-labelledby="building-amenities-label"
+      >
+        @for (amenity of amenityOptions; track amenity) {
+        <mat-chip-option [value]="amenity"
+          >{{ ('BUILDING_FORM_DIALOG.AMENITIES.' + amenity) | translate }}</mat-chip-option
+        >
+        }
+      </mat-chip-listbox>
     </div>
+    <mat-form-field appearance="outline"
+      ><mat-label>{{ 'BUILDING_FORM_DIALOG.FIELDS.NOTES' | translate }}</mat-label
+      ><textarea matInput formControlName="notes" rows="3"></textarea>
+      <mat-error>{{ getErrorMessage('notes') }}</mat-error>
+    </mat-form-field>
+    <app-property-attachment-picker
+      prompt="PROPERTY_ATTACHMENTS.FIELD.BUILDING_PROMPT"
+      [disabled]="loading()"
+    />
   </form>
 </mat-dialog-content>
-
-<mat-dialog-actions align="end">
-  <button mat-button (click)="onCancel()" [disabled]="loading()">
-    <mat-icon>close</mat-icon>
-    {{ 'COMMON.BUTTONS.CANCEL' | translate }}
+<mat-dialog-actions class="dialog-actions">
+  @if (isEditMode && data.onDelete) {
+  <button mat-button color="warn" type="button" (click)="requestDelete()">
+    <mat-icon>delete</mat-icon>{{ 'COMMON.BUTTONS.DELETE' | translate }}
   </button>
-  <button
-    mat-flat-button
-    color="primary"
-    (click)="onSubmit()"
-    [disabled]="buildingForm.invalid || loading()"
-  >
-    @if (loading()) {
-    <mat-spinner diameter="18"></mat-spinner>
-    } @else {
-    <mat-icon>{{ isEditMode ? 'save' : 'add' }}</mat-icon>
-    } {{ (isEditMode ? 'BUILDING_FORM_DIALOG.BUTTONS.UPDATE' :
-    'BUILDING_FORM_DIALOG.BUTTONS.CREATE') | translate }}
-  </button>
+  }
+  <div class="save-actions">
+    <button mat-button type="button" (click)="onCancel()" [disabled]="loading()">
+      {{ 'COMMON.BUTTONS.CANCEL' | translate }}
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      form="building-editor"
+      [disabled]="buildingForm.invalid || loading()"
+    >
+      @if (loading()) { <mat-spinner diameter="18" /> } @else {
+      <mat-icon>{{ isEditMode ? 'check' : 'add' }}</mat-icon> } {{ (isEditMode ?
+      'BUILDING_FORM_DIALOG.BUTTONS.UPDATE' : 'BUILDING_FORM_DIALOG.BUTTONS.CREATE') | translate }}
+    </button>
+  </div>
 </mat-dialog-actions>

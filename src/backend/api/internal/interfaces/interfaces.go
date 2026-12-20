@@ -17,6 +17,7 @@ type UserRepositoryInterface interface {
 	Update(id int, updates map[string]any) error
 	Delete(id int) error
 	CreateResetToken(token *models.ResetPasswordToken) error
+	CompletePasswordReset(token, passwordHash string) error
 	GetResetToken(token string) (*models.ResetPasswordToken, error)
 	MarkResetTokenUsed(tokenID int) error
 	CleanupExpiredTokens() error
@@ -400,6 +401,7 @@ type LeaseRepositoryInterface interface {
 	RenewLease(oldLeaseID int, req *models.RenewLeaseRequest) (*models.Lease, error)
 	HasActiveLeaseOnUnit(unitID int, excludeLeaseID *int) (bool, error)
 	HasActiveLeaseForTenant(tenantID int) (bool, error)
+	CountActiveLeasesForTenant(tenantID, orgID int) (int, error)
 	HasPayableLeaseForUnitAndTenant(unitID, tenantID int) (bool, error)
 	GetLeasesDueForMonth(orgID int) ([]models.LeaseDue, error)
 	GetDueSummary(orgID int) (*models.DueSummary, error)

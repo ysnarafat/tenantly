@@ -40,6 +40,29 @@ describe('BuildingService', () => {
     httpMock.verify();
   });
 
+  it('returns the persisted building after creating it', () => {
+    const { property_id, building_name, building_code, building_type } = mockBuildingWithStats;
+    service
+      .createBuilding({ property_id, building_name, building_code, building_type })
+      .subscribe((building) => expect(building).toEqual(mockBuildingWithStats));
+
+    const request = httpMock.expectOne(apiUrl);
+    expect(request.request.method).toBe('POST');
+    request.flush({ building: mockBuildingWithStats });
+  });
+
+  it('returns the persisted building after updating it', () => {
+    const building_name = 'Block B';
+    const updated = { ...mockBuildingWithStats, building_name };
+    service
+      .updateBuilding(updated.id, { building_name })
+      .subscribe((building) => expect(building).toEqual(updated));
+
+    const request = httpMock.expectOne(`${apiUrl}/${updated.id}`);
+    expect(request.request.method).toBe('PUT');
+    request.flush({ building: updated });
+  });
+
   describe('getBuildingWithStats', () => {
     it('GETs the building by id with the include_stats param', () => {
       service.getBuildingWithStats(1).subscribe();

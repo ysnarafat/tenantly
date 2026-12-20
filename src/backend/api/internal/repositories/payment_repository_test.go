@@ -1474,7 +1474,7 @@ func TestPaymentRepository_SearchLeases(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to create lease: %v", err)
 		}
-		if _, err := db.Exec(`UPDATE leases SET end_date = $1 WHERE id = $2`, time.Now().AddDate(0, 0, -1), lease.ID); err != nil {
+		if _, err := db.Exec(`UPDATE leases SET end_date = CURRENT_DATE - 1 WHERE id = $1`, lease.ID); err != nil {
 			t.Fatalf("failed to force end_date into the past: %v", err)
 		}
 

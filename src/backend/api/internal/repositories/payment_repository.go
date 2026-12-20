@@ -13,7 +13,8 @@ import (
 
 // PaymentRepository implements PaymentRepositoryInterface using sqlx.
 type PaymentRepository struct {
-	db *sqlx.DB
+	scope *PropertyScope
+	db    *sqlx.DB
 }
 
 // NewPaymentRepository creates a new PaymentRepository.
@@ -239,7 +240,7 @@ func (r *PaymentRepository) GetBuildingPaymentsInPeriod(buildingID int, startDat
 
 // GetBuildingPaymentStats returns aggregate payment stats for a building in a date range.
 func (r *PaymentRepository) GetBuildingPaymentStats(buildingID int, startDate, endDate time.Time) (interface{}, error) {
-	const q = `
+	q := `
 		SELECT
 			COUNT(*) AS total_records,
 			COALESCE(SUM(amount_due), 0)  AS total_due,
@@ -261,7 +262,7 @@ func (r *PaymentRepository) GetBuildingPaymentStats(buildingID int, startDate, e
 
 // GetPropertyPaymentStats returns aggregate payment stats for a property in a date range.
 func (r *PaymentRepository) GetPropertyPaymentStats(propertyID int, startDate, endDate time.Time) (interface{}, error) {
-	const q = `
+	q := `
 		SELECT
 			COUNT(*) AS total_records,
 			COALESCE(SUM(amount_due), 0)  AS total_due,
@@ -340,7 +341,7 @@ func (r *PaymentRepository) GetBatchPropertyPaymentStats(propertyIDs []int, star
 
 // GetSystemPaymentStats returns system-wide aggregate payment stats for a date range.
 func (r *PaymentRepository) GetSystemPaymentStats(startDate, endDate time.Time) (interface{}, error) {
-	const q = `
+	q := `
 		SELECT
 			COUNT(*) AS total_records,
 			COALESCE(SUM(amount_due), 0)  AS total_due,
@@ -362,18 +363,18 @@ func (r *PaymentRepository) GetSystemPaymentStats(startDate, endDate time.Time) 
 
 // GetDashboardSummary returns payment summary scoped to the given organisation.
 func (r *PaymentRepository) GetDashboardSummary(orgID int) (*models.DashboardSummary, error) {
-	const q = `
+	q := `
 		SELECT
 			COALESCE(SUM(amount_due), 0)  AS total_due,
 			COALESCE(SUM(amount_paid), 0) AS total_paid,
 			COALESCE(SUM(CASE WHEN status != 'Paid' THEN amount_due - amount_paid ELSE 0 END), 0) AS total_pending,
 			COALESCE(SUM(CASE WHEN status='Overdue' THEN amount_due - amount_paid ELSE 0 END), 0) AS total_overdue,
-			(SELECT COUNT(DISTINCT id) FROM properties WHERE organization_id = $1) AS property_count,
-			(SELECT COUNT(DISTINCT id) FROM buildings WHERE organization_id = $1) AS building_count,
-			(SELECT COUNT(DISTINCT id) FROM units     WHERE active = true AND organization_id = $1) AS unit_count,
-			(SELECT COUNT(DISTINCT id) FROM tenants   WHERE active = true AND organization_id = $1) AS tenant_count
+			(SELECT COUNT(DISTINCT id) FROM properties WHERE organization_id = $1` + r.scope.andProperties("properties.id") + `) AS property_count,
+			(SELECT COUNT(DISTINCT id) FROM buildings WHERE organization_id = $1` + r.scope.andProperties("buildings.property_id") + `) AS building_count,
+			(SELECT COUNT(DISTINCT id) FROM units     WHERE active = true AND organization_id = $1` + r.scope.andProperties("units.property_id") + `) AS unit_count,
+			(SELECT COUNT(DISTINCT id) FROM tenants   WHERE active = true AND organization_id = $1` + r.scope.andTenants("tenants.id") + `) AS tenant_count
 		FROM payments
-		WHERE organization_id = $1`
+		WHERE organization_id = $1` + r.scope.andProperties("payments.property_id") + ``
 	var row dashboardRow
 	if err := r.db.GetContext(context.Background(), &row, q, orgID); err != nil {
 		return nil, fmt.Errorf("failed to get dashboard summary: %w", err)
@@ -396,7 +397,7 @@ func (r *PaymentRepository) GetDashboardSummary(orgID int) (*models.DashboardSum
 
 // GetBuildingLevelSummary returns a map with building-level aggregate totals.
 func (r *PaymentRepository) GetBuildingLevelSummary() (map[string]interface{}, error) {
-	const q = `
+	q := `
 		SELECT
 			COUNT(DISTINCT building_id)   AS total_buildings,
 			COALESCE(SUM(amount_due), 0)  AS total_due,
@@ -417,7 +418,7 @@ func (r *PaymentRepository) GetBuildingLevelSummary() (map[string]interface{}, e
 // Uses positional scan because LeaseSearchResult.LeaseEndDate is time.Time but the DB column is nullable.
 func (r *PaymentRepository) SearchLeases(orgID int, query string) ([]*models.LeaseSearchResult, error) {
 	searchPattern := "%" + query + "%"
-	const q = `
+	q := `
 		SELECT
 			l.id                           AS lease_id,
 			COALESCE(t.id, 0)              AS tenant_id,
@@ -446,7 +447,7 @@ func (r *PaymentRepository) SearchLeases(orgID int, query string) ([]*models.Lea
 		LEFT JOIN units u      ON l.unit_id = u.id
 		LEFT JOIN buildings b  ON u.building_id = b.id
 		LEFT JOIN properties p ON u.property_id = p.id
-		WHERE l.organization_id = $1
+		WHERE l.organization_id = $1` + r.scope.andUnits("l.unit_id") + `
 			AND l.active = true
 			AND l.end_date >= CURRENT_DATE
 			AND (
@@ -582,4 +583,11 @@ func (r *PaymentRepository) GetBuildingPaymentAnalytics(buildingID int, startDat
 	}
 	analytics.TrendAnalysis = trend
 	return analytics, nil
+}
+
+// WithPropertyScope returns a request-local repository; shared repositories remain unchanged.
+func (r *PaymentRepository) WithPropertyScope(scope *PropertyScope) *PaymentRepository {
+	clone := *r
+	clone.scope = scope
+	return &clone
 }

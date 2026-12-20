@@ -1,0 +1,63 @@
+<section class="attachment-picker">
+  <div class="attachment-heading">
+    <strong>{{ 'PROPERTY_ATTACHMENTS.FIELD.LABEL' | translate }}</strong>
+    <span>{{ 'PROPERTY_ATTACHMENTS.FIELD.HINT' | translate }}</span>
+  </div>
+  <input
+    #filesInput
+    type="file"
+    multiple
+    hidden
+    accept=".pdf,.jpg,.jpeg,.png"
+    [disabled]="disabled()"
+    (change)="onSelection(filesInput)"
+  />
+  <button
+    class="attachment-dropzone"
+    type="button"
+    [disabled]="disabled()"
+    (click)="filesInput.click()"
+    (dragover)="$event.preventDefault()"
+    (drop)="onDrop($event)"
+  >
+    <mat-icon aria-hidden="true">upload_file</mat-icon>
+    <span class="attachment-desktop-prompt">
+      <strong>{{ prompt() | translate }}</strong>
+      <span>{{ 'PROPERTY_ATTACHMENTS.FIELD.BROWSE' | translate }}</span>
+    </span>
+    <strong class="attachment-mobile-prompt"
+      >{{ 'PROPERTY_ATTACHMENTS.FIELD.CHOOSE' | translate }}</strong
+    >
+  </button>
+  <p class="attachment-note">
+    <mat-icon aria-hidden="true">info_outline</mat-icon>
+    <span>{{ 'PROPERTY_ATTACHMENTS.FIELD.LOCAL_ONLY' | translate }}</span>
+  </p>
+
+  @if (files().length) {
+  <ul
+    class="attachment-chips"
+    [attr.aria-label]="'PROPERTY_ATTACHMENTS.FIELD.SELECTED' | translate"
+  >
+    @for (file of files(); track file) {
+    <li class="attachment-chip">
+      <mat-icon aria-hidden="true">description</mat-icon>
+      <span>{{ file.name }}</span>
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="'PROPERTY_ATTACHMENTS.FIELD.REMOVE' | translate: { name: file.name }"
+        [disabled]="disabled()"
+        (click)="remove(file)"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </li>
+    }
+  </ul>
+  } @if (rejectedFiles().length) {
+  <p class="attachment-error" role="status">
+    {{ 'PROPERTY_ATTACHMENTS.FIELD.INVALID' | translate: { names: rejectedFiles().join(', ') } }}
+  </p>
+  }
+</section>

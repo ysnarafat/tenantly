@@ -241,17 +241,17 @@ func RequireRole(roles ...string) gin.HandlerFunc {
 
 // RequireAdmin middleware for admin-only endpoints
 func RequireAdmin() gin.HandlerFunc {
-	return RequireRole(RoleAdmin)
+	return RequireRole(RoleOrgAdmin, RoleAdmin)
 }
 
 // RequireAdminOrPropertyManager middleware for admin or property manager endpoints
 func RequireAdminOrPropertyManager() gin.HandlerFunc {
-	return RequireRole(RoleAdmin, RolePropertyManager)
+	return RequireRole(RoleOrgAdmin, RoleAdmin, RolePropertyManager)
 }
 
 // RequireAdminOrPropertyManagerOrAccountant middleware for admin, property manager, or accountant endpoints
 func RequireAdminOrPropertyManagerOrAccountant() gin.HandlerFunc {
-	return RequireRole(RoleAdmin, RolePropertyManager, RoleAccountant)
+	return RequireRole(RoleOrgAdmin, RoleAdmin, RolePropertyManager, RoleAccountant)
 }
 
 // RequireSuperAdminOrAdmin allows SUPER_ADMIN, ORG_ADMIN, or Admin

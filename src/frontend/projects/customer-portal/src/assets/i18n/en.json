@@ -410,7 +410,8 @@
       "PROPERTY_TYPE": "Property Type",
       "ADDRESS": "Address",
       "CITY": "City",
-      "POSTAL_CODE": "Postal Code"
+      "POSTAL_CODE": "Postal Code",
+      "NOTES": "Internal notes (optional)"
     },
     "PLACEHOLDERS": {
       "PROPERTY_NAME": "e.g., Sunset Apartments",
@@ -420,12 +421,16 @@
       "POSTAL_CODE": "e.g., 1212"
     },
     "HINTS": {
-      "PROPERTY_CODE": "Unique identifier for this property",
+      "PROPERTY_CODE": "Unique Identifier",
       "POSTAL_CODE": "4-digit code"
     },
     "BUTTONS": {
       "CREATE": "Create Property",
       "UPDATE": "Update Property"
+    },
+    "DESCRIPTION": {
+      "CREATE": "Add a new property to your portfolio",
+      "EDIT": "Edit the details for {{name}}"
     }
   },
   "TENANT_FORM_DIALOG": {
@@ -499,15 +504,21 @@
       "BUILDING_TYPE": "Building Type",
       "TOTAL_FLOORS": "Total Floors",
       "CONSTRUCTION_YEAR": "Construction Year",
-      "HAS_ELEVATOR": "Has Elevator"
+      "HAS_ELEVATOR": "Has Elevator",
+      "PLANNED_UNITS": "Planned units",
+      "ELEVATORS": "Elevators",
+      "PARKING": "Parking bays",
+      "ADDRESS_OVERRIDE": "Address or entrance (optional)",
+      "NOTES": "Access notes (optional)",
+      "AMENITIES": "Building amenities"
     },
     "PLACEHOLDERS": {
       "BUILDING_NAME": "e.g., Tower A",
       "BUILDING_CODE": "e.g., BLD-001"
     },
     "HINTS": {
-      "BUILDING_CODE": "Unique identifier for this building",
-      "TOTAL_FLOORS": "Optional",
+      "BUILDING_CODE": "Unique Identifier",
+      "TOTAL_FLOORS": "Enter the number of floors",
       "CONSTRUCTION_YEAR": "Optional"
     },
     "ERRORS": {
@@ -520,6 +531,28 @@
     "BUTTONS": {
       "CREATE": "Create Building",
       "UPDATE": "Update Building"
+    },
+    "AMENITIES": {
+      "security": "Security",
+      "generator": "Generator",
+      "parking": "Parking",
+      "rooftop_garden": "Rooftop garden",
+      "gym": "Gym",
+      "water_tank": "Water tank"
+    }
+  },
+  "PROPERTY_ATTACHMENTS": {
+    "FIELD": {
+      "LABEL": "Attachments (optional)",
+      "HINT": "PDF, JPG or PNG, up to 10 MB each",
+      "PROPERTY_PROMPT": "Drop deeds, tax receipts or a cover photo here",
+      "BUILDING_PROMPT": "Drop floor plans, fire safety certificates or building photos here",
+      "BROWSE": "Or browse files",
+      "CHOOSE": "Choose files",
+      "LOCAL_ONLY": "Uploads are unavailable. Selected files are not saved when you close this dialog.",
+      "SELECTED": "Selected files",
+      "REMOVE": "Remove {{name}}",
+      "INVALID": "Could not select {{names}}. Choose non-empty PDF, JPG or PNG files up to 10 MB each."
     }
   },
   "UNIT_FORM_DIALOG": {
@@ -531,7 +564,9 @@
       "UNIT_TYPE": "Unit Type",
       "FLOOR": "Floor",
       "SECTION": "Section",
-      "MONTHLY_RENT": "Monthly Rent"
+      "MONTHLY_RENT": "Monthly Rent",
+      "AREA": "Area",
+      "AREA_UNIT": "Area unit"
     },
     "PLACEHOLDERS": {
       "UNIT_NUMBER": "e.g., 101, A-1, Shop-5",
@@ -541,7 +576,7 @@
       "MONTHLY_RENT": "e.g., 15000"
     },
     "HINTS": {
-      "UNIT_NUMBER": "Unique identifier for this unit",
+      "UNIT_NUMBER": "Unique Identifier",
       "FLOOR": "Optional",
       "SECTION": "Optional"
     },
@@ -585,18 +620,25 @@
     "PAGE_TITLE": "Properties",
     "STATS": {
       "TOTAL": "Total",
-      "ACTIVE": "Active"
+      "ACTIVE": "Active",
+      "SUMMARY": "Property summary"
     },
     "BUTTONS": {
       "ADD_PROPERTY": "Add Property"
     },
     "FILTERS": {
       "SEARCH_LABEL": "Search properties",
-      "SEARCH_PLACEHOLDER": "Property, building or unit...",
+      "SEARCH_PLACEHOLDER": "Property, building, unit or tenant",
       "TYPE_LABEL": "Property type",
       "STATUS_LABEL": "Status",
       "CITY_LABEL": "City",
-      "TUNE": "Tune"
+      "TUNE": "Tune",
+      "OCCUPANCY_LABEL": "Occupancy",
+      "FULL": "Fully occupied",
+      "VACANCIES": "Has vacant units",
+      "RESET": "Reset filters",
+      "SEARCHING": "Loading matches…",
+      "INCOMPLETE": "Some matching results could not be loaded."
     },
     "LOADING": "Loading properties...",
     "EMPTY_STATE": {
@@ -611,12 +653,77 @@
     },
     "INSIGHTS": {
       "TITLE": "Portfolio Insights",
-      "DESCRIPTION": "Detailed breakdown of occupancy metrics and rental yields across all buildings in Dhaka region.",
-      "VIEW_REPORT": "View Detailed Report",
-      "PRIORITY": "High Priority",
+      "DESCRIPTION": "Occupancy and financial performance across your properties.",
+      "VIEW_REPORT": "View Report",
       "MAINTENANCE_TITLE": "Maintenance Requests",
-      "PENDING_COUNT": "4 Pending",
-      "REVIEW_TICKETS": "Review Tickets"
+      "REVIEW_TICKETS": "Manage Tickets"
+    },
+    "TYPES": {
+      "Residential": "Residential",
+      "Commercial": "Commercial",
+      "Mixed": "Mixed use",
+      "Shop": "Shop",
+      "Apartment": "Apartment",
+      "Office": "Office",
+      "Parking": "Parking",
+      "Storage": "Storage",
+      "Other": "Other"
+    },
+    "CARD": {
+      "OCCUPIED_RATE": "{{rate}}% occupied",
+      "OCCUPIED_UNITS": "{{occupied}} of {{total}} units occupied",
+      "UNAVAILABLE": "Occupancy unavailable",
+      "LOADING_OCCUPANCY": "Loading occupancy…",
+      "BUILDINGS": "Buildings",
+      "BUILDINGS_IN": "Buildings in {{name}}",
+      "ADD_BUILDING": "Add Building",
+      "EDIT_BUILDING": "Edit Building",
+      "DELETE_BUILDING": "Delete Building",
+      "SHOW_BUILDINGS": "Show Buildings",
+      "HIDE_BUILDINGS": "Hide Buildings",
+      "BUILDINGS_FAILED": "Could not load buildings.",
+      "NO_BUILDINGS": "No buildings yet.",
+      "UNITS_IN": "Units in {{name}}",
+      "ADD_UNIT": "Add Unit",
+      "EDIT_UNIT": "Edit Unit",
+      "DELETE_UNIT": "Delete Unit",
+      "SHOW_UNITS": "Show units in {{name}}",
+      "HIDE_UNITS": "Hide units in {{name}}",
+      "UNITS_FAILED": "Could not load units.",
+      "NO_UNITS": "No units yet.",
+      "FLOORS": "{{count}} floors",
+      "UNIT_COUNT": "{{count}} units",
+      "EDIT_PROPERTY": "Edit",
+      "DELETE_PROPERTY": "Delete"
+    },
+    "UNIT_PAGINATION": {
+      "LABEL": "Unit pages",
+      "PAGE_SIZE": "Units per page",
+      "FIRST": "First page",
+      "PREVIOUS": "Previous page",
+      "NEXT": "Next page",
+      "LAST": "Last page",
+      "RANGE": "{{start}}–{{end}} of {{total}}"
+    },
+    "UNIT_FILTERS": {
+      "LABEL": "Filter units by status",
+      "SHOWING": "Showing {{count}} of {{total}} units",
+      "all": "All",
+      "occupied": "Occupied",
+      "vacant": "Vacant"
+    },
+    "TABLE": {
+      "UNIT": "Unit / Flat",
+      "TYPE_SIZE": "Type & size",
+      "TENANT": "Tenant",
+      "RENT": "Monthly rent",
+      "STATUS": "Status",
+      "ACTIONS": "Actions",
+      "LEVEL": "Level {{floor}}",
+      "AREA": "{{area}} sq ft",
+      "UNASSIGNED": "Unassigned",
+      "OCCUPIED": "Occupied",
+      "VACANT": "Vacant"
     }
   },
   "PROPERTY_DETAIL": {
@@ -1454,5 +1561,87 @@
   },
   "LEASE_CUSTOM_FIELDS": {
     "SECTION_TITLE": "Custom Fields"
+  },
+  "RECOVERY": {
+    "TITLE": {
+      "REQUEST": "Forgot password?",
+      "RESET": "Choose a new password"
+    },
+    "FIELDS": {
+      "EMAIL": "Email address",
+      "PASSWORD": "New password",
+      "CONFIRM": "Confirm new password",
+      "DESCRIPTION": "Enter your account email to request a password reset link.",
+      "POLICY": "Use 8–72 characters, including uppercase and lowercase letters, a number and a symbol."
+    },
+    "BUTTONS": {
+      "SEND": "Send reset link",
+      "RESET": "Reset password",
+      "SHOW": "Show passwords",
+      "HIDE": "Hide passwords",
+      "NEW_LINK": "Request a new link",
+      "LOGIN": "Back to sign in"
+    },
+    "SUCCESS": {
+      "REQUEST": "If an active account exists for that email, we have sent a password reset link. Check your inbox and spam folder.",
+      "RESET": "Your password has been reset. You can now sign in with your new password."
+    },
+    "ERRORS": {
+      "INVALID_LINK": "This reset link is missing, invalid or expired. Please request a new link.",
+      "REQUEST": "Unable to process your request. Please try again.",
+      "RATE_LIMIT": "Too many attempts. Please wait a minute and try again.",
+      "EMAIL": "Enter a valid email address.",
+      "PASSWORD": "Your password must meet the requirements above.",
+      "MATCH": "The passwords must match."
+    }
+  },
+  "ASSIGNMENTS": {
+    "TITLE": {
+      "MANAGERS": "Property managers"
+    },
+    "FIELDS": {
+      "DESCRIPTION": "Assign managers to give them access to this property, its tenants, leases and payments. Removing an assignment revokes access immediately.",
+      "LOADING": "Loading managers…",
+      "EMPTY": "No active PropertyManager users in this organization. Create one in user management first.",
+      "SAVED": "Property assignments updated."
+    },
+    "BUTTONS": {
+      "ASSIGN": "Assign",
+      "REMOVE": "Remove access",
+      "RETRY": "Retry"
+    },
+    "ERRORS": {
+      "LOAD": "Unable to load property managers.",
+      "SAVE": "Unable to save this assignment. Please try again."
+    }
+  },
+  "DOCUMENT_UPLOAD": {
+    "TITLE": {
+      "UPLOAD": "Upload document"
+    },
+    "FIELDS": {
+      "POLICY": "PDF, JPEG, PNG, GIF or WebP. Maximum 10 MB per file.",
+      "TYPE": "Attach to",
+      "TARGET": "Choose a record",
+      "SELECT": "Select a record",
+      "FILE": "Document",
+      "EMPTY": "No accessible records of this type. Create a record or ask an administrator for property access.",
+      "UNAVAILABLE": "Property and building uploads are unavailable."
+    },
+    "ENTITIES": {
+      "property": "Property",
+      "building": "Building",
+      "tenant": "Tenant",
+      "lease": "Lease"
+    },
+    "BUTTONS": {
+      "UPLOAD": "Upload document",
+      "UPLOADING": "Uploading…"
+    },
+    "ERRORS": {
+      "FILE": "Choose a supported, nonempty file up to 10 MB.",
+      "TARGETS": "Unable to load records. Please try again.",
+      "UPLOAD": "Upload failed. Check the file and your access, then try again."
+    }
   }
 }

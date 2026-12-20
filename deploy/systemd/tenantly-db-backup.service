@@ -1,0 +1,13 @@
+[Unit]
+Description=Tenantly encrypted PostgreSQL backup to off-host S3
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/tenantly
+# Compose reads /opt/tenantly/.env; credentials use mounted secret files or host IAM.
+ExecStart=/usr/bin/docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile backup run --rm --no-deps db-backup
+TimeoutStartSec=2h
+UMask=0077

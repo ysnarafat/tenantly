@@ -1,50 +1,80 @@
-<h2 mat-dialog-title>
-  <mat-icon>{{ isEditMode ? 'edit' : 'add_business' }}</mat-icon>
-  {{ (isEditMode ? 'PROPERTY_FORM_DIALOG.TITLE_EDIT' : 'PROPERTY_FORM_DIALOG.TITLE_CREATE') |
-  translate }}
-</h2>
-
+<header class="dialog-header">
+  <span class="dialog-icon"><mat-icon>add_business</mat-icon></span>
+  <div class="dialog-heading">
+    <h2 mat-dialog-title>
+      {{ (isEditMode ? 'PROPERTY_FORM_DIALOG.TITLE_EDIT' : 'PROPERTY_FORM_DIALOG.TITLE_CREATE') |
+      translate }}
+    </h2>
+    @if (isEditMode && data.property; as property) {
+    <p>
+      {{ 'PROPERTY_FORM_DIALOG.DESCRIPTION.EDIT' | translate: { name: property.property_name } }}
+    </p>
+    } @else if (!isEditMode) {
+    <p>{{ 'PROPERTY_FORM_DIALOG.DESCRIPTION.CREATE' | translate }}</p>
+    }
+  </div>
+  <button
+    mat-icon-button
+    type="button"
+    (click)="onCancel()"
+    [attr.aria-label]="'COMMON.BUTTONS.CLOSE' | translate"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
 <mat-dialog-content>
-  <form [formGroup]="propertyForm" class="property-form">
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>{{ 'PROPERTY_FORM_DIALOG.FIELDS.PROPERTY_NAME' | translate }}</mat-label>
-      <input
-        matInput
-        formControlName="property_name"
-        [placeholder]="'PROPERTY_FORM_DIALOG.PLACEHOLDERS.PROPERTY_NAME' | translate"
-        required
-      />
-      <mat-icon matPrefix>business</mat-icon>
-      <mat-error>{{ getErrorMessage('property_name') }}</mat-error>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>{{ 'PROPERTY_FORM_DIALOG.FIELDS.PROPERTY_CODE' | translate }}</mat-label>
-      <input
-        matInput
-        formControlName="property_code"
-        [placeholder]="'PROPERTY_FORM_DIALOG.PLACEHOLDERS.PROPERTY_CODE' | translate"
-        required
-      />
-      <mat-icon matPrefix>tag</mat-icon>
-      @if (!isEditMode) {
-      <mat-hint>{{ 'PROPERTY_FORM_DIALOG.HINTS.PROPERTY_CODE' | translate }}</mat-hint>
-      }
-      <mat-error>{{ getErrorMessage('property_code') }}</mat-error>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>{{ 'PROPERTY_FORM_DIALOG.FIELDS.PROPERTY_TYPE' | translate }}</mat-label>
-      <mat-select formControlName="property_type" required>
-        @for (type of propertyTypes; track type) {
-        <mat-option [value]="type"> {{ type }} </mat-option>
+  <form id="property-editor" [formGroup]="propertyForm" (ngSubmit)="onSubmit()" class="dialog-form">
+    <div class="dialog-grid dialog-grid-wide-first">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PROPERTY_FORM_DIALOG.FIELDS.PROPERTY_NAME' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="property_name"
+          [placeholder]="'PROPERTY_FORM_DIALOG.PLACEHOLDERS.PROPERTY_NAME' | translate"
+          required
+        />
+        <mat-icon matPrefix>business</mat-icon>
+        <mat-error>{{ getErrorMessage('property_name') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PROPERTY_FORM_DIALOG.FIELDS.PROPERTY_CODE' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="property_code"
+          [placeholder]="'PROPERTY_FORM_DIALOG.PLACEHOLDERS.PROPERTY_CODE' | translate"
+          required
+        />
+        <mat-icon matPrefix>tag</mat-icon>
+        @if (!isEditMode) {
+        <mat-hint>{{ 'PROPERTY_FORM_DIALOG.HINTS.PROPERTY_CODE' | translate }}</mat-hint>
         }
-      </mat-select>
-      <mat-icon matPrefix>category</mat-icon>
-      <mat-error>{{ getErrorMessage('property_type') }}</mat-error>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="full-width">
+        <mat-error>{{ getErrorMessage('property_code') }}</mat-error>
+      </mat-form-field>
+    </div>
+    <div class="dialog-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PROPERTY_FORM_DIALOG.FIELDS.PROPERTY_TYPE' | translate }}</mat-label>
+        <mat-select formControlName="property_type" required>
+          @for (type of propertyTypes; track type) {
+          <mat-option [value]="type">
+            {{ ('PROPERTY_LIST.TYPES.' + type) | translate }}
+          </mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>category</mat-icon>
+        <mat-error>{{ getErrorMessage('property_type') }}</mat-error>
+      </mat-form-field>
+      @if (isEditMode) {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'PROPERTY_LIST.TABLE.STATUS' | translate }}</mat-label>
+        <mat-select formControlName="active">
+          <mat-option [value]="true">{{ 'COMMON.STATUS.ACTIVE' | translate }}</mat-option>
+          <mat-option [value]="false">{{ 'COMMON.STATUS.INACTIVE' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      }
+    </div>
+    <mat-form-field appearance="outline">
       <mat-label>{{ 'PROPERTY_FORM_DIALOG.FIELDS.ADDRESS' | translate }}</mat-label>
       <input
         matInput
@@ -55,9 +85,8 @@
       <mat-icon matPrefix>location_on</mat-icon>
       <mat-error>{{ getErrorMessage('address') }}</mat-error>
     </mat-form-field>
-
-    <div class="form-row">
-      <mat-form-field appearance="outline" class="half-width">
+    <div class="dialog-grid dialog-grid-wide-first">
+      <mat-form-field appearance="outline">
         <mat-label>{{ 'PROPERTY_FORM_DIALOG.FIELDS.CITY' | translate }}</mat-label>
         <input
           matInput
@@ -67,8 +96,7 @@
         <mat-icon matPrefix>location_city</mat-icon>
         <mat-error>{{ getErrorMessage('city') }}</mat-error>
       </mat-form-field>
-
-      <mat-form-field appearance="outline" class="half-width">
+      <mat-form-field appearance="outline">
         <mat-label>{{ 'PROPERTY_FORM_DIALOG.FIELDS.POSTAL_CODE' | translate }}</mat-label>
         <input
           matInput
@@ -80,17 +108,28 @@
         <mat-error>{{ getErrorMessage('postal_code') }}</mat-error>
       </mat-form-field>
     </div>
+    <mat-form-field appearance="outline"
+      ><mat-label>{{ 'PROPERTY_FORM_DIALOG.FIELDS.NOTES' | translate }}</mat-label
+      ><textarea matInput formControlName="notes" rows="3"></textarea>
+      <mat-error>{{ getErrorMessage('notes') }}</mat-error>
+    </mat-form-field>
+    <app-property-attachment-picker prompt="PROPERTY_ATTACHMENTS.FIELD.PROPERTY_PROMPT" />
   </form>
 </mat-dialog-content>
-
-<mat-dialog-actions align="end">
-  <button mat-button (click)="onCancel()">
-    <mat-icon>close</mat-icon>
-    {{ 'COMMON.BUTTONS.CANCEL' | translate }}
+<mat-dialog-actions class="dialog-actions">
+  @if (isEditMode && data.onDelete) {
+  <button mat-button color="warn" type="button" (click)="requestDelete()">
+    <mat-icon>delete</mat-icon>{{ 'COMMON.BUTTONS.DELETE' | translate }}
   </button>
-  <button mat-flat-button color="primary" (click)="onSubmit()" [disabled]="propertyForm.invalid">
-    <mat-icon>{{ isEditMode ? 'save' : 'add' }}</mat-icon>
-    {{ (isEditMode ? 'PROPERTY_FORM_DIALOG.BUTTONS.UPDATE' : 'PROPERTY_FORM_DIALOG.BUTTONS.CREATE')
-    | translate }}
-  </button>
+  }
+  <div class="save-actions">
+    <button mat-button type="button" (click)="onCancel()">
+      {{ 'COMMON.BUTTONS.CANCEL' | translate }}
+    </button>
+    <button mat-flat-button type="submit" form="property-editor" [disabled]="propertyForm.invalid">
+      <mat-icon>{{ isEditMode ? 'check' : 'add' }}</mat-icon>
+      {{ (isEditMode ? 'PROPERTY_FORM_DIALOG.BUTTONS.UPDATE' :
+      'PROPERTY_FORM_DIALOG.BUTTONS.CREATE') | translate }}
+    </button>
+  </div>
 </mat-dialog-actions>

@@ -7,6 +7,13 @@
 
   <mat-card>
     <mat-card-content>
+      @if (canUpload()) {
+      <button mat-flat-button type="button" (click)="uploadAttachment()">
+        {{ 'DOCUMENT_UPLOAD.BUTTONS.UPLOAD' | translate }}
+      </button>
+      } @else if (portfolioUploadsUnavailable) {
+      <p>{{ 'DOCUMENT_UPLOAD.FIELDS.UNAVAILABLE' | translate }}</p>
+      }
       <div class="filters">
         <mat-form-field appearance="outline">
           <mat-label>{{ 'ATTACHMENT_LIST.FILTERS.TYPE_LABEL' | translate }}</mat-label>
@@ -135,20 +142,30 @@
             *matCellDef="let attachment"
             [attr.data-label]="'ATTACHMENT_LIST.TABLE.ACTIONS' | translate"
           >
-            <button mat-icon-button [matMenuTriggerFor]="menu">
+            <button
+              type="button"
+              mat-icon-button
+              [matMenuTriggerFor]="menu"
+              [attr.aria-label]="('ATTACHMENT_LIST.TABLE.ACTIONS' | translate) + ': ' + attachment.file_name"
+            >
               <mat-icon>more_vert</mat-icon>
             </button>
             <mat-menu #menu="matMenu">
-              <button mat-menu-item (click)="viewAttachment(attachment)">
+              <button type="button" mat-menu-item (click)="viewAttachment(attachment)">
                 <mat-icon>visibility</mat-icon>
                 <span>{{ 'ATTACHMENT_LIST.MENU.VIEW' | translate }}</span>
               </button>
-              <button mat-menu-item (click)="downloadAttachment(attachment)">
+              <button type="button" mat-menu-item (click)="downloadAttachment(attachment)">
                 <mat-icon>download</mat-icon>
                 <span>{{ 'ATTACHMENT_LIST.MENU.DOWNLOAD' | translate }}</span>
               </button>
               @if (canDelete()) {
-              <button mat-menu-item (click)="deleteAttachment(attachment)" class="delete-action">
+              <button
+                type="button"
+                mat-menu-item
+                (click)="deleteAttachment(attachment)"
+                class="delete-action"
+              >
                 <mat-icon>delete</mat-icon>
                 <span>{{ 'ATTACHMENT_LIST.MENU.DELETE' | translate }}</span>
               </button>

@@ -67,7 +67,9 @@ export interface UnitWithDetails extends Unit {
   building_name: string;
   building_code: string;
   tenant_name?: string;
+  tenant_phone?: string;
   lease_active: boolean;
+  monthly_rent?: number;
 }
 
 export interface CreateUnitRequest {

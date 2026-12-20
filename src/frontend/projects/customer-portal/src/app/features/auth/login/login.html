@@ -63,7 +63,7 @@
                 [(ngModel)]="rememberMe"
                 [ngModelOptions]="{ standalone: true }"
               /><span>{{ 'LOGIN.REMEMBER_ME' | translate }}</span></label
-            ><a routerLink="/contact">{{ 'LOGIN.M3.FORGOT' | translate }}</a>
+            ><a routerLink="/forgot-password">{{ 'LOGIN.M3.FORGOT' | translate }}</a>
           </div>
           @if (error()) {
           <p class="error-msg" role="alert">{{ errorKey() | translate }}</p>

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { PropertyCardComponent, DisplayedProperty, BuildingWithUnits } from './property-card';
 
@@ -11,11 +12,24 @@ describe('PropertyCard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PropertyCardComponent],
-      providers: [provideRouter([])],
+      providers: [provideTranslateService()],
     }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      PROPERTY_LIST: {
+        CARD: {
+          SHOW_BUILDINGS: 'Show Buildings',
+          HIDE_BUILDINGS: 'Hide Buildings',
+          OCCUPIED_UNITS: '{{occupied}} of {{total}} units occupied',
+        },
+      },
+    });
+    await firstValueFrom(translate.use('en'));
 
     fixture = TestBed.createComponent(PropertyCardComponent);
     component = fixture.componentInstance;
+    component.canDelete = true;
     component.property = {
       id: 1,
       property_name: 'Test Property',
@@ -28,6 +42,12 @@ describe('PropertyCard', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('hides destructive property, building and unit actions without admin permission', () => {
+    component.canDelete = false;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.actions-right button[color="warn"]')).toBeNull();
   });
 
   describe('Delete action consistency (matching Tenant/Lease)', () => {
@@ -99,6 +119,8 @@ describe('PropertyCard', () => {
             building_type: 'Residential',
             active_status: true,
             expanded: false,
+            unitCount: 300,
+            occupiedCount: 1,
           } as BuildingWithUnits,
         ],
       } as DisplayedProperty;
@@ -124,25 +146,45 @@ describe('PropertyCard', () => {
       expect(component.addBuilding.emit).toHaveBeenCalled();
     });
 
-    it('emits toggleBuilding when building header is clicked', () => {
+    it('emits toggleBuilding when the full header control is clicked', () => {
       spyOn(component.toggleBuilding, 'emit');
-      const header = fixture.debugElement.query(By.css('.building-header'));
-      header.nativeElement.click();
+      const toggle = fixture.debugElement.query(By.css('.building-header-toggle'))
+        .nativeElement as HTMLButtonElement;
+      expect(toggle.offsetWidth).toBe(toggle.parentElement!.clientWidth);
+      expect(toggle.offsetHeight).toBe(toggle.parentElement!.clientHeight);
+      toggle.click();
       expect(component.toggleBuilding.emit).toHaveBeenCalled();
     });
 
     it('emits editBuilding when edit button is clicked without propagating toggle', () => {
       spyOn(component.editBuilding, 'emit');
       spyOn(component.toggleBuilding, 'emit');
-      const editBtn = fixture.debugElement.query(By.css('button[matTooltip="Edit Building"]'));
+      const editBtn = fixture.debugElement.query(
+        By.css('button[aria-label="PROPERTY_LIST.CARD.EDIT_BUILDING"]')
+      );
       editBtn.nativeElement.click();
       expect(component.editBuilding.emit).toHaveBeenCalled();
       expect(component.toggleBuilding.emit).not.toHaveBeenCalled();
     });
 
-    it('emits addUnit when unit edit button is clicked', () => {
-      const addUnitBtn = fixture.debugElement.query(By.css('.add-unit-btn'));
-      expect(addUnitBtn).not.toBeNull();
+    it('emits deleteBuilding without toggling expansion', () => {
+      spyOn(component.deleteBuilding, 'emit');
+      spyOn(component.toggleBuilding, 'emit');
+      const button = fixture.debugElement.query(
+        By.css('button[aria-label="PROPERTY_LIST.CARD.DELETE_BUILDING"]')
+      );
+      button.nativeElement.click();
+      expect(component.deleteBuilding.emit).toHaveBeenCalledWith(component.property.buildings![0]);
+      expect(component.toggleBuilding.emit).not.toHaveBeenCalled();
+    });
+
+    it('shows live occupancy while collapsed without an Add Unit action', () => {
+      const summary = fixture.debugElement.query(By.css('.building-occupancy'));
+      const progress = summary.query(By.css('mat-progress-bar'));
+
+      expect(progress.nativeElement.getAttribute('aria-valuenow')).toBe('0');
+      expect(summary.nativeElement.textContent).toContain('1 of 300 units occupied');
+      expect(fixture.debugElement.query(By.css('.add-unit-btn'))).toBeNull();
     });
   });
 
@@ -183,83 +225,139 @@ describe('PropertyCard', () => {
       fixture.detectChanges();
     });
 
-    it('renders unit cards with header, info, and actions', () => {
-      const unitCard = fixture.debugElement.query(By.css('.unit-card'));
+    it('shows occupancy while expanded and opens the Add Unit action', () => {
+      const building = component.property.buildings![0];
+      const progress = fixture.debugElement.query(By.css('.building-occupancy mat-progress-bar'));
+      expect(progress.nativeElement.getAttribute('aria-valuenow')).toBe('100');
+
+      spyOn(component.addUnit, 'emit');
+      fixture.debugElement.query(By.css('.add-unit-btn')).nativeElement.click();
+      expect(component.addUnit.emit).toHaveBeenCalledWith({
+        building,
+        property: component.property,
+      });
+    });
+
+    it('renders the unit and tenant in the table', () => {
+      const unitCard = fixture.debugElement.query(By.css('.unit-row'));
       expect(unitCard).not.toBeNull();
       expect(unitCard.nativeElement.textContent).toContain('Unit 4B');
       expect(unitCard.nativeElement.textContent).toContain('Rahman & Associates');
     });
 
-    it('renders unit card with occupancy badge', () => {
-      const unitCard = fixture.debugElement.query(By.css('.unit-card'));
+    it('fills the available width and keeps narrow layouts scrollable', () => {
+      const host = fixture.nativeElement as HTMLElement;
+      const scrollRegion = host.querySelector<HTMLElement>('.units-table-scroll')!;
+      const table = scrollRegion.querySelector('table')!;
+
+      host.style.width = '1100px';
+      expect(table.offsetWidth).toBe(scrollRegion.clientWidth);
+
+      host.style.width = '360px';
+      expect(scrollRegion.offsetWidth).toBeLessThan(host.clientWidth);
+      expect(scrollRegion.scrollWidth).toBeGreaterThan(scrollRegion.clientWidth);
+    });
+
+    it('keeps the header visible while scrolling a long unit list', () => {
+      const building = component.property.buildings![0];
+      const unit = building.units![0];
+      component.property = {
+        ...component.property,
+        buildings: [
+          {
+            ...building,
+            units: Array.from({ length: 20 }, (_, id) => ({ ...unit, id })),
+          },
+        ],
+      };
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+      const scrollRegion = host.querySelector<HTMLElement>('.units-table-scroll')!;
+      const header = scrollRegion.querySelector('th')!;
+      const initialTop = header.getBoundingClientRect().top;
+
+      scrollRegion.scrollTop = 160;
+
+      expect(scrollRegion.scrollTop).toBe(160);
+      expect(header.getBoundingClientRect().top).toBeCloseTo(initialTop, 0);
+    });
+
+    it('fits the filter pills and pager controls within a narrow card', () => {
+      const host = fixture.nativeElement as HTMLElement;
+      host.style.width = '360px';
+
+      const filters = host.querySelector<HTMLElement>('.unit-filter-pills')!;
+      const pills = Array.from(filters.querySelectorAll('button'), (pill) =>
+        pill.getBoundingClientRect()
+      );
+      expect(pills.every((pill) => pill.top === pills[0].top && pill.height >= 44)).toBeTrue();
+      expect(filters.scrollWidth).toBe(filters.clientWidth);
+
+      const pager = host.querySelector<HTMLElement>('.units-paginator')!;
+      const pageSize = pager.querySelector('.mat-mdc-paginator-page-size')!.getBoundingClientRect();
+      const range = pager
+        .querySelector('.mat-mdc-paginator-range-actions')!
+        .getBoundingClientRect();
+      const firstPage = pager.querySelector('.mat-mdc-paginator-navigation-first')!;
+      expect(range.top).toBeGreaterThanOrEqual(pageSize.bottom);
+      expect(getComputedStyle(firstPage).display).toBe('none');
+      expect(pager.scrollWidth).toBe(pager.clientWidth);
+    });
+
+    it('paginates units and resets to the first page when filtering by status', () => {
+      const building = component.property.buildings![0];
+      const unit = building.units![0];
+      const units = Array.from({ length: 13 }, (_, id) => ({
+        ...unit,
+        id,
+        unit_number: String(100 + id),
+        lease_active: id < 12,
+      }));
+      component.property = { ...component.property, buildings: [{ ...building, units }] };
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.queryAll(By.css('.unit-row')).length).toBe(10);
+      fixture.debugElement
+        .query(By.css('.mat-mdc-paginator-navigation-next'))
+        .nativeElement.click();
+      fixture.detectChanges();
+      expect(fixture.debugElement.queryAll(By.css('.unit-row')).length).toBe(3);
+
+      fixture.debugElement.queryAll(By.css('.unit-filter-pill'))[2].nativeElement.click();
+      fixture.detectChanges();
+      const rows = fixture.debugElement.queryAll(By.css('.unit-row'));
+      expect(rows.length).toBe(1);
+      expect(rows[0].nativeElement.textContent).toContain('112');
+      expect(component.unitViews().get(building.id)?.pageIndex).toBe(0);
+    });
+
+    it('renders the occupied badge in the unit row', () => {
+      const unitCard = fixture.debugElement.query(By.css('.unit-row'));
       const badge = unitCard.query(By.css('.occupancy-badge.occupied'));
       expect(badge).not.toBeNull();
     });
 
     it('emits editUnit when unit edit button is clicked', () => {
       spyOn(component.editUnit, 'emit');
-      const editBtn = fixture.debugElement.query(By.css('button[matTooltip="Edit Unit"]'));
+      const editBtn = fixture.debugElement.query(
+        By.css('button[aria-label="PROPERTY_LIST.CARD.EDIT_UNIT"]')
+      );
       editBtn.nativeElement.click();
       expect(component.editUnit.emit).toHaveBeenCalled();
     });
 
     it('emits deleteUnit when unit delete button is clicked', () => {
       spyOn(component.deleteUnit, 'emit');
-      const deleteBtn = fixture.debugElement.query(By.css('button[matTooltip="Delete Unit"]'));
+      const deleteBtn = fixture.debugElement.query(
+        By.css('button[aria-label="PROPERTY_LIST.CARD.DELETE_UNIT"]')
+      );
       deleteBtn.nativeElement.click();
       expect(component.deleteUnit.emit).toHaveBeenCalled();
     });
   });
 
   describe('Helper methods', () => {
-    it('getPropertyTypeColor returns correct color for Residential', () => {
-      expect(component.getPropertyTypeColor('Residential')).toBe('primary');
-    });
-
-    it('getPropertyTypeColor returns correct color for Commercial', () => {
-      expect(component.getPropertyTypeColor('Commercial')).toBe('accent');
-    });
-
-    it('getPropertyTypeColor returns correct color for Mixed', () => {
-      expect(component.getPropertyTypeColor('Mixed')).toBe('warn');
-    });
-
-    it('getBuildingIcon returns correct icon for Residential', () => {
-      expect(component.getBuildingIcon('Residential')).toBe('apartment');
-    });
-
-    it('getUnitTypeIcon returns correct icon for Shop', () => {
-      expect(component.getUnitTypeIcon('Shop')).toBe('store');
-    });
-
-    it('getOccupancyRate returns 100 when all units active', () => {
-      const building = {
-        units: [{ lease_active: true }, { lease_active: true }],
-      } as unknown as BuildingWithUnits;
-      expect(component.getOccupancyRate(building)).toBe(100);
-    });
-
-    it('getOccupancyRate returns 0 when no units active', () => {
-      const building = {
-        units: [{ lease_active: false }, { lease_active: false }],
-      } as unknown as BuildingWithUnits;
-      expect(component.getOccupancyRate(building)).toBe(0);
-    });
-  });
-
-  describe('Helper methods', () => {
-    it('getPropertyTypeColor returns correct color for Residential', () => {
-      expect(component.getPropertyTypeColor('Residential')).toBe('primary');
-    });
-
-    it('getPropertyTypeColor returns correct color for Commercial', () => {
-      expect(component.getPropertyTypeColor('Commercial')).toBe('accent');
-    });
-
-    it('getPropertyTypeColor returns correct color for Mixed', () => {
-      expect(component.getPropertyTypeColor('Mixed')).toBe('warn');
-    });
-
     it('getBuildingIcon returns correct icon for Residential', () => {
       expect(component.getBuildingIcon('Residential')).toBe('apartment');
     });

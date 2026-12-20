@@ -16,12 +16,12 @@ func (r *BuildingRepository) GetWithStats(id int) (*models.BuildingWithStats, er
 			b.created_at, b.updated_at,
 			p.property_name,
 			COALESCE(COUNT(DISTINCT u.id), 0) as unit_count,
-			COALESCE(COUNT(DISTINCT CASE WHEN l.active = true THEN u.id END), 0) as occupied_units,
+			COALESCE(COUNT(DISTINCT CASE WHEN l.id IS NOT NULL AND (l.end_date IS NULL OR l.end_date >= CURRENT_DATE) THEN u.id END), 0) as occupied_units,
 			COALESCE(SUM(CASE WHEN pay.status = 'Paid' THEN pay.amount_paid ELSE 0 END), 0) as total_revenue
 		FROM buildings b
 		LEFT JOIN properties p ON b.property_id = p.id
 		LEFT JOIN units u ON b.id = u.building_id AND u.active = true
-		LEFT JOIN leases l ON u.id = l.unit_id AND l.active = true
+		LEFT JOIN leases l ON u.id = l.unit_id AND l.active = true AND l.organization_id = b.organization_id
 		LEFT JOIN payments pay ON u.id = pay.unit_id
 		WHERE b.id = $1
 		GROUP BY b.id, b.property_id, b.building_name, b.building_code, b.building_type,

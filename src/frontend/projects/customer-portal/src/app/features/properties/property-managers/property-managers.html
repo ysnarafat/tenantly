@@ -1,0 +1,30 @@
+@if (canManage) {
+<section aria-labelledby="managers-title" [attr.aria-busy]="loading()">
+  <h2 id="managers-title">{{ 'ASSIGNMENTS.TITLE.MANAGERS' | translate }}</h2>
+  <p>{{ 'ASSIGNMENTS.FIELDS.DESCRIPTION' | translate }}</p>
+  @if (loading()) {
+  <p role="status">{{ 'ASSIGNMENTS.FIELDS.LOADING' | translate }}</p>
+  } @else { @for (manager of managers(); track manager.user_id) {
+  <div class="manager">
+    <span>{{ manager.username }} <small>{{ manager.email }}</small></span>
+    <button
+      type="button"
+      [disabled]="pending() !== null"
+      [attr.aria-pressed]="manager.assigned"
+      (click)="toggle(manager)"
+    >
+      {{ (manager.assigned ? 'ASSIGNMENTS.BUTTONS.REMOVE' : 'ASSIGNMENTS.BUTTONS.ASSIGN') |
+      translate }}
+      <span class="visually-hidden">{{ manager.username }}</span>
+    </button>
+  </div>
+  } @empty { @if (!error()) {
+  <p>{{ 'ASSIGNMENTS.FIELDS.EMPTY' | translate }}</p>
+  } } } @if (error()) {
+  <p role="alert">{{ error() | translate }}</p>
+  <button type="button" (click)="load()">{{ 'ASSIGNMENTS.BUTTONS.RETRY' | translate }}</button> }
+  @if (saved()) {
+  <p role="status">{{ 'ASSIGNMENTS.FIELDS.SAVED' | translate }}</p>
+  }
+</section>
+}

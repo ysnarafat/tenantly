@@ -13,7 +13,8 @@ import (
 
 // BuildingRepository implements the BuildingRepositoryInterface
 type BuildingRepository struct {
-	db *sqlx.DB
+	scope *PropertyScope
+	db    *sqlx.DB
 }
 
 // NewBuildingRepository creates a new building repository instance
@@ -312,7 +313,7 @@ func (r *BuildingRepository) BulkCreate(buildings []*models.Building) error {
 
 // Search searches buildings with filtering by property, type, and metadata attributes
 func (r *BuildingRepository) Search(filters *models.BuildingSearchFilters) ([]*models.Building, error) {
-	whereConditions := []string{"1=1"}
+	whereConditions := []string{r.scope.properties("property_id")}
 	args := []interface{}{}
 	argIndex := 1
 
@@ -535,7 +536,7 @@ func (r *BuildingRepository) GetByPropertyWithSorting(propertyID int, filters *m
 		SELECT %s
 		FROM %s
 		WHERE %s
-		ORDER BY %s %s
+		ORDER BY %s %s, id
 		LIMIT $%d OFFSET $%d`,
 		columns.BuildingAllColumns(),
 		columns.BuildingTable,
@@ -603,7 +604,7 @@ func (r *BuildingRepository) hasActiveUnits(buildingID int) (bool, error) {
 
 // AdvancedSearch performs advanced building search with metadata queries and enhanced filtering
 func (r *BuildingRepository) AdvancedSearch(req *models.BuildingSearchRequest) ([]*models.Building, int, error) {
-	whereConditions := []string{"1=1"}
+	whereConditions := []string{r.scope.properties("property_id")}
 	args := []interface{}{}
 	argIndex := 1
 
@@ -824,7 +825,7 @@ func (r *BuildingRepository) GetByOrganizationID(orgID int) ([]*models.Building,
 		SELECT id, property_id, building_code, building_name, building_type, total_floors,
 		       has_elevator, construction_year, metadata, active_status, created_at, updated_at
 		FROM buildings
-		WHERE organization_id = $1 AND active_status = true
+		WHERE organization_id = $1` + r.scope.andProperties("property_id") + ` AND active_status = true
 		ORDER BY created_at DESC`
 
 	rows, err := r.db.Query(query, orgID)
@@ -871,4 +872,11 @@ func (r *BuildingRepository) GetByOrganizationID(orgID int) ([]*models.Building,
 	}
 
 	return buildings, nil
+}
+
+// WithPropertyScope returns a request-local repository; shared repositories remain unchanged.
+func (r *BuildingRepository) WithPropertyScope(scope *PropertyScope) *BuildingRepository {
+	clone := *r
+	clone.scope = scope
+	return &clone
 }

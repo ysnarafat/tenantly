@@ -8,8 +8,8 @@ import { loginViaUI } from './helpers/auth';
 // tests or files run.
 const authFile = 'e2e/.auth/user.json';
 
-const USERNAME = process.env['E2E_USERNAME'] ?? 'admin';
-const PASSWORD = process.env['E2E_PASSWORD'] ?? 'admin123';
+const USERNAME = process.env['E2E_USERNAME'] ?? 'adminuser';
+const PASSWORD = process.env['E2E_PASSWORD'] ?? 'Test@1234';
 
 setup('authenticate', async ({ page }) => {
   await loginViaUI(page, USERNAME, PASSWORD);
