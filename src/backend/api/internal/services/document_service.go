@@ -57,7 +57,7 @@ func (s *DocumentService) Upload(entityType string, entityID, orgID, managerID, 
 	if fileName == "" || fileName == "." || fileName == "/" || len(fileName) > 255 {
 		return nil, fmt.Errorf("%w: invalid filename", ErrInvalidDocument)
 	}
-	id, err := s.repo.Create(entityType, entityID, fileName, contentType, data, userID)
+	id, err := s.repo.Create(entityType, entityID, fileName, contentType, data)
 	if err != nil {
 		return nil, err
 	}

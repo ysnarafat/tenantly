@@ -9,7 +9,6 @@ import (
 	"mime"
 	"net/http"
 	"strconv"
-	"strings"
 )
 
 type DocumentHandler struct{ service *services.DocumentService }
@@ -69,16 +68,16 @@ func (h *DocumentHandler) Upload(c *gin.Context) {
 		defer func() { _ = c.Request.MultipartForm.RemoveAll() }()
 	}
 	entityType := c.PostForm("entity_type")
-	rawID := c.PostForm("entity_id")
-	if strings.Contains(c.FullPath(), "/properties/") {
-		entityType = "property"
-		rawID = c.Param("id")
+	switch entityType {
+	case "property", "building":
+		h.PortfolioUploadUnavailable(c)
+		return
+	case "tenant", "lease":
+	default:
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Unsupported document target"})
+		return
 	}
-	if strings.Contains(c.FullPath(), "/buildings/") {
-		entityType = "building"
-		rawID = c.Param("id")
-	}
-	entityID, err := strconv.Atoi(rawID)
+	entityID, err := strconv.Atoi(c.PostForm("entity_id"))
 	if err != nil || entityID < 1 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Document target required"})
 		return
@@ -105,6 +104,10 @@ func (h *DocumentHandler) Upload(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusCreated, document)
+}
+
+func (h *DocumentHandler) PortfolioUploadUnavailable(c *gin.Context) {
+	c.JSON(http.StatusNotImplemented, gin.H{"message": "Attachment uploads are not available yet"})
 }
 func (h *DocumentHandler) Get(c *gin.Context) {
 	document, _, err := h.service.Get(c.Param("attachment_id"), c.GetInt("org_id"), documentManagerID(c))

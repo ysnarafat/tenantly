@@ -7,10 +7,10 @@ import (
 	"testing"
 )
 
-func TestPropertyAssignmentsAndAttachmentsMigrationsRoundTrip(t *testing.T) {
+func TestPropertyAssignmentsMigrationRoundTrip(t *testing.T) {
 	db, cleanup := testutil.SetupTestDB(t)
 	defer cleanup()
-	for _, file := range []string{"000010_portfolio_attachments.down.sql", "000009_property_assignments.down.sql", "000009_property_assignments.up.sql", "000010_portfolio_attachments.up.sql"} {
+	for _, file := range []string{"000009_property_assignments.down.sql", "000009_property_assignments.up.sql"} {
 		script, err := os.ReadFile("../../migrations/" + file)
 		require.NoError(t, err)
 		_, err = db.Exec(string(script))
@@ -18,7 +18,5 @@ func TestPropertyAssignmentsAndAttachmentsMigrationsRoundTrip(t *testing.T) {
 	}
 	var count int
 	require.NoError(t, db.Get(&count, `SELECT COUNT(*) FROM property_manager_assignments`))
-	require.Zero(t, count)
-	require.NoError(t, db.Get(&count, `SELECT COUNT(*) FROM portfolio_attachments`))
 	require.Zero(t, count)
 }

@@ -11,6 +11,8 @@
       <button mat-flat-button type="button" (click)="uploadAttachment()">
         {{ 'DOCUMENT_UPLOAD.BUTTONS.UPLOAD' | translate }}
       </button>
+      } @else if (portfolioUploadsUnavailable) {
+      <p>{{ 'DOCUMENT_UPLOAD.FIELDS.UNAVAILABLE' | translate }}</p>
       }
       <div class="filters">
         <mat-form-field appearance="outline">

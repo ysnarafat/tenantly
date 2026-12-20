@@ -18,8 +18,8 @@ The supported pilot roles are ORG_ADMIN, Admin, PropertyManager and Accountant. 
 | Manager assignments | Admins assign and remove managers on property details. Managers see assigned properties, buildings, tenants, leases, bills, payments, documents and financial summaries. |
 | Role changes and organization switching | Requests revalidate membership. Refresh preserves the selected organization and reads its current role. User creation and primary-role edits maintain membership atomically. |
 | Organization isolation | Direct resource access, referenced IDs in mutations and bulk requests, collections, reports and downloads are scoped. Platform tokens cannot access customer data. |
-| Attachments | Upload, list, image preview, download and delete for properties, buildings, tenants and leases. Existing tenant/lease files remain available. The API validates content and enforces a 10 MB limit. |
-| Property/building forms | Unsaved forms explain where to add documents after saving; files are no longer staged and silently discarded. Actual document management is on detail pages and in Documents. |
+| Attachments | Upload, list, image preview, download and delete for tenants and leases. The API validates content and enforces a 10 MB limit. |
+| Property/building forms | The attachment picker supports temporary selection. Property and building upload storage is deferred. |
 | Dead screens and exports | Stub admin routes remain excluded. Shops redirects to Properties. Reports expose the supported CSV export. |
 | Demo data | Lease-service demo records and login credential examples are absent from the customer flows. Development seed accounts still require deployment preparation; see the deployment record. |
 | Billing | Explicit zero electricity amounts are accepted; missing and negative amounts are rejected. |
@@ -36,7 +36,7 @@ Regression coverage includes:
 - Cross-organization and unassigned-property access, financial aggregates, shared-tenant payment history, membership changes and assignment revocation.
 - Recovery delivery to an injected test mailbox, neutral unknown-account responses, password policy, expired/reused tokens, concurrent redemption and rate limiting.
 - Upload content/size validation, existing attachment endpoints, document downloads/deletion and access after revocation.
-- Both new migration pairs and the actual CLI rollback command against isolated schemas.
+- The property assignment migration pair and the actual CLI rollback command against isolated schemas.
 - Customer and operations builds, lint and unit/browser tests; notification build and tests.
 - Playwright recovery, property-assignment and document lifecycle checks against a disposable local database.
 

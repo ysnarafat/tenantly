@@ -24,11 +24,7 @@ func documentSources(scope *PropertyScope) string {
 	return `SELECT 'tenant_' || a.id::text AS id, 'tenant'::text AS entity_type, a.tenant_id AS entity_id, t.organization_id,
  a.file_name,a.content_type,a.file_size,a.uploaded_at FROM tenant_attachments a JOIN tenants t ON t.id=a.tenant_id WHERE ` + scope.tenants("t.id") + `
  UNION ALL SELECT 'lease_' || a.id::text,'lease',a.lease_id,l.organization_id,a.file_name,a.content_type,a.file_size,a.uploaded_at
- FROM lease_attachments a JOIN leases l ON l.id=a.lease_id WHERE ` + scope.units("l.unit_id") + `
- UNION ALL SELECT 'portfolio_' || a.id::text,'property',a.property_id,p.organization_id,a.file_name,a.content_type,a.file_size,a.uploaded_at
- FROM portfolio_attachments a JOIN properties p ON p.id=a.property_id WHERE ` + scope.properties("p.id") + `
- UNION ALL SELECT 'portfolio_' || a.id::text,'building',a.building_id,b.organization_id,a.file_name,a.content_type,a.file_size,a.uploaded_at
- FROM portfolio_attachments a JOIN buildings b ON b.id=a.building_id WHERE ` + scope.properties("b.property_id")
+ FROM lease_attachments a JOIN leases l ON l.id=a.lease_id WHERE ` + scope.units("l.unit_id")
 }
 
 const documentProjection = `id,entity_type,entity_id,file_name,content_type,file_size,uploaded_at AS created_at,
@@ -51,8 +47,6 @@ func documentLocation(ref string) (table string, id int, err error) {
 		table = "tenant_attachments"
 	case "lease":
 		table = "lease_attachments"
-	case "portfolio":
-		table = "portfolio_attachments"
 	default:
 		return "", 0, fmt.Errorf("invalid document ID")
 	}
@@ -76,21 +70,13 @@ func (r *DocumentRepository) Get(ref string, orgID, managerID int) (*models.Docu
 	err = r.db.Get(&data, "SELECT blob FROM "+table+" WHERE id=$1", id)
 	return &document, data, err
 }
-func (r *DocumentRepository) Create(entityType string, entityID int, fileName, contentType string, data []byte, uploadedBy int) (string, error) {
-	var id int
-	var err error
-	var prefix string
-	switch entityType {
-	case "tenant", "lease":
-		prefix = entityType
-		err = r.db.QueryRow("INSERT INTO "+entityType+"_attachments ("+entityType+"_id,file_name,content_type,file_size,blob) VALUES($1,$2,$3,$4,$5) RETURNING id", entityID, fileName, contentType, len(data), data).Scan(&id)
-	case "property", "building":
-		prefix = "portfolio"
-		err = r.db.QueryRow("INSERT INTO portfolio_attachments ("+entityType+"_id,file_name,content_type,file_size,blob,uploaded_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING id", entityID, fileName, contentType, len(data), data, uploadedBy).Scan(&id)
-	default:
+func (r *DocumentRepository) Create(entityType string, entityID int, fileName, contentType string, data []byte) (string, error) {
+	if entityType != "tenant" && entityType != "lease" {
 		return "", fmt.Errorf("unsupported attachment target")
 	}
-	return prefix + "_" + strconv.Itoa(id), err
+	var id int
+	err := r.db.QueryRow("INSERT INTO "+entityType+"_attachments ("+entityType+"_id,file_name,content_type,file_size,blob) VALUES($1,$2,$3,$4,$5) RETURNING id", entityID, fileName, contentType, len(data), data).Scan(&id)
+	return entityType + "_" + strconv.Itoa(id), err
 }
 func (r *DocumentRepository) Delete(ref string) error {
 	table, id, err := documentLocation(ref)
@@ -101,7 +87,7 @@ func (r *DocumentRepository) Delete(ref string) error {
 	return err
 }
 func (r *DocumentRepository) CanAccessEntity(entityType string, entityID, orgID, managerID int) (bool, error) {
-	resources := map[string]string{"property": "properties", "building": "buildings", "tenant": "tenants", "lease": "leases"}
+	resources := map[string]string{"tenant": "tenants", "lease": "leases"}
 	table, ok := resources[entityType]
 	if !ok {
 		return false, fmt.Errorf("unsupported attachment target")
@@ -117,10 +103,6 @@ func (r *DocumentRepository) Targets(entityType string, orgID, managerID int) ([
 	scope := documentScope(managerID, orgID)
 	var query string
 	switch entityType {
-	case "property":
-		query = `SELECT id,property_name AS name FROM properties WHERE active=true AND ` + scope.properties("properties.id")
-	case "building":
-		query = `SELECT id,building_name || ' (' || building_code || ')' AS name FROM buildings WHERE active_status=true AND ` + scope.properties("buildings.property_id")
 	case "tenant":
 		query = `SELECT id,name FROM tenants WHERE active=true AND ` + scope.tenants("tenants.id")
 	case "lease":

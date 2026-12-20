@@ -1626,7 +1626,7 @@
       "SELECT": "Select a record",
       "FILE": "Document",
       "EMPTY": "No accessible records of this type. Create a record or ask an administrator for property access.",
-      "AFTER_SAVE": "After saving, add documents from the property or building details, or the Documents page."
+      "UNAVAILABLE": "Property and building uploads are unavailable."
     },
     "ENTITIES": {
       "property": "Property",

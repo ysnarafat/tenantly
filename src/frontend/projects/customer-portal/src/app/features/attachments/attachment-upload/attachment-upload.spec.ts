@@ -35,18 +35,18 @@ describe('AttachmentUpload', () => {
 
   it('loads accessible targets and ignores responses for a previous target type', () => {
     const page = setup().componentInstance;
-    const first = http.expectOne(`${environment.apiUrl}/attachments/targets?entity_type=property`);
-    page.entityType = 'tenant';
+    const first = http.expectOne(`${environment.apiUrl}/attachments/targets?entity_type=tenant`);
+    page.entityType = 'lease';
     page.loadTargets();
     http
-      .expectOne(`${environment.apiUrl}/attachments/targets?entity_type=tenant`)
-      .flush([{ id: 2, name: 'Tenant' }]);
-    first.flush([{ id: 1, name: 'Property' }]);
-    expect(page.targets()).toEqual([{ id: 2, name: 'Tenant' }]);
+      .expectOne(`${environment.apiUrl}/attachments/targets?entity_type=lease`)
+      .flush([{ id: 2, name: 'Lease' }]);
+    first.flush([{ id: 1, name: 'Tenant' }]);
+    expect(page.targets()).toEqual([{ id: 2, name: 'Lease' }]);
   });
 
   it('uploads selected bytes and the existing entity context once', () => {
-    const page = setup({ entityType: 'building', entityId: 4 }).componentInstance;
+    const page = setup({ entityType: 'lease', entityId: 4 }).componentInstance;
     const file = new File(['%PDF-1.4'], 'deed.pdf', { type: 'application/pdf' });
     select(page, file);
     page.upload();
@@ -54,15 +54,15 @@ describe('AttachmentUpload', () => {
     const request = http.expectOne(`${environment.apiUrl}/attachments`);
     const data = request.request.body as FormData;
     expect(data.get('file')).toBe(file);
-    expect(data.get('entity_type')).toBe('building');
+    expect(data.get('entity_type')).toBe('lease');
     expect(data.get('entity_id')).toBe('4');
     expect(ref.disableClose).toBeTrue();
-    request.flush({ id: 'portfolio_1' });
-    expect(ref.close).toHaveBeenCalledWith({ id: 'portfolio_1' });
+    request.flush({ id: 'lease_1' });
+    expect(ref.close).toHaveBeenCalledWith({ id: 'lease_1' });
   });
 
   it('rejects unsupported, empty and oversized files before uploading', () => {
-    const page = setup({ entityType: 'property', entityId: 4 }).componentInstance;
+    const page = setup({ entityType: 'tenant', entityId: 4 }).componentInstance;
     for (const file of [
       new File(['bad'], 'bad.html', { type: 'text/html' }),
       new File([], 'empty.pdf', { type: 'application/pdf' }),

@@ -60,11 +60,12 @@ go run cmd/migrate/main.go up
 ```
 
 - **000009** creates property-manager assignments and tenant draft ownership, backfills missing primary memberships without replacing existing roles, and invalidates previously unused reset tokens. Managers have no assignments by default.
-- **000010** stores property/building file bytes and metadata. Existing tenant/lease attachment IDs and download routes are preserved; Documents uses namespaced IDs to combine the tables safely.
 
 An administrator assigns a manager from the property's detail page. New tenants created by a manager are visible to that creator before a lease connects them to a property.
 
-`go run cmd/migrate/main.go down` now rolls back exactly one migration. Rolling back 000010 drops newly stored property/building documents; restore from backup if those files must be retained.
+`go run cmd/migrate/main.go down` now rolls back exactly one migration. Property and building file selection is available in the dialogs while upload storage is deferred. Tenant and lease document uploads remain available.
+
+If a database already applied the removed portfolio attachment migration, reconcile its migration history before deploying this release. Back up any stored documents before rolling it back with the release that still contains the migration.
 
 ## Deployment inputs
 

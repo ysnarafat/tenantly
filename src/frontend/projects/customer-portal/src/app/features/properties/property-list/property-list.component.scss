@@ -183,6 +183,47 @@
   gap: 24px;
 }
 
+.empty-state {
+  align-items: center;
+  gap: 0.5rem;
+  padding: clamp(1.5rem, 5vw, 3rem) 1rem;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 0.875rem;
+  background: var(--md-surface-container-lowest);
+  box-shadow: none;
+  text-align: center;
+
+  .empty-state-icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.5rem;
+    border-radius: 50%;
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+  }
+
+  h2 {
+    margin: 0;
+    color: var(--md-on-surface);
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  p {
+    max-width: 36ch;
+    margin: 0;
+    color: var(--md-on-surface-variant);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  button {
+    margin-top: 0.5rem;
+  }
+}
+
 // ── Insights Banner ──────────────────────────────────────────────────────────
 .insights-banner {
   margin-top: 32px;

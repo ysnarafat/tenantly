@@ -293,7 +293,7 @@ func (s *Server) setupRoutes() {
 				properties.PUT("/:id/managers/:user_id", middleware.RequireRole(middleware.RoleOrgAdmin, middleware.RoleAdmin), assignmentHandler.Set)
 				properties.DELETE("/:id/managers/:user_id", middleware.RequireRole(middleware.RoleOrgAdmin, middleware.RoleAdmin), assignmentHandler.Set)
 				properties.POST("", middleware.RequireAdminOrPropertyManager(), propertyHandler.CreateProperty)
-				properties.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), documentHandler.Upload)
+				properties.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), documentHandler.PortfolioUploadUnavailable)
 				properties.GET("/search", middleware.RequireAnyRole(), propertyHandler.SearchProperties)
 				properties.GET("/:id", middleware.RequireAnyRole(), propertyHandler.GetProperty)
 				properties.PUT("/:id", middleware.RequireAdminOrPropertyManager(), propertyHandler.UpdateProperty)
@@ -315,7 +315,7 @@ func (s *Server) setupRoutes() {
 			{
 				buildings.GET("", middleware.RequireAnyRole(), buildingHandler.GetBuildings)
 				buildings.POST("", middleware.RequireAdminOrPropertyManager(), buildingHandler.CreateBuilding)
-				buildings.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), documentHandler.Upload)
+				buildings.POST("/:id/attachments", middleware.RequireAdminOrPropertyManager(), documentHandler.PortfolioUploadUnavailable)
 				buildings.GET("/search", middleware.RequireAnyRole(), buildingHandler.AdvancedSearchBuildings)
 				buildings.GET("/export", middleware.RequireAnyRole(), buildingHandler.ExportBuildingData)
 				buildings.GET("/types/:type/metadata", middleware.RequireAnyRole(), buildingHandler.GetBuildingMetadataSchema)

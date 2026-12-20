@@ -5,19 +5,21 @@
         <mat-icon>{{ getBuildingIcon(property.property_type) }}</mat-icon>
       </div>
       <div class="property-identity">
-        <h2 class="property-name" [id]="'property-title-' + property.id">
-          {{ property.property_name }}
-        </h2>
-        @if (property.property_code) {
-        <span class="property-code">{{ property.property_code }}</span>
-        }
+        <div class="property-name-row">
+          <h2 class="property-name" [id]="'property-title-' + property.id">
+            {{ property.property_name }}
+          </h2>
+          @if (property.property_code) {
+          <span class="property-code">{{ property.property_code }}</span>
+          }
+          <span class="type-chip" [ngClass]="getPropertyTypeClass(property.property_type)">
+            {{ ('PROPERTY_LIST.TYPES.' + property.property_type) | translate }}
+          </span>
+        </div>
         <div class="property-meta">
           <span class="address-line">
             <mat-icon class="pin-icon">location_on</mat-icon>
             {{ property.address }}{{ property.city ? ', ' + property.city : '' }}
-          </span>
-          <span class="type-chip" [ngClass]="getPropertyTypeClass(property.property_type)">
-            {{ ('PROPERTY_LIST.TYPES.' + property.property_type) | translate }}
           </span>
         </div>
       </div>
@@ -58,12 +60,15 @@
     <button
       type="button"
       class="card-header-toggle property-header-toggle"
-      [attr.aria-labelledby]="'property-title-' + property.id"
+      [attr.aria-labelledby]="'property-toggle-label-' + property.id + ' property-title-' + property.id"
       [attr.aria-expanded]="property.expanded"
       [attr.aria-controls]="property.expanded ? 'property-buildings-' + property.id : null"
       (click)="onToggleProperty()"
     >
-      <span class="visually-hidden">{{ property.property_name }}</span>
+      <span class="visually-hidden" [id]="'property-toggle-label-' + property.id">
+        {{ (property.expanded ? 'PROPERTY_LIST.CARD.HIDE_BUILDINGS' :
+        'PROPERTY_LIST.CARD.SHOW_BUILDINGS') | translate }}
+      </span>
     </button>
   </div>
 

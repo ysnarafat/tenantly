@@ -151,14 +151,12 @@
       </p>
     } @else if (!filtering() && displayedProperties().length === 0) {
       <mat-card class="empty-state">
-        <mat-icon>{{ hasActiveFilters() ? 'search_off' : 'domain' }}</mat-icon>
+        <mat-icon class="empty-state-icon" aria-hidden="true">
+          {{ hasActiveFilters() ? 'search_off' : 'domain' }}
+        </mat-icon>
         @if (hasActiveFilters()) {
           <h2>{{ 'PROPERTY_LIST.EMPTY_STATE.NO_MATCHING' | translate }}</h2>
           <p>{{ 'COMMON.EMPTY_STATE.TRY_ADJUST' | translate }}</p>
-          <button mat-flat-button (click)="resetFilters()">
-            <mat-icon>filter_alt_off</mat-icon>
-            {{ 'PROPERTY_LIST.FILTERS.RESET' | translate }}
-          </button>
         } @else {
           <h2>{{ 'PROPERTY_LIST.EMPTY_STATE.TITLE' | translate }}</h2>
           <p>{{ 'PROPERTY_LIST.EMPTY_STATE.DESCRIPTION' | translate }}</p>

@@ -164,7 +164,11 @@ export class AttachmentList implements OnInit {
   }
 
   canUpload(): boolean {
-    return ['ORG_ADMIN', 'Admin', 'PropertyManager'].includes(this.authService.getUserRole());
+    return !this.portfolioUploadsUnavailable && this.canEdit();
+  }
+
+  get portfolioUploadsUnavailable(): boolean {
+    return this.entityType === 'property' || this.entityType === 'building';
   }
 
   canEdit(): boolean {
@@ -172,7 +176,7 @@ export class AttachmentList implements OnInit {
   }
 
   canDelete(): boolean {
-    return this.canUpload();
+    return this.canEdit();
   }
 
   uploadAttachment() {

@@ -24,8 +24,8 @@ export class AttachmentUpload {
   readonly data = inject<AttachmentUploadData>(MAT_DIALOG_DATA);
   private readonly ref = inject(MatDialogRef<AttachmentUpload>);
   private readonly attachments = inject(AttachmentService);
-  readonly types: AttachmentEntity[] = ['property', 'building', 'tenant', 'lease'];
-  entityType: AttachmentEntity = this.data.entityType ?? 'property';
+  readonly types: AttachmentEntity[] = ['tenant', 'lease'];
+  entityType: AttachmentEntity = this.data.entityType ?? 'tenant';
   entityId: number | null = this.data.entityId ?? null;
   readonly targets = signal<AttachmentTarget[]>([]);
   readonly loading = signal(false);

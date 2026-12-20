@@ -113,7 +113,7 @@
       ><textarea matInput formControlName="notes" rows="3"></textarea>
       <mat-error>{{ getErrorMessage('notes') }}</mat-error>
     </mat-form-field>
-    <p>{{ 'DOCUMENT_UPLOAD.FIELDS.AFTER_SAVE' | translate }}</p>
+    <app-property-attachment-picker prompt="PROPERTY_ATTACHMENTS.FIELD.PROPERTY_PROMPT" />
   </form>
 </mat-dialog-content>
 <mat-dialog-actions class="dialog-actions">

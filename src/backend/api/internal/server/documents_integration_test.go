@@ -97,7 +97,7 @@ func TestDocumentsUploadDownloadIsolationAndDelete(t *testing.T) {
 	for _, target := range []struct {
 		kind string
 		id   int
-	}{{"property", property}, {"building", building}, {"tenant", tenant}, {"lease", lease}} {
+	}{{"tenant", tenant}, {"lease", lease}} {
 		response := upload("/attachments", target.kind, target.id, manager, pdf)
 		require.Equal(t, http.StatusCreated, response.Code, response.Body.String())
 		var document models.Document
@@ -124,17 +124,23 @@ func TestDocumentsUploadDownloadIsolationAndDelete(t *testing.T) {
 	require.Equal(t, http.StatusOK, response.Code)
 	var list []models.Document
 	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &list))
-	require.Len(t, list, 4)
+	require.Len(t, list, 2)
 	response = request("GET", "/attachments?entity_type=building&entity_id="+strconv.Itoa(building), manager, nil, "")
 	require.Equal(t, http.StatusOK, response.Code)
 	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &list))
-	require.Len(t, list, 1)
-	response = upload("/attachments", "property", property, accountant, pdf)
+	require.Empty(t, list)
+	for _, path := range []string{fmt.Sprintf("/properties/%d/attachments", property), fmt.Sprintf("/buildings/%d/attachments", building)} {
+		response = request("POST", path, admin, nil, "")
+		require.Equal(t, http.StatusNotImplemented, response.Code, response.Body.String())
+	}
+	response = upload("/attachments", "property", property, admin, pdf)
+	require.Equal(t, http.StatusNotImplemented, response.Code, response.Body.String())
+	response = upload("/attachments", "tenant", tenant, accountant, pdf)
 	require.Equal(t, http.StatusForbidden, response.Code)
-	response = upload("/attachments", "property", property, foreignAdmin, pdf)
+	response = upload("/attachments", "tenant", tenant, foreignAdmin, pdf)
 	require.Equal(t, http.StatusNotFound, response.Code)
 	for _, bad := range [][]byte{nil, []byte("<html><script>alert(1)</script></html>"), append(pdf, make([]byte, models.MaxAttachmentFileSize)...)} {
-		response = upload("/attachments", "property", property, admin, bad)
+		response = upload("/attachments", "tenant", tenant, admin, bad)
 		require.Equal(t, http.StatusBadRequest, response.Code, response.Body.String())
 	}
 	// Existing entity-specific endpoints remain compatible and appear in Documents.

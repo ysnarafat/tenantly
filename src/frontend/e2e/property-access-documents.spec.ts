@@ -13,11 +13,14 @@ test('an admin assigns and removes a property manager', async ({ page }) => {
   await expect(manager.getByRole('button', { name: /^Assign/ })).toBeVisible();
 });
 
-test('uploads, previews, downloads and deletes a property document', async ({ page }) => {
-  await page.goto('/properties/1');
+test('uploads, previews, downloads and deletes a tenant document', async ({ page }) => {
+  await page.goto('/documents');
   const panel = page.locator('app-attachment-list');
   await panel.getByRole('button', { name: 'Upload document', exact: true }).click();
   const dialog = page.getByRole('dialog');
+  const target = dialog.getByRole('combobox').nth(1);
+  await expect(target.locator('option').nth(1)).toBeAttached();
+  await target.selectOption({ index: 1 });
   const fileName = `verification-${Date.now()}.png`;
   const bytes = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9ZkAAAAASUVORK5CYII=',
@@ -30,12 +33,6 @@ test('uploads, previews, downloads and deletes a property document', async ({ pa
   await expect(dialog).toBeHidden();
   const row = panel.getByRole('row').filter({ hasText: fileName });
   await expect(row).toBeVisible();
-  const listBounds = await panel.boundingBox();
-  const statsBounds = await page.locator('.stats-grid').boundingBox();
-  expect(listBounds).not.toBeNull();
-  expect(statsBounds).not.toBeNull();
-  expect(listBounds!.y + listBounds!.height).toBeLessThanOrEqual(statsBounds!.y);
-
   await row.getByRole('button').click();
   await page.getByRole('menuitem', { name: /view/i }).click();
   const image = page.getByRole('dialog').getByRole('img', { name: fileName });
